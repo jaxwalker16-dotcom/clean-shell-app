@@ -1741,6 +1741,62 @@ async function renderMoney(v) {
   <a class="btn ghost block" style="text-decoration:none" href="#/services">Services, prices &amp; settings</a>`;
 }
 
+/* ---------- backup & restore (moving to a new web address or a new phone) ---------- */
+const BK_STORES = ['jobs', 'media', 'customers', 'expenses', 'products', 'network'];
+const BK_KEYS = ['cs_settings', 'cs_catalog', 'cs_read', 'cs_requests', 'cs_jobber_loaded'];
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+async function packVal(v) {
+  if (v instanceof Blob) return { __blob: await b64(v), type: v.type, name: v.name || '' };
+  if (Array.isArray(v)) return Promise.all(v.map(packVal));
+  if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = await packVal(x); return o; }
+  return v;
+}
+function unpackVal(v) {
+  if (v && typeof v === 'object' && typeof v.__blob === 'string') { const bin = atob(v.__blob), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: v.type || '' }); }
+  if (Array.isArray(v)) return v.map(unpackVal);
+  if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = unpackVal(x); return o; }
+  return v;
+}
+async function makeBackup(withPhotos) {
+  const data = { app: 'cleanshell', v: 1, at: Date.now(), stores: {}, local: {} };
+  for (const st of BK_STORES) { let rows = []; try { rows = await DB.all(st); } catch {} if (st === 'media' && !withPhotos) rows = []; data.stores[st] = await packVal(rows); }
+  for (const k of BK_KEYS) { try { const v = localStorage.getItem(k); if (v != null) data.local[k] = v; } catch {} }
+  return new Blob([JSON.stringify(data)], { type: 'application/json' });
+}
+async function restoreBackup(file) {
+  const data = JSON.parse(await file.text());
+  if (data.app !== 'cleanshell' || !data.stores) throw new Error('That isn\'t a Clean Shell backup file');
+  let n = 0;
+  for (const st of BK_STORES) for (const row of unpackVal(data.stores[st] || [])) { await DB.put(st, row); n++; }
+  for (const [k, v] of Object.entries(data.local || {})) { try { localStorage.setItem(k, v); } catch {} }
+  return n;
+}
+function backupCardHtml() {
+  return `<div class="card"><h2>Backup</h2>
+    <div class="sub">Save everything to a file, then restore it on a new web address or phone.</div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="bk_save">Save backup</button><button class="btn ghost" id="bk_load">Restore</button></div>
+    <label class="toggle" style="margin-top:6px"><span>Include photos</span><input type="checkbox" id="bk_photos" checked><i></i></label>
+    <input type="file" id="bk_file" accept=".json,application/json" class="hidden"></div>`;
+}
+function bindBackup() {
+  $('#bk_save').onclick = async e => {
+    const b = e.target; b.disabled = true; b.textContent = 'Saving…';
+    try {
+      const blob = await makeBackup($('#bk_photos').checked), name = `clean-shell-backup-${dayKey(new Date())}.json`, f = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: name }); } catch (err) { if (err && err.name === 'AbortError') throw err; } }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+      toast('Backup ready · ' + (blob.size / 1048576).toFixed(1) + ' MB', 3500);
+    } catch (err) { if (!err || err.name !== 'AbortError') toast('Couldn\'t make the backup', 3500); }
+    b.disabled = false; b.textContent = 'Save backup';
+  };
+  $('#bk_load').onclick = () => { const i = $('#bk_file'); i.value = ''; i.click(); };
+  $('#bk_file').onchange = async e => {
+    const fl = e.target.files[0]; if (!fl) return;
+    if (!(await confirmAsk('Restore this backup? Jobs, clients and settings in it are added to this app, and matching ones are replaced.'))) return;
+    try { const n = await restoreBackup(fl); toast(`Restored ${n} items`, 3500); setTimeout(() => location.reload(), 900); } catch (err) { toast(err.message || 'Couldn\'t read that file', 4000); }
+  };
+}
+
 function renderServices(v) {
   setHeader('Settings', '#/money'); tabbar(null);
   const cat = Catalog.get(), s = Settings.get();
@@ -1759,7 +1815,9 @@ function renderServices(v) {
     <button class="btn ghost block" id="sv_add" style="margin-top:12px">${I('plus')}Add a service</button></div>
   ${msgSettingsHtml()}
   ${onlineSettingsHtml()}
-  ${smsSettingsHtml()}`;
+  ${smsSettingsHtml()}
+  ${backupCardHtml()}`;
+  bindBackup();
   bindMsgSettings(v);
   bindSmsSettings();
   bindOnlineSettings(v);
