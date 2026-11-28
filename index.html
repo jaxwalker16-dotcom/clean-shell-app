@@ -1681,7 +1681,7 @@ async function renderCustomer(v, id) {
   ${memberCardHtml(c, jobs)}
   <div class="card"><h2>Repeat reminder</h2>
     ${due ? `<div class="sub">Next visit ${due < Date.now() ? 'was due' : 'due'} <b>${fmtDate(due)}</b></div>` : ''}
-    <select class="t" id="cu_int" style="margin-top:10px">${[0, 2, 4, 6, 8, 12, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>
+    <select class="t" id="cu_int" style="margin-top:10px">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="cu_copy">Copy reminder text</button><a class="btn" style="text-decoration:none" href="#/new/${c.id}">New job</a></div>
     <button class="btn ghost block" id="cu_view" style="margin-top:8px">Client view</button>
     ${Sms.on() && digits(c.phone).length === 10 ? `<a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/chat/${digits(c.phone)}">Text ${esc((c.name || '').split(' ')[0] || 'customer')}</a>` : ''}
@@ -3290,7 +3290,7 @@ function onlineSettingsHtml() {
       <button class="btn ghost block" id="bk_prev" style="margin-top:12px">Preview booking page</button></div>
     <div class="card"><h2>Memberships</h2>
       ${plans.map((p, n) => `<div class="svc"><div class="svc-top"><input class="t" data-pn="${n}" value="${esc(p.name)}"><button class="x" data-pdel="${n}" aria-label="Remove">${I('x')}</button></div>
-        <div class="two" style="margin-top:6px"><input class="t money" data-pp="${n}" inputmode="decimal" placeholder="Price" value="${p.price ?? ''}"><select class="t" data-pw="${n}">${[2, 3, 4, 6, 8].map(w => `<option value="${w}" ${+p.weeks === w ? 'selected' : ''}>Every ${w} weeks</option>`).join('')}</select></div>
+        <div class="two" style="margin-top:6px"><input class="t money" data-pp="${n}" inputmode="decimal" placeholder="Price" value="${p.price ?? ''}"><select class="t" data-pw="${n}">${[2, 3, 4, 6, 8, 13].map(w => `<option value="${w}" ${+p.weeks === w ? 'selected' : ''}>Every ${w} weeks${w === 13 ? ' (quarterly)' : ''}</option>`).join('')}</select></div>
         <input class="t" data-pi="${n}" style="margin-top:6px" placeholder="What's included" value="${esc(p.includes)}"></div>`).join('')}
       <button class="btn ghost block" id="pl_add" style="margin-top:12px">${I('plus')}Add plan</button></div>`;
 }
