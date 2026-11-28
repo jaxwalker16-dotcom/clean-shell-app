@@ -571,6 +571,7 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 .stepper input{width:64px;height:44px;border:0;background:transparent;color:var(--shell);text-align:center;font:600 20px var(--display);font-variant-numeric:tabular-nums}
 .stepper input:focus{outline:none}
 header.top #backBtn{margin-right:auto}
+.plopt{display:grid;grid-template-columns:1fr 96px 36px;gap:6px;margin-top:6px;align-items:center}
 /* client tags */
 .ctag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .ctag::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -3107,7 +3108,7 @@ async function buildPortalDoc(c, imageUrl) {
     business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link, payLink: s.payLink || '', reviewLink: s.reviewLink || '' },
     customer: { name: c.name, first: (c.name || '').split(/\s+/)[0] },
     jobs: out,
-    membership: plan ? { plan: plan.name, price: c.membership.price ?? plan.price, interval: plan.weeks, includes: plan.includes, next: (() => { const n = nextDue(c, jobs); return n ? dayKey(new Date(n)) : null; })() } : null,
+    membership: plan ? { plan: plan.name + (c.membership.option ? ' · ' + c.membership.option : ''), price: c.membership.price ?? plan.price, interval: plan.weeks, includes: plan.includes, next: (() => { const n = nextDue(c, jobs); return n ? dayKey(new Date(n)) : null; })() } : null,
     bookUrl: Server.on() ? bookUrl() : (Server.available ? '' : '#'),
   };
 }
@@ -3164,20 +3165,28 @@ const Plans = {
   get() { const p = Settings.get().plans; return Array.isArray(p) && p.length ? p : [{ id: 'plan1', name: 'Maintenance Membership', price: null, weeks: 4, includes: 'Hand wash, wheels and tires, interior vacuum and wipe-down' }]; },
   set(p) { Settings.set({ plans: p }); },
 };
+// each plan can have several prices (by vehicle size, boat, etc.)
+const planOpts = p => Array.isArray(p.options) && p.options.length ? p.options : [{ label: 'Standard', price: p.price ?? null }];
+const optLabel = (o, plan) => planOpts(plan).length > 1 || (o.label && o.label !== 'Standard') ? o.label : '';
+const optText = o => (o.label || 'Price') + (o.price != null ? ' · ' + money(o.price) : '');
 const monthlyValue = (price, weeks) => (+price || 0) * 52 / 12 / (+weeks || 4);
 function memberCardHtml(c, jobs) {
   const plans = Plans.get(), m = c.membership && c.membership.active ? c.membership : null, plan = m && plans.find(p => p.id === m.planId);
   if (m && plan) {
     const due = nextDue(c, jobs);
     return `<div class="card"><h2>${esc(plan.name)}<span class="count"><span class="pill done">Member</span></span></h2>
-      <div class="sub">${(m.price ?? plan.price) != null ? money(m.price ?? plan.price) + ' every ' + plan.weeks + ' weeks' : 'Every ' + plan.weeks + ' weeks · set a price in Settings'} · since ${fmtDate(m.since)}${due ? ' · next ' + fmtDate(due) : ''}</div>
+      <div class="sub">${m.option ? esc(m.option) + ' · ' : ''}${(m.price ?? plan.price) != null ? money(m.price ?? plan.price) + ' every ' + plan.weeks + ' weeks' : 'Every ' + plan.weeks + ' weeks · set a price in Settings'} · since ${fmtDate(m.since)}${due ? ' · next ' + fmtDate(due) : ''}</div>
+      ${planOpts(plan).length > 1 ? `<label class="f" for="mb_opt">Price</label><select class="t" id="mb_opt">${planOpts(plan).map((o, i) => `<option value="${i}" ${o.label === m.option && o.price === m.price ? 'selected' : ''}>${esc(optText(o))}</option>`).join('')}${planOpts(plan).some(o => o.label === m.option && o.price === m.price) ? '' : `<option selected value="">${esc((m.option || 'Current') + (m.price != null ? ' · ' + money(m.price) : ''))}</option>`}</select>` : ''}
       <div class="row" style="margin-top:12px"><a class="btn" style="text-decoration:none" href="#/new/${c.id}">Book visit</a><button class="btn ghost" id="mb_end">End</button></div></div>`;
   }
   return `<div class="card"><h2>Membership</h2>
-    <div class="payrow"><select class="t" id="mb_plan">${plans.map(p => `<option value="${p.id}">${esc(p.name)}${p.price != null ? ' · ' + money(p.price) : ''}</option>`).join('')}</select><button class="btn alt" id="mb_go">Start</button></div></div>`;
+    <select class="t" id="mb_plan">${plans.map(p => `<option value="${p.id}">${esc(p.name)} · every ${p.weeks} weeks</option>`).join('')}</select>
+    <div class="payrow" style="margin-top:8px"><select class="t" id="mb_opt">${planOpts(plans[0]).map((o, i) => `<option value="${i}">${esc(optText(o))}</option>`).join('')}</select><button class="btn alt" id="mb_go">Start</button></div></div>`;
 }
 function bindMember(v, c, rerender) {
-  if ($('#mb_go')) $('#mb_go').onclick = async () => { const p = Plans.get().find(x => x.id === $('#mb_plan').value); c.membership = { active: true, planId: p.id, price: p.price, since: Date.now() }; c.interval = +p.weeks || 4; await DB.put('customers', c); toast('Membership started'); rerender(); };
+  if ($('#mb_plan') && $('#mb_go')) $('#mb_plan').onchange = () => { const p = Plans.get().find(x => x.id === $('#mb_plan').value); $('#mb_opt').innerHTML = planOpts(p).map((o, i) => `<option value="${i}">${esc(optText(o))}</option>`).join(''); };
+  if ($('#mb_opt') && !$('#mb_go')) $('#mb_opt').onchange = async e => { if (e.target.value === '') return; const plan = Plans.get().find(x => x.id === c.membership.planId), o = planOpts(plan)[+e.target.value]; c.membership = { ...c.membership, price: o.price, option: optLabel(o, plan) }; await DB.put('customers', c); toast('Price updated'); rerender(); };
+  if ($('#mb_go')) $('#mb_go').onclick = async () => { const p = Plans.get().find(x => x.id === $('#mb_plan').value), o = planOpts(p)[+$('#mb_opt').value || 0]; c.membership = { active: true, planId: p.id, price: o.price, option: optLabel(o, p), since: Date.now() }; c.interval = +p.weeks || 4; await DB.put('customers', c); toast('Membership started'); rerender(); };
   if ($('#mb_end')) $('#mb_end').onclick = async () => { if (!(await confirmAsk('End this membership?'))) return; c.membership = { ...c.membership, active: false, endedAt: Date.now() }; await DB.put('customers', c); rerender(); };
 }
 
@@ -3290,7 +3299,9 @@ function onlineSettingsHtml() {
       <button class="btn ghost block" id="bk_prev" style="margin-top:12px">Preview booking page</button></div>
     <div class="card"><h2>Memberships</h2>
       ${plans.map((p, n) => `<div class="svc"><div class="svc-top"><input class="t" data-pn="${n}" value="${esc(p.name)}"><button class="x" data-pdel="${n}" aria-label="Remove">${I('x')}</button></div>
-        <div class="two" style="margin-top:6px"><input class="t money" data-pp="${n}" inputmode="decimal" placeholder="Price" value="${p.price ?? ''}"><select class="t" data-pw="${n}">${[2, 3, 4, 6, 8, 13].map(w => `<option value="${w}" ${+p.weeks === w ? 'selected' : ''}>Every ${w} weeks${w === 13 ? ' (quarterly)' : ''}</option>`).join('')}</select></div>
+        ${planOpts(p).map((o, k) => `<div class="plopt"><input class="t" data-pol="${n}:${k}" placeholder="e.g. Car, SUV / Truck, Boat" value="${esc(o.label)}"><input class="t money" data-pop="${n}:${k}" inputmode="decimal" placeholder="$" value="${o.price ?? ''}">${planOpts(p).length > 1 ? `<button class="x" data-podel="${n}:${k}" aria-label="Remove price">${I('x')}</button>` : '<span></span>'}</div>`).join('')}
+        <button class="chip" data-poadd="${n}" style="margin-top:8px">+ Add price option</button>
+        <div style="margin-top:6px"><select class="t" data-pw="${n}">${[2, 3, 4, 6, 8, 13].map(w => `<option value="${w}" ${+p.weeks === w ? 'selected' : ''}>Every ${w} weeks${w === 13 ? ' (quarterly)' : ''}</option>`).join('')}</select></div>
         <input class="t" data-pi="${n}" style="margin-top:6px" placeholder="What's included" value="${esc(p.includes)}"></div>`).join('')}
       <button class="btn ghost block" id="pl_add" style="margin-top:12px">${I('plus')}Add plan</button></div>`;
 }
@@ -3311,11 +3322,17 @@ function bindOnlineSettings(v) {
   };
   const plans = Plans.get();
   v.querySelectorAll('[data-pn]').forEach(i => i.onchange = () => { plans[+i.dataset.pn].name = i.value.trim(); Plans.set(plans); });
-  v.querySelectorAll('[data-pp]').forEach(i => i.onchange = () => { const n = parseFloat(i.value.replace(/[^0-9.]/g, '')); plans[+i.dataset.pp].price = n > 0 ? n : null; Plans.set(plans); });
+  const optsOf = n => { const p = plans[n]; if (!Array.isArray(p.options) || !p.options.length) p.options = planOpts(p).map(o => ({ ...o })); return p.options; };
+  const savePlans = n => { plans[n].price = (optsOf(n)[0] || {}).price ?? null; Plans.set(plans); };
+  const at = d => d.split(':').map(Number);
+  v.querySelectorAll('[data-pol]').forEach(i => i.onchange = () => { const [n, k] = at(i.dataset.pol); optsOf(n)[k].label = i.value.trim(); savePlans(n); });
+  v.querySelectorAll('[data-pop]').forEach(i => i.onchange = () => { const [n, k] = at(i.dataset.pop), x = parseFloat(i.value.replace(/[^0-9.]/g, '')); optsOf(n)[k].price = x > 0 ? x : null; savePlans(n); });
+  v.querySelectorAll('[data-podel]').forEach(b => b.onclick = () => { const [n, k] = at(b.dataset.podel); optsOf(n).splice(k, 1); savePlans(n); render(); });
+  v.querySelectorAll('[data-poadd]').forEach(b => b.onclick = () => { const n = +b.dataset.poadd, o = optsOf(n); if (o.length === 1 && o[0].label === 'Standard') o[0].label = 'Car'; o.push({ label: '', price: null }); savePlans(n); render(); });
   v.querySelectorAll('[data-pw]').forEach(i => i.onchange = () => { plans[+i.dataset.pw].weeks = +i.value; Plans.set(plans); });
   v.querySelectorAll('[data-pi]').forEach(i => i.onchange = () => { plans[+i.dataset.pi].includes = i.value.trim(); Plans.set(plans); });
   v.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { plans.splice(+b.dataset.pdel, 1); Plans.set(plans); render(); });
-  $('#pl_add').onclick = () => { plans.push({ id: 'plan' + uid(), name: 'New plan', price: null, weeks: 4, includes: '' }); Plans.set(plans); render(); };
+  $('#pl_add').onclick = () => { plans.push({ id: 'plan' + uid(), name: 'New plan', price: null, options: [{ label: 'Car', price: null }, { label: 'SUV / Truck', price: null }], weeks: 4, includes: '' }); Plans.set(plans); render(); };
 }
 
 /* ---------- screens ---------- */
@@ -3397,7 +3414,7 @@ async function renderEdit(v, id, custId, bookDate) {
   const allJobs = await DB.all('jobs');
   if (!id && custId) { const c = await DB.get('customers', custId); if (c) { Object.assign(j, { customerId: c.id, customer: c.name, phone: c.phone, email: c.email, address: c.address, city: c.city, vehicle: c.vehicle || '', status: 'Scheduled' });
     const plan = c.membership && c.membership.active && Plans.get().find(p => p.id === c.membership.planId);
-    if (plan) { j.items = [{ name: plan.name + ' visit', price: c.membership.price ?? plan.price ?? 0, qty: 1 }]; j.billing = { status: 'quote' }; j.services = plan.name; j.member = true; } } }
+    if (plan) { j.items = [{ name: plan.name + (c.membership.option ? ' (' + c.membership.option + ')' : '') + ' visit', price: c.membership.price ?? plan.price ?? 0, qty: 1 }]; j.billing = { status: 'quote' }; j.services = plan.name; j.member = true; } } }
   const knownCustomers = await DB.all('customers');
   setHeader(id ? 'Edit job' : bookDate ? 'Book a job' : 'New job', id ? '#/job/' + id : bookDate ? '#/schedule' : custId ? '#/customer/' + custId : '#/');
   const f = (k, label, type = 'text', ph = '') => `<label class="f" for="f_${k}">${label}</label><input class="t" id="f_${k}" type="${type}" placeholder="${ph}" value="${esc(j[k])}">`;
