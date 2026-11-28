@@ -571,6 +571,7 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 .stepper input{width:64px;height:44px;border:0;background:transparent;color:var(--shell);text-align:center;font:600 20px var(--display);font-variant-numeric:tabular-nums}
 .stepper input:focus{outline:none}
 header.top #backBtn{margin-right:auto}
+.searchrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.searchrow .search{margin:0}.searchrow .btn{min-height:44px;padding:0 14px}
 .av-off{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 6px,rgba(255,255,255,.06) 6px 12px)!important}.mcell.av-off b{color:#4E6378}
 .wkav.off{color:var(--mute)}.wkrow:has(.wkav.off){opacity:.7}
 header.top:not(.large) h1{left:72px;right:72px}
@@ -2481,11 +2482,12 @@ async function renderProducts(v) {
       <span class="chev">${I('chev')}</span></a>`;
   const grouped = (sec === 'All' && !q) ? PROD_SECTIONS.filter(s => list.some(p => p.section === s)).map(s => `<div class="section-h">${esc(s)}</div><div class="card plist">${list.filter(p => p.section === s).map(row).join('')}</div>`).join('')
     : (list.length ? `<div class="card plist">${list.map(row).join('')}</div>` : '<div class="empty" style="padding:40px 10px"><p>No products match.</p></div>');
-  v.innerHTML = `<input class="t search" id="pr_q" type="search" placeholder="Search products, brands, stores" value="${esc(renderProducts.q)}">
+  v.innerHTML = `<div class="searchrow"><input class="t search" id="pr_q" type="search" placeholder="Search products, brands, stores" value="${esc(renderProducts.q)}"><a class="btn" id="pr_add" href="#/product/new" aria-label="Add product" style="text-decoration:none">${I('plus')}Add</a></div>
     <div class="secchips">${['All', ...PROD_SECTIONS].map(s => `<button class="chip ${s === sec ? 'on' : ''}" data-sec="${esc(s)}">${esc(s)}${s !== 'All' && counts[s] ? ' · ' + counts[s] : ''}</button>`).join('')}</div>
     ${sec === 'Chemicals' ? `<div class="secchips uses">${['', ...uses].map(u => `<button class="chip ${u === use ? 'on' : ''}" data-usef="${esc(u)}">${u ? esc(u) + (all.some(p => (p.uses || []).includes(u)) ? ' · ' + all.filter(p => p.section === 'Chemicals' && (p.uses || []).includes(u)).length : '') : 'All uses'}</button>`).join('')}<button class="chip" data-useedit>Edit uses…</button></div>` : ''}
     ${low.length && sec === 'All' && !q ? `<div class="card due"><h2>${I('bell')}Need to restock<span class="count">${low.length}</span></h2>${low.map(p => `<div class="duerow"><a href="#/product/${p.id}"><b>${esc(p.name)}</b><span class="sub">${STOCK[p.stock]}${p.store ? ' · ' + esc(p.store) : ''}</span></a>${safeLink(p.link) ? `<a class="btn ghost" href="${esc(safeLink(p.link))}" target="_blank" rel="noopener">Buy</a>` : ''}</div>`).join('')}</div>` : ''}
-    ${grouped}`;
+    ${grouped}
+    <a class="btn block" href="#/product/new" style="text-decoration:none;margin-top:16px">${I('plus')}Add product</a>`;
   headerAdd('#/product/new', 'Add product');
   v.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { renderProducts.sec = b.dataset.sec; renderProducts.use = ''; renderProducts(v); });
   v.querySelectorAll('[data-usef]').forEach(b => b.onclick = () => { renderProducts.use = b.dataset.usef; renderProducts(v); });
