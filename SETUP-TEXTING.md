@@ -34,3 +34,9 @@ The customer links and booking page only need steps 2, 3 (APP_KEY and PUBLIC_URL
 - New replies show a red badge on Customers. The app checks every 30 seconds while it's open, and every few seconds inside a chat. It doesn't send phone notifications yet.
 - Messages are stored on your Netlify site (Netlify Blobs). The app keeps the last 500 per customer.
 - Rough cost: about $1–2/month for the number, around a cent per text, plus a small monthly registration fee.
+
+## Sync across devices
+Once `APP_KEY` is set on Netlify, paste the same key into the app on each device (Money → Services, prices & settings → Online features). Clients, jobs, schedule, products, expenses, networking and settings then stay the same on every device. They sync within a few seconds, and right away when you open the app.
+- Set up your main device first (the one with your real data). When you add the key on another device that already has data, the app asks whether to replace it with the online copy (choose this) or combine both.
+- Photos aren't synced. They go to Google Drive. Product photos and receipt photos stay on the device that took them.
+- Offline edits wait on the device and sync when you're back online. If the same thing is edited on two devices, the newest edit wins.

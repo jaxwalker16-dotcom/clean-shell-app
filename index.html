@@ -1816,8 +1816,10 @@ function renderServices(v) {
   ${msgSettingsHtml()}
   ${onlineSettingsHtml()}
   ${smsSettingsHtml()}
+  ${syncSettingsHtml()}
   ${backupCardHtml()}`;
   bindBackup();
+  bindSyncSettings();
   bindMsgSettings(v);
   bindSmsSettings();
   bindOnlineSettings(v);
@@ -2042,7 +2044,7 @@ function smsSettingsHtml() {
 function bindSmsSettings() {
   if (!$('#sm_on')) return;
   $('#sm_on').onchange = e => { Settings.set({ smsOn: e.target.checked }); pollTexts(); };
-  $('#sm_key').onchange = e => Settings.set({ smsKey: e.target.value.trim() });
+  $('#sm_key').onchange = e => { Settings.set({ smsKey: e.target.value.trim() }); if (typeof Sync !== 'undefined') Sync.run(true); };
   $('#sm_test').onclick = async () => { Settings.set({ smsKey: $('#sm_key').value.trim() }); try { await Sms.threads(); toast('Connected' + (Sms.number ? ' · ' + Sms.number : ''), 3000); } catch (e) { toast(e.message, 4000); } };
 }
 
@@ -3699,6 +3701,129 @@ function renderSettings(v) {
 $('#settingsBtn').onclick = () => { nav('#/settings'); };
 $('#syncBtn').onclick = () => Drive.sync({ interactive: true });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); nav(a.getAttribute('href')); } });
+
+/* ---------- sync across devices (needs the app online on Netlify with APP_KEY) ---------- */
+const SYNC_STORES = ['jobs', 'customers', 'expenses', 'products', 'network'];
+const SYNC_LOCAL_ONLY = ['token', 'tokenExp', 'smsKey', 'smsOn', 'syncOn', 'rootId', 'receiptsId', 'driveEverConnected', 'calMode', 'clientSort', 'lastEta'];
+const Sync = {
+  incoming: new WeakSet(), incomingDel: new Set(), busy: false, timer: null, lastOk: 0, lastErr: '',
+  on() { return Server.on() && Settings.get().syncOn !== false; },
+  meta() { try { return JSON.parse(localStorage.getItem('cs_sync') || '{}'); } catch { return {}; } },
+  setMeta(p) { try { localStorage.setItem('cs_sync', JSON.stringify({ ...this.meta(), ...p })); } catch {} },
+  queue() { try { return JSON.parse(localStorage.getItem('cs_sync_q') || '{}'); } catch { return {}; } },
+  saveQueue(q) { try { localStorage.setItem('cs_sync_q', JSON.stringify(q)); } catch {} },
+  mark(s, id, at) { if (!id) return; const q = this.queue(); q[s + '\u0001' + id] = at || Date.now(); this.saveQueue(q); this.soon(); },
+  soon(ms = 1500) { if (!this.on()) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  strip(rec) { const o = {}; for (const [k, v] of Object.entries(rec)) if (!(v instanceof Blob)) o[k] = v; return o; },
+  kvGet(id) {
+    if (id === 'settings') { const s = Settings.get(); for (const k of SYNC_LOCAL_ONLY) delete s[k]; return s; }
+    const key = { catalog: 'cs_catalog', requests: 'cs_requests' }[id]; if (!key) return null;
+    try { return { v: JSON.parse(localStorage.getItem(key) || 'null') }; } catch { return null; }
+  },
+  kvSet(id, rec) {
+    try {
+      if (id === 'settings') { const cur = Settings.get(), keep = {}; for (const k of SYNC_LOCAL_ONLY) if (k in cur) keep[k] = cur[k]; localStorage.setItem('cs_settings', JSON.stringify({ ...rec, ...keep })); }
+      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests' }[id]; if (key && rec && rec.v != null) localStorage.setItem(key, JSON.stringify(rec.v)); }
+    } catch {}
+  },
+  async push() {
+    const q = this.queue(), keys = Object.keys(q); if (!keys.length) return 0;
+    let sent = 0;
+    for (let i = 0; i < keys.length; i += 200) {
+      const batch = keys.slice(i, i + 200), changes = [];
+      for (const k of batch) {
+        const [s, id] = k.split('\u0001');
+        if (s === 'kv') { changes.push({ s, id, rec: this.kvGet(id), at: q[k] }); continue; }
+        const rec = await DB.get(s, id);
+        changes.push({ s, id, rec: rec ? this.strip(rec) : null, at: rec ? (rec._at || q[k]) : q[k] });
+      }
+      await Server.api('sync', { method: 'POST', body: JSON.stringify({ changes }) });
+      const now = this.queue(), kvm = {}; for (const k of batch) { if (now[k] === q[k]) delete now[k]; if (k.startsWith('kv\u0001')) kvm['kv:' + k.split('\u0001')[1]] = q[k]; } this.saveQueue(now); this.setMeta(kvm); sent += batch.length;
+    }
+    return sent;
+  },
+  async pull(since) {
+    const r = await Server.api('sync?since=' + (since || 0));
+    let changed = 0; const q = this.queue();
+    {
+      for (const c of r.changes || []) {
+        if (q[c.s + '\u0001' + c.id] && q[c.s + '\u0001' + c.id] > c.at) continue; // our newer edit is still on its way up
+        if (c.s === 'kv') { const lk = this.meta()['kv:' + c.id] || 0; if (c.rec && c.at > lk) { this.kvSet(c.id, c.rec); this.setMeta({ ['kv:' + c.id]: c.at }); changed++; } continue; }
+        if (!SYNC_STORES.includes(c.s)) continue;
+        const local = await DB.get(c.s, c.id), la = local ? (local._at || 0) : 0;
+        if (c.rec == null) { if (local && la <= c.at) { await this.delQuiet(c.s, c.id); changed++; } continue; }
+        if (local && la >= c.at) continue;
+        const rec = { ...c.rec, _at: c.at };
+        if (local) for (const [k, v] of Object.entries(local)) if (v instanceof Blob && !(k in rec)) rec[k] = v;
+        this.incoming.add(rec); await DB.put(c.s, rec); changed++;
+      }
+    }
+    this.setMeta({ since: Math.max(0, (r.now || Date.now()) - 60000) });
+    return changed;
+  },
+  async delQuiet(s, id) { const k = s + '\u0001' + id; this.incomingDel.add(k); try { await DB.del(s, id); } finally { this.incomingDel.delete(k); } },
+  async markAll(kvAt) {
+    const t = Date.now(), q = this.queue();
+    for (const s of SYNC_STORES) for (const rec of await DB.all(s)) q[s + '\u0001' + rec.id] = rec._at || t;
+    for (const id of ['settings', 'catalog', 'requests']) { const k = 'kv\u0001' + id; if (kvAt) q[k] = kvAt; else delete q[k]; }
+    this.saveQueue(q);
+  },
+  async firstConnect() {
+    const { count } = await Server.api('sync?count=1');
+    let local = 0; for (const s of SYNC_STORES) local += (await DB.all(s)).length;
+    if (!count) { await this.markAll(Date.now()); this.setMeta({ ready: true, since: 0 }); return; } // first device: its data and settings go up
+    if (local && await confirmAsk('Your online data is ready. Replace what\'s on this device with it? Choose Cancel to combine both instead.')) {
+      for (const s of SYNC_STORES) for (const rec of await DB.all(s)) await this.delQuiet(s, rec.id);
+      this.saveQueue({});
+    } else if (local) await this.markAll(); // combine: send this device's records, keep the online settings
+    const q = this.queue(); for (const k of Object.keys(q)) if (k.startsWith('kv\u0001')) delete q[k];
+    this.saveQueue(q); this.setMeta({ ready: true, since: 0 });
+  },
+  async run(force) {
+    if (!this.on() || this.busy || (!force && document.hidden)) return;
+    this.busy = true;
+    try {
+      if (!this.meta().ready) await this.firstConnect();
+      await this.push();
+      const n = await this.pull(this.meta().since || 0);
+      this.lastOk = Date.now(); this.lastErr = '';
+      if (n) this.refresh();
+    } catch (e) { this.lastErr = e.message || 'Sync failed'; }
+    finally { this.busy = false; const st = $('#sy_status'); if (st) st.textContent = this.statusText(); }
+  },
+  refresh() {
+    const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), sheetOpen = $('#sheet') && $('#sheet').classList.contains('on');
+    if (typing || sheetOpen) return;
+    const h = typeof ROUTE !== 'undefined' ? ROUTE : location.hash;
+    if (/^#\/(|schedule|customers|products|money|network|messages|expenses)$/.test(h || '#/')) render();
+  },
+  statusText() { return this.lastErr ? 'Not synced: ' + this.lastErr : this.lastOk ? 'Synced ' + new Date(this.lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting to sync'; },
+};
+{
+  const put = DB.put, del = DB.del;
+  DB.put = (s, v) => { if (SYNC_STORES.includes(s) && v) { if (Sync.incoming.has(v)) Sync.incoming.delete(v); else { v._at = Date.now(); Sync.mark(s, v.id, v._at); } } return put(s, v); };
+  DB.del = (s, k) => { if (SYNC_STORES.includes(s) && !Sync.incomingDel.has(s + '\u0001' + k)) Sync.mark(s, k, Date.now()); return del(s, k); };
+  const sset = Settings.set.bind(Settings);
+  Settings.set = patch => { const r = sset(patch); if (Object.keys(patch || {}).some(k => !SYNC_LOCAL_ONLY.includes(k))) Sync.mark('kv', 'settings'); return r; };
+  const cset = Catalog.set.bind(Catalog); Catalog.set = c => { cset(c); Sync.mark('kv', 'catalog'); };
+  const rset = Requests.set.bind(Requests); Requests.set = r => { rset(r); Sync.mark('kv', 'requests'); };
+  setInterval(() => Sync.run(), 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.run(); });
+  window.addEventListener('online', () => Sync.run());
+  setTimeout(() => Sync.run(), 1200);
+}
+function syncSettingsHtml() {
+  if (!Server.available) return '';
+  return `<div class="card"><h2>Sync across devices</h2>
+    <label class="toggle"><span>Keep this device in sync</span><input type="checkbox" id="sy_on" ${Settings.get().syncOn !== false ? 'checked' : ''}><i></i></label>
+    <div class="sub" id="sy_status" style="margin-top:6px">${Server.on() ? Sync.statusText() : 'Add your app key above to turn on sync.'}</div>
+    <button class="btn ghost block" id="sy_now" style="margin-top:12px">Sync now</button></div>`;
+}
+function bindSyncSettings() {
+  if (!$('#sy_on')) return;
+  $('#sy_on').onchange = e => { Settings.set({ syncOn: e.target.checked }); if (e.target.checked) Sync.run(true); };
+  $('#sy_now').onclick = async e => { if (!Server.on()) { toast('Add your app key first'); return; } e.target.disabled = true; e.target.textContent = 'Syncing…'; await Sync.run(true); e.target.disabled = false; e.target.textContent = 'Sync now'; toast(Sync.statusText(), 3000); };
+}
 
 /* ---------- boot ---------- */
 setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2500);
