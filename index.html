@@ -555,6 +555,25 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 .av-open{background:rgba(80,200,120,.34)!important}.av-some{background:rgba(175,216,255,.14)!important}.av-busy{background:rgba(232,178,90,.28)!important}.av-full{background:rgba(224,110,95,.32)!important}
 .mlegend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0 4px;font-size:12px;color:var(--mute)}
 .mlegend span{display:flex;align-items:center;gap:5px}.mlegend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+/* phase 12: work week, product links, quantities */
+.wk7{grid-template-columns:repeat(7,1fr);margin-top:12px}
+.wk7 button{font-size:13px;padding:8px 0}
+.day.off:not(.on) b{color:#4E6378}
+.day.off:not(.on) span{color:#4E6378}
+.day.off:not(.on){background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.03) 6px 12px)}
+.dayhead{gap:10px;align-items:flex-start}.dayhead b{font-size:17px}.dayhead .chip{padding:7px 11px;font-size:13px;white-space:nowrap}
+.offnote{display:flex;align-items:center;gap:8px;margin:0 4px 14px;color:var(--mute);font-size:14px}
+.offnote svg{width:16px;height:16px}
+.linkfill{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.linkfill .btn{min-height:46px;padding:0 16px}
+.qtycard{padding:12px 16px}.qtyrow{display:flex;align-items:center;justify-content:space-between}.qlabel{font-size:17px;font-weight:600}
+.stepper{display:flex;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;overflow:hidden}
+.stepper button{width:46px;height:44px;border:0;background:transparent;color:var(--sky);font-size:24px;font-weight:500}
+.stepper input{width:64px;height:44px;border:0;background:transparent;color:var(--shell);text-align:center;font:600 20px var(--display);font-variant-numeric:tabular-nums}
+.stepper input:focus{outline:none}
+header.top #backBtn{margin-right:auto}
+.av-off{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 6px,rgba(255,255,255,.06) 6px 12px)!important}.mcell.av-off b{color:#4E6378}
+.wkav.off{color:var(--mute)}.wkrow:has(.wkav.off){opacity:.7}
+header.top:not(.large) h1{left:72px;right:72px}
 </style>
 </head>
 <body>
@@ -2142,6 +2161,37 @@ function upNextHtml(jobs) {
   return `<div class="section-h">Up next · ${when}</div>${agendaCardHtml(j)}`;
 }
 
+/* ---------- work week: one source for schedule, job form and booking page ---------- */
+const Work = {
+  get() { const s = Settings.get(), b = s.booking || {}; return { days: (s.work && s.work.days) || b.days || [1, 2, 3, 4, 5, 6], start: s.workStart || '08:00', end: s.workEnd || '18:00', off: s.offDates || [], extra: s.extraDates || [] }; },
+  set(p) { const w = { ...this.get(), ...p }; Settings.set({ work: { days: w.days }, workStart: w.start, workEnd: w.end }); if (typeof queueBookingPublish === 'function') queueBookingPublish(); },
+  isWorkDay(k) { const w = this.get(), dow = new Date(k + 'T12:00:00').getDay(); if (w.extra.includes(k)) return true; if (w.off.includes(k)) return false; return w.days.includes(dow); },
+  toggleDay(k) {
+    const s = Settings.get(), w = this.get(), dow = new Date(k + 'T12:00:00').getDay(), weekly = w.days.includes(dow);
+    let off = (s.offDates || []).filter(x => x !== k), extra = (s.extraDates || []).filter(x => x !== k);
+    if (this.isWorkDay(k)) { if (weekly) off.push(k); } else { if (!weekly) extra.push(k); }
+    const today = dayKey(new Date()); off = off.filter(x => x >= today).sort(); extra = extra.filter(x => x >= today).sort();
+    Settings.set({ offDates: off, extraDates: extra }); if (typeof queueBookingPublish === 'function') queueBookingPublish();
+  },
+};
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function workWeekHtml() {
+  const w = Work.get(), today = dayKey(new Date());
+  const changes = [...w.off.map(k => [k, 'off']), ...w.extra.map(k => [k, 'on'])].filter(([k]) => k >= today).sort((a, b) => a[0].localeCompare(b[0]));
+  return `<div class="card" id="workCard"><h2>Work week</h2>
+    <div class="sizes wk7">${WEEKDAYS.map((d, i) => `<button class="${w.days.includes(i) ? 'on' : ''}" data-wday="${i}">${d}</button>`).join('')}</div>
+    <div class="two"><div><label class="f" for="wk_start">Start</label><input class="t" id="wk_start" type="time" value="${esc(w.start)}"></div><div><label class="f" for="wk_end">End</label><input class="t" id="wk_end" type="time" value="${esc(w.end)}"></div></div>
+    ${changes.length ? `<label class="f">Changes</label>${changes.map(([k, t]) => `<div class="hist"><span>${new Date(k + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</span><span style="display:flex;gap:8px;align-items:center"><span class="pill ${t === 'off' ? 'warn' : 'done'}">${t === 'off' ? 'Day off' : 'Working'}</span><button class="x" data-wundo="${k}" aria-label="Undo">${I('x')}</button></span></div>`).join('')}` : ''}
+  </div>`;
+}
+function bindWorkWeek(v, rerender) {
+  v.querySelectorAll('[data-wday]').forEach(b => b.onclick = () => { const d = +b.dataset.wday, cur = Work.get().days; Work.set({ days: cur.includes(d) ? cur.filter(x => x !== d) : [...cur, d].sort() }); rerender(); });
+  const st = $('#wk_start'), en = $('#wk_end');
+  if (st) st.onchange = () => { Work.set({ start: st.value || '08:00' }); rerender(); };
+  if (en) en.onchange = () => { Work.set({ end: en.value || '18:00' }); rerender(); };
+  v.querySelectorAll('[data-wundo]').forEach(b => b.onclick = () => { Work.toggleDay(b.dataset.wundo); rerender(); });
+}
+
 renderSchedule.day = null;
 async function renderSchedule(v) {
   currentJob = null; setHeader('Schedule', null); tabbar('schedule');
@@ -2161,20 +2211,24 @@ async function renderSchedule(v) {
   const last = list.filter(j => j.time).map(jobEnd).sort((a, b) => b - a)[0];
   v.innerHTML = `${schedModeHtml('day')}<div class="week">
       <button class="x" id="wk_prev" aria-label="Previous week">${I('back')}</button>
-      <div class="days">${days.map(d => { const k = dayKey(d), n = byDay(k).length + netOn(k).length; return `<button class="day ${k === sel ? 'on' : ''} ${k === todayK ? 'today' : ''}" data-day="${k}"><span>${d.toLocaleDateString([], { weekday: 'narrow' })}</span><b>${d.getDate()}</b><i>${n ? '•'.repeat(Math.min(n, 3)) : ''}</i></button>`; }).join('')}</div>
+      <div class="days">${days.map(d => { const k = dayKey(d), n = byDay(k).length + netOn(k).length; return `<button class="day ${k === sel ? 'on' : ''} ${k === todayK ? 'today' : ''} ${Work.isWorkDay(k) ? '' : 'off'}" data-day="${k}"><span>${d.toLocaleDateString([], { weekday: 'narrow' })}</span><b>${d.getDate()}</b><i>${n ? '•'.repeat(Math.min(n, 3)) : ''}</i></button>`; }).join('')}</div>
       <button class="x" id="wk_next" aria-label="Next week">${I('chev')}</button>
     </div>
     <div class="dayhead"><div><b>${selD.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</b>
       <span class="sub">${list.length ? `${list.length} job${list.length > 1 ? 's' : ''} · ${hours} hr${booked ? ' · ' + money(booked) : ''}${last ? ' · free after ' + fmtTime(last) : ''}` : ''}</span></div>
-      ${sel !== todayK ? '<button class="chip" id="wk_today">Today</button>' : ''}</div>
-    ${list.map(j => agendaCardHtml(j)).join('') || (netOn(sel).length ? '' : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('calendar')}</span><p>Nothing booked</p></div>`)}
-    ${netOn(sel).length ? `<div class="section-h">Networking</div>${netOn(sel).map(e => netCardHtml(e, sel)).join('')}` : ''}`;
+      <span style="display:flex;gap:6px">${sel >= todayK ? `<button class="chip" id="wk_toggle">${Work.isWorkDay(sel) ? 'Day off' : 'Work this day'}</button>` : ''}${sel !== todayK ? '<button class="chip" id="wk_today">Today</button>' : ''}</span></div>
+    ${Work.isWorkDay(sel) ? '' : `<div class="offnote">${I('calendar')}<span>Day off${list.length ? ' · you still have jobs booked' : ''}</span></div>`}
+    ${list.map(j => agendaCardHtml(j)).join('') || (netOn(sel).length || !Work.isWorkDay(sel) ? '' : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('calendar')}</span><p>Nothing booked</p></div>`)}
+    ${netOn(sel).length ? `<div class="section-h">Networking</div>${netOn(sel).map(e => netCardHtml(e, sel)).join('')}` : ''}
+    ${workWeekHtml()}`;
   headerAdd('#/book/' + sel, 'Book job');
   const go = k => { renderSchedule.day = k; renderSchedule(v); };
   v.querySelectorAll('[data-day]').forEach(b => b.onclick = () => go(b.dataset.day));
   $('#wk_prev').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() - 7); go(dayKey(d)); };
   $('#wk_next').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() + 7); go(dayKey(d)); };
   if ($('#wk_today')) $('#wk_today').onclick = () => go(todayK);
+  if ($('#wk_toggle')) $('#wk_toggle').onclick = () => { Work.toggleDay(sel); renderSchedule(v); };
+  bindWorkWeek(v, () => renderSchedule(v));
   bindAgenda(v, jobs); bindNetCards(v, net); bindSchedMode(v, setMode);
 }
 
@@ -2212,6 +2266,7 @@ function expenseSheet(e, onDone) {
       : `<label class="f">Category</label><div class="etas" style="margin-top:0">${EXP_CATS.map(c => `<button class="chip ${c === (e.category || 'Products & chemicals') ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
         <label class="f" for="ex_vendor">Where</label><input class="t" id="ex_vendor" placeholder="e.g. Detail Garage, Shell, Amazon" value="${esc(e.vendor)}">
         <label class="f" for="ex_note">Note</label><input class="t" id="ex_note" placeholder="What it was for" value="${esc(e.note)}">`}
+      ${!isMiles && e.productId ? `<label class="f" for="ex_qty">Quantity bought</label><input class="t" id="ex_qty" inputmode="decimal" value="${esc(e.qtyBought ?? 1)}">` : ''}
       ${isMiles ? '' : `<label class="f" for="ex_prod">Product (optional)</label><select class="t" id="ex_prod"><option value="">Not a saved product</option>${prods.sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}" ${p.id === e.productId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`}
       <label class="f" for="ex_job">For a job (optional)</label>
       <select class="t" id="ex_job"><option value="">Not tied to a job</option>${recent.map(j => `<option value="${j.id}" ${j.id === e.jobId ? 'selected' : ''}>${esc((j.customer || 'Job') + ' · ' + fmtDate(jobDate(j)))}</option>`).join('')}</select>
@@ -2231,7 +2286,8 @@ function expenseSheet(e, onDone) {
       if (!(n > 0)) { toast(isMiles ? 'Enter the miles' : 'Enter the amount'); return; }
       const rec = { ...e, id: e.id || uid(), kind: isMiles ? 'miles' : 'expense', date: $('#ex_date').value || dayKey(new Date()), note: $('#ex_note').value.trim(), jobId: $('#ex_job').value || null, createdAt: e.createdAt || Date.now() };
       if (isMiles) rec.miles = n; else { rec.amount = n; rec.category = cat; rec.vendor = $('#ex_vendor').value.trim(); rec.receipt = receipt; rec.productId = $('#ex_prod').value || null; }
-      if (rec.productId) { const pr = await DB.get('products', rec.productId); if (pr) { pr.stock = 'good'; if (!pr.store && rec.vendor) pr.store = rec.vendor; await DB.put('products', pr); } }
+      const qb = $('#ex_qty') ? parseFloat($('#ex_qty').value) : NaN; if (!isNaN(qb)) rec.qtyBought = qb;
+      if (rec.productId) { const pr = await DB.get('products', rec.productId); if (pr) { const prevQ = e.id && e.productId === rec.productId ? (+e.qtyBought || 0) : 0; if (!isNaN(qb) && (pr.qty != null && pr.qty !== '' || !e.id)) { pr.qty = Math.max(0, (+pr.qty || 0) - prevQ + qb); syncStock(pr); } else if (pr.qty == null || pr.qty === '') pr.stock = 'good'; if (!pr.store && rec.vendor) pr.store = rec.vendor; await DB.put('products', pr); } }
       await DB.put('expenses', rec); close(); toast('Saved'); Drive.kick(); onDone && onDone();
     };
     sheet.classList.add('on');
@@ -2421,7 +2477,7 @@ async function renderProducts(v) {
   const row = p => `<a class="prow" href="#/product/${p.id}">
       <span class="pthumb" ${p.photo ? `style="background-image:url(${blobUrl('p' + p.id + (p.photoAt || ''), p.photo)})"` : ''}>${p.photo ? '' : I('spray')}</span>
       <span class="pmain"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.size].filter(Boolean).join(' · ') || p.use || '')}</span>
-        <span class="pmeta">${p.section === 'Chemicals' ? (p.uses || []).slice(0, 2).map(u => `<span class="pill">${esc(u)}</span>`).join('') : ''}${p.dilution ? `<span class="pill">${esc(p.dilution)}</span>` : ''}${p.stock !== 'good' ? `<span class="pill ${p.stock === 'out' ? 'warn' : 'warn'}">${STOCK[p.stock]}</span>` : ''}${p.store ? `<span class="sub">${esc(p.store)}</span>` : ''}</span></span>
+        <span class="pmeta">${p.section === 'Chemicals' ? (p.uses || []).slice(0, 2).map(u => `<span class="pill">${esc(u)}</span>`).join('') : ''}${p.dilution ? `<span class="pill">${esc(p.dilution)}</span>` : ''}${p.qty != null && p.qty !== '' ? `<span class="pill ${p.stock === 'good' ? 'muted' : 'warn'}">${+p.qty} ${esc(p.unit || 'on hand')}</span>` : ''}${(p.qty == null || p.qty === '') && p.stock !== 'good' ? `<span class="pill ${p.stock === 'out' ? 'warn' : 'warn'}">${STOCK[p.stock]}</span>` : ''}${p.store ? `<span class="sub">${esc(p.store)}</span>` : ''}</span></span>
       <span class="chev">${I('chev')}</span></a>`;
   const grouped = (sec === 'All' && !q) ? PROD_SECTIONS.filter(s => list.some(p => p.section === s)).map(s => `<div class="section-h">${esc(s)}</div><div class="card plist">${list.filter(p => p.section === s).map(row).join('')}</div>`).join('')
     : (list.length ? `<div class="card plist">${list.map(row).join('')}</div>` : '<div class="empty" style="padding:40px 10px"><p>No products match.</p></div>');
@@ -2438,6 +2494,65 @@ async function renderProducts(v) {
   const s = $('#pr_q'); s.oninput = () => { renderProducts.q = s.value; clearTimeout(s._t); s._t = setTimeout(() => renderProducts(v).then(() => { const n = $('#pr_q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }), 250); };
 }
 
+function syncStock(p) { if (p.qty == null || p.qty === '') return; const q = +p.qty, min = p.minQty == null || p.minQty === '' ? 1 : +p.minQty; p.stock = q <= 0 ? 'out' : q <= min ? 'low' : 'good'; }
+const STORES = { 'amazon': 'Amazon', 'detailedimage': 'Detailed Image', 'autogeek': 'Autogeek', 'chemicalguys': 'Chemical Guys', 'griotsgarage': "Griot's Garage", 'adamspolishes': "Adam's Polishes", 'gtechniq': 'Gtechniq', 'homedepot': 'Home Depot', 'lowes': "Lowe's", 'walmart': 'Walmart', 'autozone': 'AutoZone', 'advanceautoparts': 'Advance Auto Parts', 'oreillyauto': "O'Reilly", 'harborfreight': 'Harbor Freight', 'detailgarage': 'Detail Garage', 'obsessedgarage': 'Obsessed Garage', 'kochchemieusa': 'Koch-Chemie', 'carpro-us': 'CarPro', 'meguiars': "Meguiar's", 'westmarine': 'West Marine', 'ebay': 'eBay', 'target': 'Target', 'costco': 'Costco', 'mjjc': 'MJJC', 'mtmhydro': 'MTM Hydro' };
+const SIZE_RE = /(\d+(?:\.\d+)?)\s*(fl\.?\s*oz|oz|ounce|ounces|gal|gallon|gallons|ml|l|liter|litre|lb|lbs|qt|quart|pack|pk|ct)\b/i;
+function guessSection(t) {
+  t = String(t || '').toLowerCase();
+  if (/ceramic|coating|sealant|crystal|graphene|wax|ppf|protect|exo|serum/.test(t)) return 'Chemicals';
+  if (/marine|boat|pontoon|vinyl seat|mildew/.test(t)) return 'Marine';
+  if (/towel|microfiber|pad|brush|applicator|mitt|sponge/.test(t)) return 'Towels, pads & brushes';
+  if (/shirt|hoodie|hat|cap|glove|apron|pants|shoe|boot|jacket|uniform/.test(t)) return 'Clothing & gear';
+  if (/polisher|machine|vacuum|extractor|pressure washer|foam cannon|blower|steamer|hose|reel|light|generator|tank|cart/.test(t)) return 'Tools & equipment';
+  if (/bottle|sprayer|trigger|bucket|label|bag|tape/.test(t)) return 'Shop supplies';
+  return 'Chemicals';
+}
+function guessFromUrl(raw) {
+  let u; try { u = new URL(String(raw).trim().replace(/^(?!https?:)/i, 'https://')); } catch { return {}; }
+  const host = u.hostname.replace(/^www\.|^m\./, ''), key = host.split('.').slice(-2, -1)[0] || host;
+  const store = STORES[key] || STORES[host.split('.')[0]] || key.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const segs = u.pathname.split('/').filter(x => x && !/^(dp|gp|product|products|p|item|shop|collections|en-us|us|buy)$/i.test(x) && !/^[A-Z0-9]{8,12}$/.test(x) && !/^\d+$/.test(x) && !/\.(html?|php|aspx?)$/i.test(x) || /[a-z].*-.*[a-z]/i.test(x));
+  const slugSeg = segs.map(x => x.replace(/\.(html?|php|aspx?)$/i, '')).filter(x => /[a-z]/i.test(x) && x.includes('-')).sort((a, b) => b.length - a.length)[0] || '';
+  const name = slugSeg ? decodeURIComponent(slugSeg).split('-').filter(w => !(/_/.test(w) && /\d/.test(w))).join('-').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).replace(/(\s+(?=[A-Z]?\d)[A-Z]?\d{3,}[A-Z0-9]*)+$/i, '').replace(/(\d)\s*(Fl Oz|Oz|Gal|Ml|Lb|Qt)\b/g, (m, n, unit) => n + ' ' + unit.toLowerCase()) : '';
+  const size = (name.match(SIZE_RE) || [])[0] || '';
+  return { link: u.href, store, name, size, section: guessSection(name) };
+}
+async function fillFromLink(p, url) {
+  const g = guessFromUrl(url); if (!g.link) throw new Error('That doesn\'t look like a link');
+  let found = {};
+  if (Server.on()) {
+    try { found = await Server.api('product-lookup?url=' + encodeURIComponent(g.link)); } catch (e) { found = {}; }
+  } else if (Platform.ai) {
+    try {
+      found = await Platform.ai(`A mobile car detailer pasted this product link: ${g.link}
+Best guess from the link: name "${g.name}", store "${g.store}".
+Return JSON only with string keys: name (clean product name), brand, size, section (exactly one of: ${PROD_SECTIONS.join(', ')}), use (what a detailer uses it for, under 12 words).
+Use only what the link and well-known product knowledge make clear. Leave a key as "" if unsure. Never guess a price or dilution.`) || {};
+    } catch { found = {}; }
+  }
+  const pick = (...v) => v.find(x => x != null && String(x).trim() !== '');
+  const name = pick(found.name, g.name);
+  const out = {
+    link: g.link, store: pick(found.store && !/amazon\.com/i.test(found.store) ? found.store : null, g.store),
+    name: name ? String(name).replace(/\s*[|:–-]\s*(Amazon\.com|Walmart\.com|Detailed Image).*$/i, '').slice(0, 120) : '',
+    brand: pick(found.brand), size: pick(found.size, (String(name || '').match(SIZE_RE) || [])[0], g.size),
+    section: PROD_SECTIONS.includes(found.section) ? found.section : guessSection(name),
+    use: pick(found.use, found.description && String(found.description).split(/(?<=\.)\s/)[0].slice(0, 120)),
+    price: +found.price > 0 ? Math.round(+found.price * 100) / 100 : null,
+  };
+  const filled = [];
+  for (const k of ['name', 'brand', 'size', 'use', 'store', 'link']) if (out[k] && !String(p[k] || '').trim()) { p[k] = out[k]; filled.push(k); }
+  if (out.price && p.price == null) { p.price = out.price; filled.push('price'); }
+  if (out.section && (!p.section || p.section === 'Chemicals')) p.section = out.section;
+  if (found.image && Server.on() && !p.photo) {
+    try {
+      const r = await fetch('/api/product-lookup?img=' + encodeURIComponent(found.image), { headers: { 'x-app-key': Settings.get().smsKey || '' } });
+      if (r.ok) { p.photo = await r.blob(); p.photoAt = Date.now(); filled.push('photo'); }
+    } catch {}
+  }
+  return filled;
+}
+
 async function renderProduct(v, id) {
   tabbar(null);
   const isNew = id === 'new';
@@ -2447,12 +2562,17 @@ async function renderProduct(v, id) {
   const buys = isNew ? [] : (await DB.all('expenses')).filter(e => e.productId === p.id).sort((a, b) => b.date.localeCompare(a.date));
   const link = safeLink(p.link);
   const f = (k, label, ph = '', type = 'text') => `<label class="f" for="pd_${k}">${label}</label><input class="t" id="pd_${k}" type="${type}" placeholder="${ph}" value="${esc(p[k])}">`;
-  v.innerHTML = `${!isNew ? `<div class="card phero">
+  v.innerHTML = `${isNew ? `<div class="card"><h2>Add from a link</h2>
+      <div class="linkfill"><input class="t" id="pd_url" type="url" inputmode="url" placeholder="Paste a product link"><button class="btn" id="pd_fill">Fill in</button></div></div>` : ''}
+    ${!isNew ? `<div class="card phero">
       <button class="pphoto" id="pd_photo" ${p.photo ? `style="background-image:url(${blobUrl('p' + p.id + (p.photoAt || ''), p.photo)})"` : ''}>${p.photo ? '' : I('camera') + '<span>Add photo</span>'}</button>
       <div><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.size].filter(Boolean).join(' · '))}</span>${p.dilution ? `<span class="pill" style="align-self:flex-start;margin-top:6px">Dilution ${esc(p.dilution)}</span>` : ''}</div></div>
-    <div class="sizes" id="pd_stock">${Object.entries(STOCK).map(([k, n]) => `<button class="${p.stock === k ? 'on' : ''}" data-stock="${k}">${n}</button>`).join('')}</div>
+    <div class="card qtycard"><div class="qtyrow"><span class="qlabel">On hand</span>
+      <div class="stepper"><button id="pd_minus" aria-label="Use one">−</button><input id="pd_qty" inputmode="decimal" value="${p.qty ?? ''}" placeholder="–"><button id="pd_plus" aria-label="Add one">+</button></div></div>
+      <div class="two" style="margin-top:4px"><div><label class="f" for="pd_unit">Counted in</label><input class="t" id="pd_unit" placeholder="bottles, gallons, packs" value="${esc(p.unit)}"></div><div><label class="f" for="pd_min">Reorder at</label><input class="t" id="pd_min" inputmode="decimal" placeholder="1" value="${p.minQty ?? ''}"></div></div>
+      <div class="sizes" id="pd_stock" style="margin-top:12px">${Object.entries(STOCK).map(([k, n]) => `<button class="${p.stock === k ? 'on' : ''}" data-stock="${k}">${n}</button>`).join('')}</div></div>
     <div class="row" style="margin:12px 0 14px">${link ? `<a class="btn" style="text-decoration:none" href="${esc(link)}" target="_blank" rel="noopener">Buy again</a>` : ''}<button class="btn ${link ? 'ghost' : ''}" id="pd_log">${I('plus')}Log purchase</button></div>
-    <div class="card"><h2>Purchases<span class="count">${buys.length ? money(buys.reduce((a, e) => a + (+e.amount || 0), 0)) + ' total' : ''}</span></h2>${buys.length ? buys.map(e => `<div class="hist"><span><b>${esc(e.vendor || 'Purchase')}</b><span class="sub">${fmtDate(new Date(e.date + 'T12:00:00'))}${e.note ? ' · ' + esc(e.note) : ''}</span></span><b>${money(e.amount)}</b></div>`).join('') : '<div class="sub">No purchases yet.</div>'}</div>` : ''}
+    <div class="card"><h2>Purchases<span class="count">${buys.length ? money(buys.reduce((a, e) => a + (+e.amount || 0), 0)) + ' total' : ''}</span></h2>${buys.length ? buys.map(e => `<div class="hist"><span><b>${esc(e.vendor || 'Purchase')}</b><span class="sub">${fmtDate(new Date(e.date + 'T12:00:00'))}${e.qtyBought ? ' · ×' + (+e.qtyBought) : ''}${e.note ? ' · ' + esc(e.note) : ''}</span></span><b>${money(e.amount)}</b></div>`).join('') : '<div class="sub">No purchases yet.</div>'}</div>` : ''}
     <div class="card"><h2>Details</h2>
       ${f('name', 'Name', 'e.g. Koch-Chemie Green Star')}
       <div class="two"><div>${f('brand', 'Brand')}</div><div>${f('size', 'Size', 'e.g. 1 gal')}</div></div>
@@ -2461,21 +2581,44 @@ async function renderProduct(v, id) {
       ${f('use', 'What it\'s for', 'e.g. All-purpose cleaner for interiors')}
       ${f('dilution', 'Dilution / how to use', 'e.g. 1:10 interiors, 1:4 wheels')}
       <div class="two"><div>${f('store', 'Where to buy', 'e.g. Detail Garage, Amazon')}</div><div>${f('price', 'Usual price', '$')}</div></div>
-      ${f('link', 'Buy link', 'https://…', 'url')}
+      ${isNew ? `<div class="two"><div>${f('qty', 'How many on hand', 'e.g. 2', 'text')}</div><div>${f('unit', 'Counted in', 'bottles')}</div></div>` : ''}
+      ${f('link', 'Buy link', 'https://…', 'url')}${!isNew && p.link ? '<button class="chip" id="pd_refill" style="margin-top:8px">Fill blanks from link</button>' : ''}
       <label class="f" for="pd_notes">Notes</label><textarea class="t" id="pd_notes" placeholder="Shelf life, safety notes, what works best on what…">${esc(p.notes)}</textarea>
       ${isNew ? '<button class="btn block" id="pd_save" style="margin-top:14px">Save product</button>' : '<button class="btn danger block" id="pd_del" style="margin-top:14px">Delete product</button>'}
     </div>`;
   const read = () => { for (const k of ['name', 'brand', 'size', 'use', 'dilution', 'store', 'link', 'notes']) p[k] = $('#pd_' + k).value.trim(); p.section = $('#pd_section').value; const pr = parseFloat($('#pd_price').value.replace(/[^0-9.]/g, '')); p.price = pr > 0 ? pr : null; };
   bindUses($('#pd_usesbox'), p, isNew ? null : () => { read(); if (p.name) DB.put('products', p); });
   $('#pd_section').addEventListener('change', () => { $('#pd_usesbox').style.display = $('#pd_section').value === 'Chemicals' ? '' : 'none'; });
+  const doFill = async (url, btn) => {
+    read(); const was = btn.textContent; btn.disabled = true; btn.textContent = 'Looking…';
+    try {
+      const got = await fillFromLink(p, url);
+      if (!isNew) { await DB.put('products', p); }
+      else { for (const k of ['name', 'brand', 'size', 'use', 'dilution', 'store', 'link', 'notes']) $('#pd_' + k).value = p[k] || ''; $('#pd_section').value = p.section; $('#pd_price').value = p.price ?? ''; if (p.photo) pendingPhoto = p.photo; }
+      toast(got.length ? 'Filled in ' + got.join(', ') : 'Couldn\'t find more details. Fill in the rest by hand.', 3200);
+      if (!isNew) renderProduct(v, id);
+    } catch (e) { toast(e.message, 3000); }
+    btn.disabled = false; btn.textContent = was;
+  };
+  let pendingPhoto = null;
+  if ($('#pd_fill')) $('#pd_fill').onclick = e => { const u = $('#pd_url').value.trim(); if (!u) { toast('Paste a link first'); return; } doFill(u, e.target); };
+  if ($('#pd_url')) $('#pd_url').addEventListener('paste', () => setTimeout(() => { const u = $('#pd_url').value.trim(); if (/^https?:\/\//i.test(u)) $('#pd_fill').click(); }, 50));
+  if ($('#pd_refill')) $('#pd_refill').onclick = e => doFill(p.link, e.target);
   if (isNew) {
-    $('#pd_save').onclick = async () => { read(); if (!p.name) { toast('Give it a name'); return; } await DB.put('products', p); toast('Saved'); nav('#/product/' + p.id); };
+    $('#pd_save').onclick = async () => { read(); if (!p.name) { toast('Give it a name'); return; } const q = parseFloat($('#pd_qty').value); p.qty = isNaN(q) ? null : q; p.unit = $('#pd_unit').value.trim(); syncStock(p); if (pendingPhoto && !p.photo) { p.photo = pendingPhoto; p.photoAt = Date.now(); } await DB.put('products', p); toast('Saved'); nav('#/product/' + p.id); };
     return;
   }
   v.querySelectorAll('#pd_name,#pd_brand,#pd_size,#pd_use,#pd_dilution,#pd_store,#pd_price,#pd_link,#pd_notes,#pd_section').forEach(i => i.onchange = async () => { read(); if (!p.name) return; await DB.put('products', p); if (i.id === 'pd_name') setHeader(p.name, '#/products'); });
-  v.querySelectorAll('[data-stock]').forEach(b => b.onclick = async () => { p.stock = b.dataset.stock; await DB.put('products', p); v.querySelectorAll('[data-stock]').forEach(x => x.classList.toggle('on', x === b)); });
+  v.querySelectorAll('[data-stock]').forEach(b => b.onclick = async () => { p.stock = b.dataset.stock; if (p.qty != null && p.qty !== '' && p.stock === 'out') p.qty = 0; await DB.put('products', p); renderProduct(v, id); });
+  const setQty = async q => { p.qty = q === '' || q == null || isNaN(q) ? null : Math.max(0, Math.round(q * 100) / 100); syncStock(p); await DB.put('products', p); const i = $('#pd_qty'); if (i) i.value = p.qty ?? ''; v.querySelectorAll('[data-stock]').forEach(x => x.classList.toggle('on', x.dataset.stock === p.stock)); };
+  $('#pd_minus').onclick = () => setQty((+p.qty || 0) - 1);
+  $('#pd_plus').onclick = () => setQty((+p.qty || 0) + 1);
+  $('#pd_qty').onchange = e => setQty(e.target.value.trim() === '' ? null : parseFloat(e.target.value));
+  $('#pd_unit').onchange = async e => { p.unit = e.target.value.trim(); await DB.put('products', p); };
+  $('#pd_min').onchange = async e => { const n = parseFloat(e.target.value); p.minQty = isNaN(n) ? null : n; syncStock(p); await DB.put('products', p); renderProduct(v, id); };
+
   $('#pd_photo').onclick = () => { const i = $('#pickProduct'); i.value = ''; i.onchange = async () => { const fl = i.files[0]; if (!fl) return; p.photo = fl; p.photoAt = Date.now(); await DB.put('products', p); renderProduct(v, id); }; i.click(); };
-  $('#pd_log').onclick = () => expenseSheet({ kind: 'expense', productId: p.id, category: SECTION_TO_CAT[p.section] || 'Products & chemicals', vendor: p.store, amount: p.price ?? '', note: p.name }, async () => { p.stock = 'good'; await DB.put('products', p); renderProduct(v, id); });
+  $('#pd_log').onclick = () => expenseSheet({ kind: 'expense', productId: p.id, qtyBought: 1, category: SECTION_TO_CAT[p.section] || 'Products & chemicals', vendor: p.store, amount: p.price ?? '', note: p.name }, () => renderProduct(v, id));
   $('#pd_del').onclick = async () => { if (!(await confirmAsk('Delete ' + p.name + '? Purchases stay in your expenses.'))) return; await DB.del('products', p.id); nav('#/products'); };
 }
 /* ---------- Jobber client data (encrypted file in the app, unlocked with a passcode) ---------- */
@@ -2637,12 +2780,13 @@ function clientSideHtml(r, mode) {
 }
 
 /* availability */
-const workHours = () => { const s = Settings.get(); return { start: s.workStart || '08:00', end: s.workEnd || '18:00' }; };
+const workHours = () => { const w = Work.get(); return { start: w.start, end: w.end }; };
 const minOf = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const fmtMin = m => { const d = new Date(2000, 0, 1, Math.floor(m / 60), m % 60); return d.toLocaleTimeString([], { hour: 'numeric', minute: m % 60 ? '2-digit' : undefined }); };
 function dayLoad(k, jobs, net) {
   const wh = workHours(), ws = minOf(wh.start), we = minOf(wh.end);
   const js = jobs.filter(j => j.date === k), ns = net.filter(e => netOccurs(e, k));
+  if (!Work.isWorkDay(k)) return { js, ns, busy: 0, free: 0, gaps: [], level: 'off', count: js.length + ns.length };
   const iv = [...js.map(j => { const s = minOf(j.time || wh.start); return [s, s + (+j.duration || 3) * 60]; }), ...ns.filter(e => e.time).map(e => { const s = minOf(e.time); return [s, s + (+e.duration || 60)]; })]
     .map(([a, b]) => [Math.max(a, ws), Math.min(b, we)]).filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0]);
   const merged = []; iv.forEach(x => { const l = merged[merged.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else merged.push([...x]); });
@@ -2652,14 +2796,14 @@ function dayLoad(k, jobs, net) {
   return { js, ns, busy, free: Math.max(total - busy, 0), gaps, level, count: js.length + ns.length };
 }
 const hrs = m => { const h = Math.round(m / 30) / 2; return h + ' hr'; };
-const AVAIL = { open: 'Open', some: 'Mostly open', busy: 'Filling up', full: 'Booked' };
+const AVAIL = { open: 'Open', some: 'Mostly open', busy: 'Filling up', full: 'Booked', off: 'Day off' };
 
 function renderWeekView(v, jobs, net, sel, todayK, go, setMode) {
   const selD = new Date(sel + 'T12:00:00'), ws = new Date(selD); ws.setDate(selD.getDate() - selD.getDay());
   const days = [...Array(7)].map((_, i) => { const d = new Date(ws); d.setDate(ws.getDate() + i); return d; });
   const we = days[6], wh = workHours();
   const loads = days.map(d => ({ d, k: dayKey(d), L: dayLoad(dayKey(d), jobs, net) }));
-  const openDays = loads.filter(x => x.k >= todayK && x.L.level !== 'full').length, freeTot = loads.filter(x => x.k >= todayK).reduce((a, x) => a + x.L.free, 0);
+  const openDays = loads.filter(x => x.k >= todayK && !['full', 'off'].includes(x.L.level)).length, freeTot = loads.filter(x => x.k >= todayK).reduce((a, x) => a + x.L.free, 0);
   v.innerHTML = `${schedModeHtml('week')}
     <div class="calnav"><button class="x" id="cv_prev" aria-label="Previous week">${I('back')}</button>
       <div><b>${ws.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${we.toLocaleDateString([], { month: ws.getMonth() === we.getMonth() ? undefined : 'short', day: 'numeric' })}</b><span class="sub">${hrs(freeTot)} open · ${openDays} day${openDays === 1 ? '' : 's'} with room · hours ${fmtMin(minOf(wh.start))}–${fmtMin(minOf(wh.end))}</span></div>
@@ -2667,7 +2811,7 @@ function renderWeekView(v, jobs, net, sel, todayK, go, setMode) {
     ${loads.map(({ d, k, L }) => { const past = k < todayK; return `<button class="wkrow card ${past ? 'past' : ''} ${k === todayK ? 'today' : ''}" data-go="${k}">
       <span class="wkday"><span>${d.toLocaleDateString([], { weekday: 'short' })}</span><b>${d.getDate()}</b></span>
       <span class="wkmain"><span class="avbar"><i class="${L.level}" style="width:${Math.round((1 - L.free / Math.max(L.busy + L.free, 1)) * 100)}%"></i></span>
-        <span class="wkav ${L.level}">${past ? (L.count ? L.count + ' item' + (L.count > 1 ? 's' : '') : '—') : L.level === 'full' ? 'Booked' : L.gaps.length ? 'Free ' + L.gaps.map(([a, b]) => fmtMin(a) + '–' + fmtMin(b)).join(', ') : hrs(L.free) + ' open'}</span>
+        <span class="wkav ${L.level}">${past ? (L.count ? L.count + ' item' + (L.count > 1 ? 's' : '') : '—') : L.level === 'off' ? 'Day off' + (L.count ? ' · ' + L.count + ' booked' : '') : L.level === 'full' ? 'Booked' : L.gaps.length ? 'Free ' + L.gaps.map(([a, b]) => fmtMin(a) + '–' + fmtMin(b)).join(', ') : hrs(L.free) + ' open'}</span>
         ${[...L.js.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(j => `<span class="wkitem">${j.time ? fmtTime(jobStart(j)) : 'Any'} · ${esc(j.customer || 'Job')}</span>`), ...L.ns.map(e => `<span class="wkitem net">${e.time ? fmtMin(minOf(e.time)) : 'Any'} · ${esc(netTitle(e))}</span>`)].join('')}
       </span></button>`; }).join('')}`;
   $('#cv_prev').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() - 7); go(dayKey(d), 'week'); };
@@ -2679,7 +2823,7 @@ function renderMonthView(v, jobs, net, sel, todayK, go, setMode) {
   const selD = new Date(sel + 'T12:00:00'), first = new Date(selD.getFullYear(), selD.getMonth(), 1), n = dim(first);
   const cells = [...Array(first.getDay()).fill(null), ...[...Array(n)].map((_, i) => new Date(first.getFullYear(), first.getMonth(), i + 1, 12))];
   const loads = cells.map(d => d && { d, k: dayKey(d), L: dayLoad(dayKey(d), jobs, net) });
-  const ahead = loads.filter(x => x && x.k >= todayK), openDays = ahead.filter(x => x.L.level === 'open').length, room = ahead.filter(x => x.L.level !== 'full').length;
+  const ahead = loads.filter(x => x && x.k >= todayK), openDays = ahead.filter(x => x.L.level === 'open').length, room = ahead.filter(x => !['full', 'off'].includes(x.L.level)).length;
   const mv = delta => go(dayKey(new Date(first.getFullYear(), first.getMonth() + delta, 1, 12)), 'month');
   v.innerHTML = `${schedModeHtml('month')}
     <div class="calnav"><button class="x" id="cv_prev" aria-label="Previous month">${I('back')}</button>
@@ -2687,7 +2831,7 @@ function renderMonthView(v, jobs, net, sel, todayK, go, setMode) {
       <button class="x" id="cv_next" aria-label="Next month">${I('chev')}</button></div>
     <div class="mgrid head">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<span>${x}</span>`).join('')}</div>
     <div class="mgrid">${loads.map(x => !x ? '<span></span>' : `<button class="mcell ${x.k < todayK ? 'past' : 'av-' + x.L.level} ${x.k === todayK ? 'today' : ''}" data-go="${x.k}"><b>${x.d.getDate()}</b><i>${x.L.count ? '•'.repeat(Math.min(x.L.count, 3)) : ''}</i></button>`).join('')}</div>
-    <div class="mlegend">${['open', 'some', 'busy', 'full'].map(l => `<span><i class="av-${l}"></i>${AVAIL[l]}</span>`).join('')}</div>`;
+    <div class="mlegend">${['open', 'some', 'busy', 'full', 'off'].map(l => `<span><i class="av-${l}"></i>${AVAIL[l]}</span>`).join('')}</div>`;
   $('#cv_prev').onclick = () => mv(-1); $('#cv_next').onclick = () => mv(1);
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, 'day'));
   bindSchedMode(v, setMode);
@@ -2786,7 +2930,7 @@ const PortalUI = (() => {
     const dur = (+cfg.duration || 3) * 60, step = 60, lead = +cfg.leadDays || 1, span = +cfg.maxDays || 21;
     const st = { svc: 0, size: 'M', date: null, time: null };
     const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, toT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-    const days = []; for (let i = lead; i < lead + span; i++) { const d = new Date(); d.setDate(d.getDate() + i); if ((hours.days || []).includes(d.getDay())) days.push(lkey(d)); }
+    const days = []; for (let i = lead; i < lead + span; i++) { const d = new Date(); d.setDate(d.getDate() + i); const k = lkey(d); if (((hours.days || []).includes(d.getDay()) && !(hours.off || []).includes(k)) || (hours.extra || []).includes(k)) days.push(k); }
     const slots = date => { const out = [], busy = (cfg.busy || []).filter(x => x.date === date); for (let m = toMin(hours.start); m + dur <= toMin(hours.end); m += step) { const clash = busy.some(x => m < toMin(x.end) && m + dur > toMin(x.start)); out.push({ t: toT(m), ok: !clash }); } return out; };
     const priceOf = (s, size) => s.prices ? s.prices[size] : s.price;
     const draw = () => {
@@ -3076,8 +3220,8 @@ async function acceptBooking(x) {
 
 // ---- online booking config ----
 const BookCfg = {
-  get() { return { on: false, start: '08:00', end: '17:00', days: [1, 2, 3, 4, 5, 6], lead: 1, max: 21, duration: 3, services: null, ...(Settings.get().booking || {}) }; },
-  set(p) { Settings.set({ booking: { ...this.get(), ...p } }); queueBookingPublish(); },
+  get() { const w = Work.get(); return { on: false, lead: 1, max: 21, duration: 3, services: null, ...(Settings.get().booking || {}), start: w.start, end: w.end, days: w.days, offDates: w.off, extraDates: w.extra }; },
+  set(p) { const { start, end, days, offDates, extraDates, ...rest } = p; Settings.set({ booking: { ...(Settings.get().booking || {}), ...rest } }); queueBookingPublish(); },
 };
 let bkTimer = null;
 function queueBookingPublish() { clearTimeout(bkTimer); bkTimer = setTimeout(publishBooking, 2000); }
@@ -3087,7 +3231,7 @@ async function publishBooking() {
   const today = dayKey(new Date()), until = dayKey(new Date(Date.now() + (cfg.max + 2) * DAY));
   const busy = (await DB.all('jobs')).filter(j => j.date >= today && j.date <= until && j.time && j.status !== 'Done').map(j => ({ date: j.date, start: j.time, end: toLocalInput(jobEnd(j)).slice(11, 16) }));
   const b = Biz.get();
-  try { await Server.api('portal-publish', { method: 'POST', body: JSON.stringify({ booking: { business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link }, services: cat.filter(c => chosen.includes(c.id)).map(c => ({ name: c.name, prices: c.prices, price: c.price })), hours: { start: cfg.start, end: cfg.end, days: cfg.days }, busy, leadDays: cfg.lead, maxDays: cfg.max, duration: cfg.duration } }) }); } catch {}
+  try { await Server.api('portal-publish', { method: 'POST', body: JSON.stringify({ booking: { business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link }, services: cat.filter(c => chosen.includes(c.id)).map(c => ({ name: c.name, prices: c.prices, price: c.price })), hours: { start: cfg.start, end: cfg.end, days: cfg.days, off: cfg.offDates, extra: cfg.extraDates }, busy, leadDays: cfg.lead, maxDays: cfg.max, duration: cfg.duration } }) }); } catch {}
 }
 function onlineSettingsHtml() {
   const s = Settings.get(), cfg = BookCfg.get(), fu = { ...FU_DEFAULT, ...(s.fu || {}) }, plans = Plans.get(), cat = Catalog.get();
@@ -3100,8 +3244,7 @@ function onlineSettingsHtml() {
       ${Sms.on() ? '' : '<div class="sub" style="margin-top:8px">Due follow-ups show on Jobs for one-tap sending until business texting is on.</div>'}</div>
     <div class="card"><h2>Online booking</h2>
       <label class="toggle"><span>Accept booking requests</span><input type="checkbox" id="bk_on" ${cfg.on ? 'checked' : ''}><i></i></label>
-      <div class="two"><div><label class="f" for="bk_start">From</label><input class="t" id="bk_start" type="time" value="${esc(cfg.start)}"></div><div><label class="f" for="bk_end">Until</label><input class="t" id="bk_end" type="time" value="${esc(cfg.end)}"></div></div>
-      <label class="f">Days</label><div class="sizes" style="grid-template-columns:repeat(7,1fr);margin-top:0">${DAYS.map((d, i) => `<button class="${cfg.days.includes(i) ? 'on' : ''}" data-bkday="${i}">${d}</button>`).join('')}</div>
+      <div class="sub" style="margin-top:6px">Open on your work week (${(w => w.days.map(d => WEEKDAYS[d]).join(', ') + ' · ' + fmtTime(new Date('2000-01-01T' + w.start)) + '–' + fmtTime(new Date('2000-01-01T' + w.end)))(Work.get())}). Change it on the Schedule tab.</div>
       <label class="f">Bookable services</label><div class="etas" style="margin-top:0">${cat.map(c => `<button class="chip ${chosen.includes(c.id) ? 'on' : ''}" data-bksvc="${c.id}">${esc(c.name)}</button>`).join('')}</div>
       ${Server.on() ? `<div class="linkrow"><span>${esc(bookUrl())}</span><button class="chip" id="bk_copy">Copy</button></div>` : ''}
       <button class="btn ghost block" id="bk_prev" style="margin-top:12px">Preview booking page</button></div>
@@ -3116,9 +3259,6 @@ function bindOnlineSettings(v) {
   $('#dp_min').onchange = e => Settings.set({ depositMin: parseFloat(e.target.value) || 0 });
   v.querySelectorAll('[data-fu]').forEach(c => c.onchange = () => { Settings.set({ fu: { ...FU_DEFAULT, ...(Settings.get().fu || {}), [c.dataset.fu]: c.checked } }); queueFollowupSync(); });
   $('#bk_on').onchange = e => BookCfg.set({ on: e.target.checked });
-  $('#bk_start').onchange = e => BookCfg.set({ start: e.target.value });
-  $('#bk_end').onchange = e => BookCfg.set({ end: e.target.value });
-  v.querySelectorAll('[data-bkday]').forEach(b => b.onclick = () => { const d = +b.dataset.bkday, cur = BookCfg.get().days; BookCfg.set({ days: cur.includes(d) ? cur.filter(x => x !== d) : [...cur, d].sort() }); b.classList.toggle('on'); });
   v.querySelectorAll('[data-bksvc]').forEach(b => b.onclick = () => { const cat = Catalog.get(), cfg = BookCfg.get(), cur = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id), id = b.dataset.bksvc; BookCfg.set({ services: cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id] }); b.classList.toggle('on'); });
   if ($('#bk_copy')) $('#bk_copy').onclick = () => Platform.copy(bookUrl());
   $('#bk_prev').onclick = async () => {
@@ -3126,7 +3266,7 @@ function bindOnlineSettings(v) {
     let box = $('#portalPrev'); if (!box) { box = document.createElement('div'); box.id = 'portalPrev'; document.body.appendChild(box); }
     box.innerHTML = `<div class="pp-bar"><span>Booking page</span><button class="x" id="pp_x" aria-label="Close">${I('x')}</button></div><div class="pp-body" id="ppBody"></div>`; box.classList.add('on');
     $('#pp_x').onclick = () => box.classList.remove('on');
-    PortalUI.renderBooking($('#ppBody'), { business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link }, services: cat.filter(c => chosen.includes(c.id)).map(c => ({ name: c.name, prices: c.prices, price: c.price })), hours: { start: cfg.start, end: cfg.end, days: cfg.days }, busy: [], leadDays: cfg.lead, maxDays: cfg.max, duration: cfg.duration },
+    PortalUI.renderBooking($('#ppBody'), { business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link }, services: cat.filter(c => chosen.includes(c.id)).map(c => ({ name: c.name, prices: c.prices, price: c.price })), hours: { start: cfg.start, end: cfg.end, days: cfg.days, off: cfg.offDates, extra: cfg.extraDates }, busy: [], leadDays: cfg.lead, maxDays: cfg.max, duration: cfg.duration },
       async d => { if (Server.on()) return; const r = Requests.get(); r.unshift({ id: uid(), at: Date.now(), type: 'booking', ...d }); Requests.set(r); });
   };
   const plans = Plans.get();
@@ -3241,7 +3381,7 @@ async function renderEdit(v, id, custId, bookDate) {
   <button class="btn block" id="saveJob">${id ? 'Save' : 'Start job'}</button>
   ${id ? '<div style="height:10px"></div><button class="btn danger block" id="delJob">Delete job</button>' : ''}`;
   $('#f_customer').setAttribute('list', 'custList');
-  const clash = () => { const probe = { ...j, date: $('#f_date').value, time: $('#f_time').value, duration: +$('#f_duration').value, status: 'Scheduled' }; const o = overlaps(probe, allJobs); const el = $('#f_clash'); el.classList.toggle('hidden', !o.length); el.textContent = o.length ? 'Overlaps with ' + o.map(x => (x.customer || 'a job') + ' at ' + fmtTime(jobStart(x))).join(', ') : ''; };
+  const clash = () => { const probe = { ...j, date: $('#f_date').value, time: $('#f_time').value, duration: +$('#f_duration').value, status: 'Scheduled' }; const o = overlaps(probe, allJobs); const msgs = []; const w = Work.get(); if (probe.date && !Work.isWorkDay(probe.date)) msgs.push('That\'s one of your days off'); else if (probe.time && (probe.time < w.start || toLocalInput(jobEnd(probe)).slice(11, 16) > w.end)) msgs.push('Outside your hours (' + fmtTime(new Date('2000-01-01T' + w.start)) + '–' + fmtTime(new Date('2000-01-01T' + w.end)) + ')'); if (o.length) msgs.push('Overlaps with ' + o.map(x => (x.customer || 'a job') + ' at ' + fmtTime(jobStart(x))).join(', ')); const el = $('#f_clash'); el.classList.toggle('hidden', !msgs.length); el.textContent = msgs.join(' · '); };
   ['f_date', 'f_time', 'f_duration'].forEach(id => $('#' + id).addEventListener('change', clash)); clash();
   addrAuto($('#f_address'), $('#f_city'));
   $('#saveJob').onclick = async () => {

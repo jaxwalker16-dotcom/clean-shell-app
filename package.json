@@ -1,0 +1,8 @@
+{
+  "name": "clean-shell-jobs",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.0"
+  }
+}
