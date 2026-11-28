@@ -575,7 +575,7 @@ header.top #backBtn{margin-right:auto}
 .ctag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .ctag::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
 .ctag.member{background:rgba(80,200,120,.16);color:#8FD6A6}.ctag.active{background:rgba(175,216,255,.16);color:#AFD8FF}
-.ctag.past{background:rgba(232,194,90,.16);color:#F0CF7A}.ctag.lost{background:rgba(224,110,95,.16);color:#F0958A}
+.ctag.lead{background:rgba(240,149,74,.16);color:#F5A86A}.ctag.past{background:rgba(232,194,90,.16);color:#F0CF7A}.ctag.lost{background:rgba(224,110,95,.16);color:#F0958A}
 .tagpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .tagpick button{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;border:1.5px solid transparent;background:rgba(255,255,255,.05);color:var(--shell);font:600 14px var(--display);text-align:left}
 .tagpick button i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -1632,7 +1632,7 @@ async function renderCustomers(v) {
   v.innerHTML = `${!jobberLoaded() ? `<div class="card due"><h2>${I('users')}Your Jobber clients</h2><div class="sub" style="margin-bottom:10px">63 clients and their job history are ready to load onto this device.</div><button class="btn block" id="c_jobber">Load my clients</button></div>` : ''}<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
     <div class="secchips tagchips">${[['', 'All · ' + cs.length], ...Object.entries(CLIENT_TAGS).map(([k, t]) => [k, t.name + (tagCounts[k] ? ' · ' + tagCounts[k] : '')])].map(([k, n]) => `<button class="chip ${(renderCustomers.tag || '') === k ? 'on' : ''}" data-ctag="${k}">${esc(n)}</button>`).join('')}</div>
     <div class="secchips sortchips"><span class="sortlbl">Sort</span>${Object.entries(CLIENT_SORTS).map(([k, n]) => `<button class="chip ${k === mode ? 'on' : ''}" data-csort="${k}">${n}</button>`).join('')}</div>
-    ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(((r.c.name || '?').trim().split(/\s+/).map(w => w[0]).join('') || '?').slice(0, 2).toUpperCase())}</span>
+    ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${mode === 'status' ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${(Object.values(CLIENT_TAGS).find(t => t.name === g) || {}).color}"></i>` : ''}${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(((r.c.name || '?').trim().split(/\s+/).map(w => w[0]).join('') || '?').slice(0, 2).toUpperCase())}</span>
       <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub">${esc([...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.phone || '')}</span></span>
       <span class="lside">${tagPill(r.tag)}${r.due && r.due < Date.now() + 7 * DAY ? `<span class="pill warn">Due ${fmtDate(r.due)}</span>` : clientSideHtml(r, mode) ?? (r.spend ? `<span class="lmoney">${money(r.spend)}</span>` : '')}</span>
       <span class="chev">${I('chev')}</span></a>`).join('')}</div>`).join('')
@@ -2782,18 +2782,19 @@ async function renderNetItem(v, id, kind) {
 
 /* ---------- phase 14: client sorting + week/month availability ---------- */
 /* client tags: automatic from history and membership, or set by hand */
-const CLIENT_TAGS = { member: { name: 'Member', color: '#5CC98A', hint: 'Active membership' }, active: { name: 'Active', color: '#AFD8FF', hint: 'Current client, not on a membership' }, past: { name: 'Past client', color: '#E8C25A', hint: 'No visit in over 6 months' }, lost: { name: 'Not a client', color: '#E06E5F', hint: 'No longer a client' } };
+const CLIENT_TAGS = { member: { name: 'Member', color: '#5CC98A', hint: 'Active membership' }, active: { name: 'Active', color: '#AFD8FF', hint: 'Current client, not on a membership' }, lead: { name: 'Lead', color: '#F0954A', hint: 'Interested, hasn\'t booked yet' }, past: { name: 'Past client', color: '#E8C25A', hint: 'No visit in over 6 months' }, lost: { name: 'Not a client', color: '#E06E5F', hint: 'No longer a client' } };
 const SIX_MONTHS = 182 * DAY;
 function autoTag(c, mine) {
   if (c.membership && c.membership.active) return 'member';
+  if (!mine.length) return 'lead';
   const now = Date.now(), upcoming = mine.some(j => j.status !== 'Done' && jobDate(j) >= now - DAY);
   const last = mine.length ? Math.max(...mine.map(jobDate)) : c.createdAt || now;
   return upcoming || now - last <= SIX_MONTHS ? 'active' : 'past';
 }
 const clientTag = (c, mine) => CLIENT_TAGS[c.tag] ? c.tag : autoTag(c, mine);
 const tagPill = t => `<span class="ctag ${t}">${CLIENT_TAGS[t].name}</span>`;
-const CLIENT_SORTS = { recent: 'Recent activity', status: 'Status', az: 'First name', last: 'Last name', spend: 'Top spenders', visits: 'Most visits', stale: 'Not seen lately', city: 'City', referral: 'Referral source' };
-const clientSort = () => { const s = Settings.get().clientSort; return CLIENT_SORTS[s] ? s : 'recent'; };
+const CLIENT_SORTS = { status: 'Status', recent: 'Recent activity', az: 'First name', last: 'Last name', spend: 'Top spenders', visits: 'Most visits', stale: 'Not seen lately', city: 'City', referral: 'Referral source' };
+const clientSort = () => { const s = Settings.get().clientSort; return CLIENT_SORTS[s] ? s : 'status'; };
 const lastName = n => { const p = String(n || '').trim().split(/\s+/); return (p.length > 1 ? p[p.length - 1] + ' ' + p.slice(0, -1).join(' ') : p[0] || '').toLowerCase(); };
 function clientGroups(rows, mode) {
   const by = (f, cmp) => rows.slice().sort(cmp || ((a, b) => String(f(a)).localeCompare(String(f(b)))));
