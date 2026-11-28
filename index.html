@@ -571,6 +571,17 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 .stepper input{width:64px;height:44px;border:0;background:transparent;color:var(--shell);text-align:center;font:600 20px var(--display);font-variant-numeric:tabular-nums}
 .stepper input:focus{outline:none}
 header.top #backBtn{margin-right:auto}
+/* client tags */
+.ctag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ctag::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.ctag.member{background:rgba(80,200,120,.16);color:#8FD6A6}.ctag.active{background:rgba(175,216,255,.16);color:#AFD8FF}
+.ctag.past{background:rgba(232,194,90,.16);color:#F0CF7A}.ctag.lost{background:rgba(224,110,95,.16);color:#F0958A}
+.tagpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tagpick button{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;border:1.5px solid transparent;background:rgba(255,255,255,.05);color:var(--shell);font:600 14px var(--display);text-align:left}
+.tagpick button i{width:10px;height:10px;border-radius:50%;flex:none}
+.tagpick button.on{border-color:rgba(175,216,255,.55);background:rgba(175,216,255,.1)}
+.tagpick .auto{grid-column:1/-1;justify-content:center;font-weight:500;color:var(--mute)}.tagpick .auto.on{color:var(--shell)}
+.lside{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .searchrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.searchrow .search{margin:0}.searchrow .btn{min-height:44px;padding:0 14px}
 .av-off{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 6px,rgba(255,255,255,.06) 6px 12px)!important}.mcell.av-off b{color:#4E6378}
 .wkav.off{color:var(--mute)}.wkrow:has(.wkav.off){opacity:.7}
@@ -1612,20 +1623,24 @@ async function renderCustomers(v) {
   await ensureCustomers();
   const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
   const q = (renderCustomers.q || '').toLowerCase();
-  const rows = cs.map(c => { const mine = custJobs(c, jobs); return { c, mine, spend: mine.filter(j => billStatus(j) === 'paid').reduce((a, j) => a + (j.billing.amount ?? jobTotal(j).total), 0), last: mine[0] ? jobDate(mine[0]) : c.createdAt, due: nextDue(c, jobs) }; })
+  const rows = cs.map(c => { const mine = custJobs(c, jobs); return { c, mine, tag: clientTag(c, mine), spend: mine.filter(j => billStatus(j) === 'paid').reduce((a, j) => a + (j.billing.amount ?? jobTotal(j).total), 0), last: mine[0] ? jobDate(mine[0]) : c.createdAt, due: nextDue(c, jobs) }; })
+    .filter(r => !renderCustomers.tag || r.tag === renderCustomers.tag)
     .filter(r => !q || [r.c.name, r.c.phone, r.c.city, ...r.mine.map(j => j.vehicle)].join(' ').toLowerCase().includes(q));
   const mode = clientSort(), groups = clientGroups(rows, mode);
+  const tagCounts = {}; cs.forEach(c => { const t = clientTag(c, custJobs(c, jobs)); tagCounts[t] = (tagCounts[t] || 0) + 1; });
   if (Sms.on()) { try { await Sms.threads(); } catch {} updateTextBadge(); }
-  v.innerHTML = `${!jobberLoaded() ? `<div class="card due"><h2>${I('users')}Your Jobber clients</h2><div class="sub" style="margin-bottom:10px">63 clients and their job history are ready to load onto this device.</div><button class="btn block" id="c_jobber">Load my clients</button></div>` : ''}<input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}">
+  v.innerHTML = `${!jobberLoaded() ? `<div class="card due"><h2>${I('users')}Your Jobber clients</h2><div class="sub" style="margin-bottom:10px">63 clients and their job history are ready to load onto this device.</div><button class="btn block" id="c_jobber">Load my clients</button></div>` : ''}<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
+    <div class="secchips tagchips">${[['', 'All · ' + cs.length], ...Object.entries(CLIENT_TAGS).map(([k, t]) => [k, t.name + (tagCounts[k] ? ' · ' + tagCounts[k] : '')])].map(([k, n]) => `<button class="chip ${(renderCustomers.tag || '') === k ? 'on' : ''}" data-ctag="${k}">${esc(n)}</button>`).join('')}</div>
     <div class="secchips sortchips"><span class="sortlbl">Sort</span>${Object.entries(CLIENT_SORTS).map(([k, n]) => `<button class="chip ${k === mode ? 'on' : ''}" data-csort="${k}">${n}</button>`).join('')}</div>
     ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(((r.c.name || '?').trim().split(/\s+/).map(w => w[0]).join('') || '?').slice(0, 2).toUpperCase())}</span>
       <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub">${esc([...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.phone || '')}</span></span>
-      <span class="lside">${r.c.membership && r.c.membership.active ? '<span class="pill done">Member</span>' : ''}${r.due && r.due < Date.now() + 7 * DAY ? `<span class="pill warn">Due ${fmtDate(r.due)}</span>` : clientSideHtml(r, mode) ?? (r.spend ? `<span class="lmoney">${money(r.spend)}</span>` : '')}</span>
+      <span class="lside">${tagPill(r.tag)}${r.due && r.due < Date.now() + 7 * DAY ? `<span class="pill warn">Due ${fmtDate(r.due)}</span>` : clientSideHtml(r, mode) ?? (r.spend ? `<span class="lmoney">${money(r.spend)}</span>` : '')}</span>
       <span class="chev">${I('chev')}</span></a>`).join('')}</div>`).join('')
     : `<div class="empty"><span class="ring">${I('users')}</span><p><b>No clients yet</b></p></div>`}`;
   if ($('#c_jobber')) $('#c_jobber').onclick = loadJobberClients;
+  v.querySelectorAll('[data-ctag]').forEach(b => b.onclick = () => { renderCustomers.tag = b.dataset.ctag; renderCustomers(v); });
   v.querySelectorAll('[data-csort]').forEach(b => b.onclick = () => { Settings.set({ clientSort: b.dataset.csort }); renderCustomers(v); });
-  v.querySelectorAll('.sortchips').forEach(dragScroll); const on = v.querySelector('.sortchips .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  v.querySelectorAll('.sortchips,.tagchips').forEach(dragScroll); const on = v.querySelector('.sortchips .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   const s = $('#c_q'); s.oninput = () => { renderCustomers.q = s.value; clearTimeout(s._t); s._t = setTimeout(() => renderCustomers(v).then(() => { const n = $('#c_q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }), 250); };
 }
 
@@ -1660,6 +1675,9 @@ async function renderCustomer(v, id) {
   v.innerHTML = `<div class="stats3"><div><b>${mine.length}</b><span>Visits</span></div><div><b>${money(spend)}</b><span>Lifetime</span></div><div><b>${mine[0] ? fmtDate(jobDate(mine[0])) : '–'}</b><span>Last visit</span></div></div>
   <a class="btn block" style="text-decoration:none;margin-bottom:14px" href="#/new/${c.id}">${I('plus')}Add job for ${esc((c.name || '').split(' ')[0] || 'this client')}</a>
   ${addrOf(c) ? `<div class="card addrbar"><span class="pinic">${I('pin')}</span><span class="lmain"><button class="addr-link" id="cu_addr">${esc(addrOf(c))}</button>${c.referral ? `<span class="sub">Found you via ${esc(c.referral)}</span>` : ''}</span><button class="chip on" id="cu_dir">Directions</button></div>` : ''}
+  <div class="card" id="cu_tagcard"><h2>Status<span class="count">${tagPill(clientTag(c, mine))}</span></h2>
+    <div class="tagpick">${Object.entries(CLIENT_TAGS).map(([k, t]) => `<button class="${c.tag === k ? 'on' : ''}" data-settag="${k}"><i style="background:${t.color}"></i><span>${t.name}<span class="sub" style="display:block;font-weight:400;font-size:12px">${t.hint}</span></span></button>`).join('')}
+      <button class="auto ${CLIENT_TAGS[c.tag] ? '' : 'on'}" data-settag="">Automatic · ${CLIENT_TAGS[autoTag(c, mine)].name}</button></div></div>
   ${memberCardHtml(c, jobs)}
   <div class="card"><h2>Repeat reminder</h2>
     ${due ? `<div class="sub">Next visit ${due < Date.now() ? 'was due' : 'due'} <b>${fmtDate(due)}</b></div>` : ''}
@@ -1671,7 +1689,14 @@ async function renderCustomer(v, id) {
   <div class="card"><h2>History<span class="count"><a href="#/new/${c.id}">+ Add job</a></span></h2>${mine.length ? mine.map(j => `<a class="hist" href="#/job/${j.id}"><span><b>${esc(j.vehicle || 'Vehicle')}</b><span class="sub">${fmtDate(jobDate(j))}${j.services ? ' · ' + esc(j.services) : ''}</span></span>${billPill(j)}</a>`).join('') : '<div class="sub">No visits yet.</div>'}</div>
   <div class="card"><h2>Details</h2>${f('name', 'Name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('address', 'Address')}${f('city', 'City')}${f('vehicle', 'Vehicle')}
     <label class="f" for="cu_ref">Referral source</label>${referralSelectHtml('cu_ref', c.referral || '')}
-    <label class="f" for="cu_notes">Notes</label><textarea class="t" id="cu_notes" placeholder="Gate code, prefers texts, dog named Max…">${esc(c.notes)}</textarea></div>`;
+    <label class="f" for="cu_notes">Notes</label><textarea class="t" id="cu_notes" placeholder="Gate code, prefers texts, dog named Max…">${esc(c.notes)}</textarea>
+    <button class="btn danger block" id="cu_del" style="margin-top:14px">Delete client</button></div>`;
+  v.querySelectorAll('[data-settag]').forEach(b => b.onclick = async () => { c.tag = b.dataset.settag || null; await DB.put('customers', c); renderCustomer(v, id); });
+  $('#cu_del').onclick = async () => {
+    if (!(await confirmAsk(`Delete ${c.name || 'this client'}?${mine.length ? ` Their ${mine.length} job${mine.length === 1 ? '' : 's'} stay in your Jobs and Money history.` : ''}`))) return;
+    for (const j of mine) { j.customerId = 'removed'; await DB.put('jobs', j); }
+    await DB.del('customers', c.id); toast('Client deleted'); nav('#/customers');
+  };
   for (const k of ['name', 'phone', 'email', 'address', 'city', 'vehicle', 'notes']) $('#cu_' + k).onchange = async e => { c[k] = e.target.value.trim(); await DB.put('customers', c); if (k === 'name') setHeader(c.name || 'Client', '#/customers'); };
   addrAuto($('#cu_address'), $('#cu_city'));
   bindReferral($('#cu_ref'), async val => { c.referral = val; await DB.put('customers', c); });
@@ -2756,7 +2781,18 @@ async function renderNetItem(v, id, kind) {
 }
 
 /* ---------- phase 14: client sorting + week/month availability ---------- */
-const CLIENT_SORTS = { recent: 'Recent activity', az: 'First name', last: 'Last name', spend: 'Top spenders', visits: 'Most visits', stale: 'Not seen lately', city: 'City', referral: 'Referral source' };
+/* client tags: automatic from history and membership, or set by hand */
+const CLIENT_TAGS = { member: { name: 'Member', color: '#5CC98A', hint: 'Active membership' }, active: { name: 'Active', color: '#AFD8FF', hint: 'Current client, not on a membership' }, past: { name: 'Past client', color: '#E8C25A', hint: 'No visit in over 6 months' }, lost: { name: 'Not a client', color: '#E06E5F', hint: 'No longer a client' } };
+const SIX_MONTHS = 182 * DAY;
+function autoTag(c, mine) {
+  if (c.membership && c.membership.active) return 'member';
+  const now = Date.now(), upcoming = mine.some(j => j.status !== 'Done' && jobDate(j) >= now - DAY);
+  const last = mine.length ? Math.max(...mine.map(jobDate)) : c.createdAt || now;
+  return upcoming || now - last <= SIX_MONTHS ? 'active' : 'past';
+}
+const clientTag = (c, mine) => CLIENT_TAGS[c.tag] ? c.tag : autoTag(c, mine);
+const tagPill = t => `<span class="ctag ${t}">${CLIENT_TAGS[t].name}</span>`;
+const CLIENT_SORTS = { recent: 'Recent activity', status: 'Status', az: 'First name', last: 'Last name', spend: 'Top spenders', visits: 'Most visits', stale: 'Not seen lately', city: 'City', referral: 'Referral source' };
 const clientSort = () => { const s = Settings.get().clientSort; return CLIENT_SORTS[s] ? s : 'recent'; };
 const lastName = n => { const p = String(n || '').trim().split(/\s+/); return (p.length > 1 ? p[p.length - 1] + ' ' + p.slice(0, -1).join(' ') : p[0] || '').toLowerCase(); };
 function clientGroups(rows, mode) {
@@ -2764,6 +2800,7 @@ function clientGroups(rows, mode) {
   const letter = s => (/[a-z]/i.test(s[0] || '') ? s[0].toUpperCase() : '#');
   const bucket = (list, keyOf, order) => { const m = new Map(); list.forEach(r => { const k = keyOf(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); const ks = [...m.keys()]; if (order) ks.sort(order); return ks.map(k => [k, m.get(k)]); };
   switch (mode) {
+    case 'status': { const order = Object.keys(CLIENT_TAGS); return bucket(by(r => (r.c.name || '').toLowerCase()), r => CLIENT_TAGS[r.tag].name, (a, b) => order.findIndex(k => CLIENT_TAGS[k].name === a) - order.findIndex(k => CLIENT_TAGS[k].name === b)); }
     case 'az': return bucket(by(r => (r.c.name || '').toLowerCase()), r => letter((r.c.name || '').trim()));
     case 'last': return bucket(by(r => lastName(r.c.name)), r => letter(lastName(r.c.name)));
     case 'spend': return [['', by(null, (a, b) => b.spend - a.spend)]];
