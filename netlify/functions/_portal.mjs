@@ -127,3 +127,37 @@ export async function followupsRun({ store, env, now = Date.now(), send }) {
   await store.setJSON('fu-queue', queue.filter(i => !sent[i.id]));
   return { sent: n };
 }
+
+// ---- website quote form (cleanshelldetailing.com → Requests) ----
+const QUOTE_ORIGINS = /^https:\/\/(www\.)?cleanshelldetailing\.com$|^https:\/\/[a-z0-9-]+\.squarespace\.com$/;
+const cors = (req) => { const o = req.headers.get('origin') || ''; return QUOTE_ORIGINS.test(o) ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' } : {}; };
+const cjson = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) } });
+export async function quoteHandler(req, { store }) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+  if (req.method !== 'POST') return cjson(req, { error: 'POST only' }, 405);
+  const fd = await req.formData().catch(() => null);
+  if (!fd) return cjson(req, { error: 'Something went wrong. Please text us instead.' }, 400);
+  const g = k => String(fd.get(k) || '');
+  if (g('website')) return cjson(req, { ok: true }); // honeypot
+  const name = clip(g('name'), 80).trim(), phone = e164(g('phone'));
+  if (!name || !phone) return cjson(req, { error: 'Please add your name and a US phone number.' }, 400);
+  const inbox = (await store.get('inbox', { type: 'json' })) || [];
+  if (inbox.filter(e => e.type === 'quote' && e.phone === phone && Date.now() - e.at < 600000).length >= 3) return cjson(req, { error: 'Got it already. We\'ll text you soon.' }, 429);
+  const id = crypto.randomUUID(), photos = [];
+  for (const f of fd.getAll('photos').slice(0, 4)) {
+    if (!f || typeof f.arrayBuffer !== 'function' || !/^image\/(jpeg|png|webp)$/.test(f.type) || f.size > 3e6) continue;
+    const key = id + '-' + photos.length;
+    await store.set('quote-img/' + key, await f.arrayBuffer(), { metadata: { type: f.type } });
+    photos.push('/api/quote-photo?id=' + key);
+  }
+  await pushInbox(store, { type: 'quote', name, phone, email: clip(g('email'), 120), town: clip(g('town'), 80), vehicle: clip(g('vehicle'), 120), service: clip(g('service'), 80),
+    extraDirt: g('extra') === 'yes', days: fd.getAll('days').map(d => clip(d, 12)).slice(0, 7), notes: clip(g('notes'), 1000), photos });
+  return cjson(req, { ok: true });
+}
+export async function quotePhotoHandler(req, { store }) {
+  const id = new URL(req.url).searchParams.get('id') || '';
+  if (!/^[0-9a-f-]{36}-\d$/.test(id)) return new Response('Not found', { status: 404 });
+  const r = await store.getWithMetadata('quote-img/' + id, { type: 'arrayBuffer' });
+  if (!r || !r.data) return new Response('Not found', { status: 404 });
+  return new Response(r.data, { headers: { 'content-type': (r.metadata && r.metadata.type) || 'image/jpeg', 'cache-control': 'private, max-age=86400' } });
+}
