@@ -204,7 +204,7 @@ input.t,textarea.t,select.t{background:rgba(255,255,255,.05);border:1px solid rg
 
 /* phase 4 */
 main{padding-bottom:calc(var(--safe-b) + 150px)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(7,1fr);padding:6px 10px calc(var(--safe-b) + 6px);background:rgba(7,28,47,.86);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid rgba(255,255,255,.07)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(8,1fr);padding:6px 10px calc(var(--safe-b) + 6px);background:rgba(7,28,47,.86);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid rgba(255,255,255,.07)}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:#6F8396;text-decoration:none;font-size:11px;font-weight:600}
 .tabs a svg{width:23px;height:23px}
 .tabs a.on{color:var(--sky)}
@@ -591,6 +591,16 @@ header.top #backBtn{margin-right:auto}
 .av-off{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 6px,rgba(255,255,255,.06) 6px 12px)!important}.mcell.av-off b{color:#4E6378}
 .wkav.off{color:var(--mute)}.wkrow:has(.wkav.off){opacity:.7}
 header.top:not(.large) h1{left:72px;right:72px}
+.scout .scout-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.scout .src{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.scout .scout-title{display:block;font-size:16px;margin-bottom:4px}
+.scout .scout-snip{font-size:14px;color:#C9D4DE;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.scout .scout-snip.open{-webkit-line-clamp:unset}
+.scout .scout-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.scout .scout-acts a.chip{text-decoration:none}
+.scout-steps p{margin:0 0 8px}
+.scout-q svg{width:16px;height:16px;flex:none;color:#4E6378}
+.tabs{padding-left:2px!important;padding-right:2px!important}
 </style>
 </head>
 <body>
@@ -722,6 +732,7 @@ const ICONS = {
   spray: '<path d="M7 2.5h8v3.5H9L7 4.5z"/><path d="M7 3.5H4.5M3 1.8v.01M3 5.2v.01M9 6l-1.6 3.4M10.5 6v3M13.5 6v3"/><path d="M10 9h4l3 4v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7z"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   nav: '<path d="M3 11l18-8-8 18-2-8z"/>',
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
   car: '<path d="M5 17H3.8a.8.8 0 0 1-.8-.8V13a2 2 0 0 1 .4-1.2L5.6 7.8A2 2 0 0 1 7.3 7h9.4a2 2 0 0 1 1.7.8l2.2 4A2 2 0 0 1 21 13v3.2a.8.8 0 0 1-.8.8H19"/><path d="M9 17h6M3.5 12h17"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
 };
 const I = n => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>';
@@ -3492,6 +3503,8 @@ async function render() {
   if (h.startsWith('#/new/')) return renderEdit(v, null, h.split('/')[2]);
   if (h === '#/schedule') return renderSchedule(v);
   if (h === '#/messages') return renderMessages(v);
+  if (h === '#/scout') return renderScout(v);
+  if (h === '#/scout/setup') return renderScoutSetup(v);
   if (h === '#/products') return renderProducts(v);
   if (h.startsWith('#/product/')) return renderProduct(v, h.split('/')[2]);
   if (h === '#/expenses') return renderExpenses(v);
@@ -3698,6 +3711,244 @@ function renderSettings(v) {
   if (connected) $('#s_out').onclick = () => { Drive.signOut(); render(); updateSyncBadge(); };
 }
 
+/* ---------- Scout: local people asking about detailing ---------- */
+// Matches arrive on the server from Gmail alerts (Nextdoor, Facebook groups, Reddit alert services,
+// Google Alerts) and RSS feeds. Replies are always posted by hand: nothing here posts for you.
+const SCOUT_SRC = { Nextdoor: '#8ED500', Facebook: '#7EA6FF', Reddit: '#FF8B5E', 'Google Alert': '#AFD8FF', Pasted: '#C9D4DE' };
+const SCOUT_TOPIC = { odor: 'Odor', ceramic: 'Ceramic / protection', correction: 'Paint & water spots', boat: 'Boat / RV', headlights: 'Headlights', interior: 'Interior', general: 'Detailing' };
+const SCOUT_LOCAL_TOPICS = { odor: /smell|odou?r|smoke|mildew|mou?ld|musty/i, ceramic: /ceramic|ppf|clear bra|coating|sealant/i, correction: /swirl|scratch|paint correction|water spot|oxidi/i, boat: /boat|pontoon|marine|jet ski|\brv\b|camper/i, headlights: /headlight/i, interior: /interior|seat|carpet|stain|pet hair|dog hair|spill|vomit|shampoo/i };
+const Scout = {
+  items: [], meta: {}, config: { keywords: [], feeds: [], minScore: 50 }, loaded: false,
+  local() { try { return JSON.parse(localStorage.getItem('cs_scout') || '[]'); } catch { return []; } },
+  saveLocal(x) { try { localStorage.setItem('cs_scout', JSON.stringify(x.slice(0, 200))); } catch {} },
+  prefs() { return Settings.get().scout || {}; },
+  setPrefs(p) { Settings.set({ scout: { ...this.prefs(), ...p } }); },
+  async load() {
+    if (Server.on()) {
+      const j = await Server.api('leads');
+      this.items = j.items || []; this.meta = j.meta || {}; this.config = j.config || this.config;
+      this.saveLocal(this.items);
+    } else this.items = this.local();
+    this.loaded = true; updateScoutBadge(); return this.items;
+  },
+  async update(id, patch) {
+    const it = this.items.find(i => i.id === id); if (it) Object.assign(it, patch);
+    if (Server.on() && !id.startsWith('L')) await Server.api('leads', { method: 'POST', body: JSON.stringify({ update: { id, ...patch } }) });
+    this.saveLocal(this.items); updateScoutBadge();
+  },
+  async addManual(m) {
+    if (Server.on()) { const j = await Server.api('leads-ingest', { method: 'POST', body: JSON.stringify({ manual: m }) }); await this.load(); return j.items && j.items[0]; }
+    const topics = Object.keys(SCOUT_LOCAL_TOPICS).filter(k => SCOUT_LOCAL_TOPICS[k].test(m.text));
+    const it = { id: 'L' + uid(), source: m.source || 'Pasted', title: m.text.split('\n')[0].slice(0, 160), snippet: m.text.slice(0, 700), url: m.url, author: m.author, at: Date.now(), foundAt: Date.now(), score: 50, topics: topics.length ? topics : ['general'], asking: true, town: '', status: 'new' };
+    this.items.unshift(it); this.saveLocal(this.items); return it;
+  },
+  newCount() { return this.items.filter(i => i.status === 'new').length; },
+};
+function updateScoutBadge() {
+  const a = document.querySelector('#tabs [data-tab="scout"]'); if (!a) return;
+  let b = a.querySelector('.tbadge'); const n = Scout.newCount();
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'tbadge'; a.appendChild(b); }
+  b.textContent = n > 99 ? '99+' : n;
+}
+async function pollScout() { if (!Server.on() || document.hidden) return; try { await Scout.load(); if (ROUTE_IS('#/scout')) renderScout($('#view'), true); } catch {} }
+setInterval(pollScout, 120000);
+document.addEventListener('visibilitychange', pollScout);
+
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function scoutTopic(it) { const order = ['odor', 'ceramic', 'correction', 'boat', 'headlights', 'interior', 'general']; return order.find(k => (it.topics || []).includes(k)) || 'general'; }
+function scoutReply(it) {
+  const s = Settings.get(), me = s.myName || 'the owner', town = it.town && !/^(Atlanta|Cherokee|Cobb|Forsyth|Bartow)$/.test(it.town) ? it.town : '';
+  const hi = `Hi! I'm ${me}, owner of Clean Shell Detailing. We're a mobile detailer based in Holly Springs and we come to you${town ? `, ${town} included` : ''}.`;
+  const body = {
+    odor: 'For smells like this we use a BioSweep odor removal unit along with a deep interior clean. It breaks the odor down instead of covering it with fragrance, and it handles smoke, spilled milk and mildew.',
+    ceramic: 'We install Gtechniq ceramic coatings (Crystal Serum Light and EXO v5) and do the paint prep first, so the coating locks in a clean finish. I can walk you through which level makes sense for how you use the car.',
+    correction: 'Swirls, light scratches and water spots are usually fixable with a proper decontamination and machine polish. A couple of photos in good light would let me tell you what to expect.',
+    boat: 'We do boats, pontoons and RVs too, including marine vinyl cleaning and mold and mildew treatment, right at your dock, driveway or storage spot.',
+    headlights: 'Headlight restoration is a quick one we do in your driveway: wet sand, polish, then a UV coating so they don\'t yellow again right away.',
+    interior: 'Pet hair, stains and kid messes are a big part of what we do. We shampoo and extract the seats and carpets, then steam the hard surfaces.',
+    general: 'We do full interior and exterior details at your home or office, plus ceramic coatings and odor removal.',
+  }[scoutTopic(it)];
+  const link = Server.on() ? ` You can see open times here: ${bookUrl()}` : '';
+  return `${hi} ${body} Happy to send a quote if you'd like, just message me.${link}`;
+}
+function scoutCard(it) {
+  const col = SCOUT_SRC[it.source] || '#C9D4DE';
+  const open = it.url ? `<a class="chip" href="${esc(it.url)}" target="_blank" rel="noopener">Open post</a>` : '';
+  const st = { replied: '<span class="pill done">Replied</span>', lead: '<span class="pill done">Lead added</span>', dismissed: '<span class="pill muted">Dismissed</span>' }[it.status] || '';
+  return `<div class="card scout" data-sid="${esc(it.id)}">
+    <div class="scout-top"><span class="src" style="--c:${col}">${esc(it.source)}</span>${it.town ? `<span class="pill">${esc(it.town)}</span>` : ''}<span class="pill warn">${esc(SCOUT_TOPIC[scoutTopic(it)])}</span>${it.asking === false ? '<span class="sub">mention</span>' : ''}<span class="sub" style="margin-left:auto">${ago(it.at || it.foundAt)}</span></div>
+    <b class="scout-title">${esc(it.title || 'Post')}</b>
+    ${it.snippet && it.snippet.trim() !== (it.title || '').trim() ? `<div class="scout-snip">${esc(it.snippet)}</div>` : ''}
+    <div class="scout-acts">${st}${open}${it.status !== 'replied' && it.status !== 'lead' ? `<button class="chip on" data-sreply="${esc(it.id)}">Reply</button>` : ''}${it.status !== 'lead' ? `<button class="chip" data-slead="${esc(it.id)}">Add as lead</button>` : (it.customerId ? `<a class="chip" href="#/customer/${esc(it.customerId)}">View client</a>` : '')}${it.status === 'new' ? `<button class="chip" data-sdis="${esc(it.id)}">Dismiss</button>` : it.status !== 'lead' ? `<button class="chip" data-snew="${esc(it.id)}">Move to new</button>` : ''}</div></div>`;
+}
+function scoutSearchLinks() {
+  const p = Scout.prefs(), q = encodeURIComponent;
+  const towns = '(Atlanta OR Marietta OR Woodstock OR Canton OR Alpharetta OR Roswell OR Kennesaw OR Cumming OR Cherokee)';
+  const links = [
+    ['Reddit: detailing near you, newest', `https://www.reddit.com/search/?q=${q('(detailing OR detailer OR "ceramic coating" OR "car smells") ' + towns)}&sort=new&t=week`],
+    ['Nextdoor: search "detailing"', 'https://nextdoor.com/search/posts/?query=' + q('detailing')],
+    ['Nextdoor: search "detail my car"', 'https://nextdoor.com/search/posts/?query=' + q('detail car recommendation')],
+    ['Facebook: public posts, "car detailing recommendation"', 'https://www.facebook.com/search/posts/?q=' + q('car detailing recommendation') + '&filters=' + q(btoa('{"recent_posts:0":"{\\"name\\":\\"recent_posts\\",\\"args\\":\\"\\"}"}'))],
+    ...(p.groups || []).map(g => [`Facebook group: ${g.name}`, g.url.replace(/\/+$/, '') + '/search/?q=' + q('detail')]),
+  ];
+  return `<div class="card"><h2>Quick searches<span class="count">opens the site</span></h2>${links.map(([n, u]) => `<a class="hist scout-q" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(n)}</span>${I('chev')}</a>`).join('')}
+    <div class="sub" style="margin-top:8px">For places that don't send alerts. Found one? Tap + to add it here and get a reply ready.</div></div>`;
+}
+renderScout.f = 'new';
+async function renderScout(v, quiet) {
+  currentJob = null; setHeader('Scout', null); tabbar('scout'); headerAdd(() => scoutPasteSheet(v), 'Add a post');
+  if (!quiet) { if (!Scout.loaded) Scout.items = Scout.local(); try { await Scout.load(); } catch (e) { if (Server.on()) toast(e.message, 3000); } }
+  if (!ROUTE_IS('#/scout')) return;
+  const f = renderScout.f, all = Scout.items;
+  const counts = { new: 0, replied: 0, lead: 0, dismissed: 0 }; for (const i of all) counts[i.status] = (counts[i.status] || 0) + 1;
+  const list = all.filter(i => f === 'all' ? i.status !== 'dismissed' : i.status === f).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 80);
+  const m = Scout.meta;
+  const setupNeeded = !Server.on() || !m.lastIngestAt;
+  v.innerHTML = `${!Server.on() ? `<div class="card due"><h2>${I('bell')}Turn on automatic scouting</h2><div class="sub">Scout watches your Nextdoor, Facebook group, Reddit alert and Google Alert emails and lists every local post asking about detailing. It needs the online features (your APP_KEY) first. Until then you can paste posts by hand with +.</div><a class="btn ghost block" style="text-decoration:none;margin-top:10px" href="#/scout/setup">How to set it up</a></div>` : ''}
+    <div class="secchips">${[['new', 'New'], ['replied', 'Replied'], ['lead', 'Leads'], ['dismissed', 'Dismissed'], ['all', 'All']].map(([k, n]) => `<button class="chip ${k === f ? 'on' : ''}" data-sf="${k}">${n}${k !== 'all' && counts[k] ? ' · ' + counts[k] : ''}</button>`).join('')}</div>
+    ${Server.on() ? `<div class="sub" style="margin:0 4px 10px">${m.lastEmailAt ? 'Emails last checked ' + ago(m.lastEmailAt) : 'No alert emails received yet'}${(Scout.config.feeds || []).length ? ' · feeds ' + (m.lastFeedRunAt ? ago(m.lastFeedRunAt) : 'not checked yet') : ''}</div>` : ''}
+    ${list.length ? list.map(scoutCard).join('') : `<div class="empty" style="padding:34px 10px"><p>${f === 'new' ? 'No new posts right now.' : 'Nothing here yet.'}</p>${f === 'new' && setupNeeded && Server.on() ? '<p class="sub">Finish the Gmail step in setup so alert emails start flowing in.</p>' : ''}</div>`}
+    ${scoutSearchLinks()}
+    <div class="row" style="gap:8px">${Server.on() && (Scout.config.feeds || []).length ? '<button class="btn ghost" id="sc_run" style="flex:1">Check feeds now</button>' : ''}<a class="btn ghost" style="flex:1;text-decoration:none" href="#/scout/setup">${I('gear')}Setup &amp; keywords</a></div>
+    <div class="sub" style="margin:12px 4px 0">Reply from your own account and follow each group's rules on business posts. Many Facebook groups only allow it when someone asks for a recommendation.</div>`;
+  v.querySelectorAll('.scout-snip').forEach(el => el.onclick = () => el.classList.toggle('open'));
+  v.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { renderScout.f = b.dataset.sf; renderScout(v, true); });
+  const find = id => Scout.items.find(i => i.id === id);
+  v.querySelectorAll('[data-sreply]').forEach(b => b.onclick = () => scoutReplySheet(v, find(b.dataset.sreply)));
+  v.querySelectorAll('[data-slead]').forEach(b => b.onclick = () => scoutLeadSheet(v, find(b.dataset.slead)));
+  v.querySelectorAll('[data-sdis]').forEach(b => b.onclick = async () => { await Scout.update(b.dataset.sdis, { status: 'dismissed' }).catch(e => toast(e.message)); renderScout(v, true); });
+  v.querySelectorAll('[data-snew]').forEach(b => b.onclick = async () => { await Scout.update(b.dataset.snew, { status: 'new' }).catch(e => toast(e.message)); renderScout(v, true); });
+  if ($('#sc_run')) $('#sc_run').onclick = async e => { e.target.disabled = true; e.target.textContent = 'Checking…'; try { const r = await Server.api('leads', { method: 'POST', body: JSON.stringify({ run: true }) }); toast(r.added ? `${r.added} new post${r.added === 1 ? '' : 's'}` : 'Nothing new' + (r.errors && r.errors.length ? ` · ${r.errors.length} feed${r.errors.length === 1 ? '' : 's'} failed` : '')); } catch (err) { toast(err.message); } renderScout(v); };
+}
+function scoutSheet(title, inner) {
+  const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="sheet-box"><div class="sheet-head"><b>${esc(title)}</b><button class="x" id="ss_x" aria-label="Close">${I('x')}</button></div>${inner}</div>`;
+  $('#ss_x').onclick = () => sheet.classList.remove('on');
+  sheet.onclick = ev => { if (ev.target === sheet) sheet.classList.remove('on'); };
+  sheet.classList.add('on'); return sheet;
+}
+function scoutReplySheet(v, it) {
+  const sheet = scoutSheet('Reply', `<div class="sub" style="margin:6px 0 10px">${esc(it.source)}${it.town ? ' · ' + esc(it.town) : ''}: ${esc((it.title || '').slice(0, 120))}</div>
+    <label class="f" for="sr_text">Suggested reply (edit it so it sounds like you)</label><textarea class="t" id="sr_text" style="min-height:170px">${esc(it.reply || scoutReply(it))}</textarea>
+    <button class="btn block" id="sr_go" style="margin-top:12px">${it.url ? 'Copy reply &amp; open post' : 'Copy reply'}</button>
+    <button class="btn ghost block" id="sr_done" style="margin-top:8px">Mark as replied</button>
+    <div class="sub" style="margin-top:8px">Paste it as a comment on the post, or message the person directly.</div>`);
+  const save = () => Scout.update(it.id, { reply: $('#sr_text').value }).catch(() => {});
+  sheet.querySelector('#sr_go').onclick = async () => {
+    const text = $('#sr_text').value;
+    try { await navigator.clipboard.writeText(text); toast('Reply copied, paste it on the post'); } catch { Platform.copy(text); }
+    save(); if (it.url) window.open(it.url, '_blank', 'noopener');
+  };
+  sheet.querySelector('#sr_done').onclick = async () => { await Scout.update(it.id, { status: 'replied', reply: $('#sr_text').value }).catch(e => toast(e.message)); sheet.classList.remove('on'); renderScout(v, true); };
+}
+function scoutLeadSheet(v, it) {
+  const who = it.author || ((it.title || '').match(/^([A-Z][a-z]+ [A-Z]\.?) (posted|asked|shared)/) || [])[1] || '';
+  const sheet = scoutSheet('Add as lead', `<label class="f" for="sl_name">Name</label><input class="t" id="sl_name" value="${esc(who)}" placeholder="Their name as shown on the post">
+    <label class="f" for="sl_phone">Phone (if they shared it)</label><input class="t" id="sl_phone" type="tel" inputmode="tel">
+    <label class="f" for="sl_vehicle">Vehicle</label><input class="t" id="sl_vehicle" placeholder="e.g. 2021 Honda Odyssey">
+    <label class="f" for="sl_notes">Notes</label><textarea class="t" id="sl_notes">${esc(`Found on ${it.source}${it.town ? ' (' + it.town + ')' : ''}: ${it.title || ''}${it.url ? '\n' + it.url : ''}`)}</textarea>
+    <button class="btn block" id="sl_save" style="margin-top:12px">Save lead</button>`);
+  sheet.querySelector('#sl_save').onclick = async () => {
+    const name = $('#sl_name').value.trim() || `${it.source} lead`;
+    const c = { id: uid(), createdAt: Date.now(), name, phone: $('#sl_phone').value.trim(), email: '', address: '', city: it.town || '', vehicle: $('#sl_vehicle').value.trim(), interval: 0, notes: $('#sl_notes').value.trim(), referral: it.source + ' (Scout)', tag: 'lead' };
+    await DB.put('customers', c);
+    await Scout.update(it.id, { status: 'lead', customerId: c.id }).catch(e => toast(e.message));
+    sheet.classList.remove('on'); toast('Lead saved to Clients');
+    nav('#/customer/' + c.id);
+  };
+}
+function scoutPasteSheet(v) {
+  const sheet = scoutSheet('Add a post', `<div class="sub" style="margin:6px 0 4px">Saw someone asking on Nextdoor, Facebook or Reddit? Paste it here to track it and get a reply ready.</div>
+    <label class="f" for="sp_src">Where</label><select class="t" id="sp_src">${['Nextdoor', 'Facebook', 'Reddit', 'Instagram', 'Other'].map(s => `<option>${s}</option>`).join('')}</select>
+    <label class="f" for="sp_text">What they wrote</label><textarea class="t" id="sp_text" placeholder="Paste the post"></textarea>
+    <label class="f" for="sp_url">Link to the post</label><input class="t" id="sp_url" type="url" placeholder="https://…">
+    <label class="f" for="sp_who">Their name</label><input class="t" id="sp_who">
+    <button class="btn block" id="sp_save" style="margin-top:12px">Add</button>`);
+  sheet.querySelector('#sp_save').onclick = async () => {
+    const text = $('#sp_text').value.trim(); if (!text) { toast('Paste the post first'); return; }
+    const url = safeLink($('#sp_url').value);
+    try { const it = await Scout.addManual({ source: $('#sp_src').value, text, url, author: $('#sp_who').value.trim() }); sheet.classList.remove('on'); renderScout.f = 'new'; await renderScout(v, true); if (it) scoutReplySheet(v, Scout.items.find(i => i.id === it.id) || it); } catch (e) { toast(e.message); }
+  };
+}
+
+function scoutScript() {
+  const site = location.origin, key = Settings.get().smsKey || 'PASTE-YOUR-APP_KEY';
+  return `// Clean Shell Scout: sends local alert emails to your CRM every 10 minutes.
+// Runs inside your own Google account. Only reads emails from the senders below.
+const SITE = '${site}';
+const KEY = '${key.replace(/[\\']/g, '')}';
+const SENDERS = ['nextdoor.com', 'facebookmail.com', 'f5bot.com', 'kwatch.io', 'syften.com', 'googlealerts-noreply@google.com'];
+
+function scout() {
+  const props = PropertiesService.getScriptProperties();
+  const seen = JSON.parse(props.getProperty('seen') || '[]');
+  const threads = GmailApp.search('from:(' + SENDERS.join(' OR ') + ') newer_than:2d', 0, 40);
+  const emails = [];
+  threads.forEach(t => t.getMessages().forEach(m => {
+    const id = m.getId();
+    if (seen.indexOf(id) >= 0 || Date.now() - m.getDate().getTime() > 3 * 864e5) return;
+    emails.push({ id: id, from: m.getFrom(), subject: m.getSubject(), date: m.getDate().toISOString(), text: m.getPlainBody().slice(0, 150000), html: m.getBody().slice(0, 200000) });
+  }));
+  for (let i = 0; i < emails.length; i += 5) {
+    const r = UrlFetchApp.fetch(SITE + '/api/leads-ingest', { method: 'post', contentType: 'application/json', headers: { 'x-app-key': KEY }, payload: JSON.stringify({ emails: emails.slice(i, i + 5) }), muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('Scout said ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+    emails.slice(i, i + 5).forEach(e => seen.push(e.id));
+  }
+  props.setProperty('seen', JSON.stringify(seen.slice(-800)));
+}
+
+// Run this once. It checks your inbox now and then every 10 minutes.
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('scout').timeBased().everyMinutes(10).create();
+  scout();
+}
+`;
+}
+async function renderScoutSetup(v) {
+  setHeader('Scout setup', '#/scout'); tabbar(null);
+  if (Server.on() && !Scout.loaded) { try { await Scout.load(); } catch {} }
+  if (!ROUTE_IS('#/scout/setup')) return;
+  const cfg = Scout.config, p = Scout.prefs(), level = cfg.minScore <= 40 ? 'loose' : cfg.minScore >= 65 ? 'strict' : 'normal';
+  v.innerHTML = `<div class="card"><h2>1. Online features</h2><div class="sub">${Server.on() ? '✓ On. Scout uses your APP_KEY.' : 'Not on yet. Follow SETUP-TEXTING.md steps 2, 3 and 5 (APP_KEY and PUBLIC_URL). Twilio is not needed for Scout.'}</div>${Server.on() ? '' : '<a class="btn ghost block" style="text-decoration:none;margin-top:10px" href="#/services">Open settings</a>'}</div>
+  <div class="card"><h2>2. Turn on alert emails</h2><div class="sub scout-steps">
+    <p><b>Nextdoor:</b> Settings → Notifications → Email. Turn on the Daily Digest and post notifications for your neighborhood and nearby ones.</p>
+    <p><b>Facebook groups (Cherokee Connect and others):</b> in each group tap ··· → Notifications → <b>All posts</b>. Then Settings → Notifications → Groups → turn on <b>Email</b>. Facebook doesn't email every post, so also use the group search link on the Scout tab.</p>
+    <p><b>Reddit:</b> Reddit closed new API keys this fall, so Scout uses an alert service instead. Sign up for F5Bot (f5bot.com) or KWatch.io with your Gmail and add keywords like <i>detailing Atlanta</i>, <i>detailer Marietta</i>, <i>ceramic coating Woodstock</i>.</p>
+    <p><b>Google Alerts:</b> google.com/alerts → create alerts like <i>"car detailing" Canton GA</i>. Send them to your email, or choose "RSS feed" and paste the feed link below.</p></div></div>
+  <div class="card"><h2>3. Connect Gmail</h2><div class="sub scout-steps">
+    <p>This small script runs inside your Google account and passes those alert emails to Scout. It only reads mail from the senders listed at the top.</p>
+    <p>1. Go to <b>script.google.com</b> signed in with the Gmail that gets the alerts, and tap <b>New project</b>.<br>2. Delete what's there and paste the script.<br>3. Pick <b>setup</b> in the function menu and press <b>Run</b>. Approve the Gmail permission.<br>4. Done. It checks every 10 minutes.</p>
+    ${Server.on() ? '' : '<p>Turn on the online features first so your APP_KEY is filled in.</p>'}</div>
+    <button class="btn block" id="su_copy" style="margin-top:10px">Copy Gmail script</button>
+    <div class="sub" style="margin-top:8px">The script contains your APP_KEY. Keep it in your own Google account, don't share it.</div></div>
+  <div class="card"><h2>What to look for</h2>
+    <label class="f">How picky</label><div class="etas" style="margin-top:0">${[['loose', 'Loose', 40], ['normal', 'Normal', 50], ['strict', 'Only clear asks', 70]].map(([k, n, s]) => `<button class="chip ${k === level ? 'on' : ''}" data-lvl="${s}">${n}</button>`).join('')}</div>
+    <label class="f" for="su_kw">Extra keywords (comma separated)</label><textarea class="t" id="su_kw" placeholder="e.g. wax, clay bar, tint">${esc((cfg.keywords || []).join(', '))}</textarea>
+    <div class="sub" style="margin-top:6px">Already built in: detailing, ceramic coating, paint correction, odor and smoke smell, pet hair, stains, mold, water spots, headlights, boats and RVs. Posts from other detailers advertising, job posts and items for sale are skipped.</div>
+    <label class="f" for="su_feeds">RSS feeds, one per line (Google Alerts, local forums)</label><textarea class="t" id="su_feeds" placeholder="https://www.google.com/alerts/feeds/…">${esc((cfg.feeds || []).join('\n'))}</textarea>
+    ${(Scout.meta.feedErrors || []).length ? `<div class="sub" style="color:#FF9C92;margin-top:6px">${Scout.meta.feedErrors.map(e => esc(e.feed.slice(0, 50) + ': ' + e.error)).join('<br>')}</div>` : ''}
+    <button class="btn block" id="su_save" style="margin-top:12px" ${Server.on() ? '' : 'disabled'}>Save</button></div>
+  <div class="card"><h2>Facebook groups to search</h2><div class="sub">Adds a one-tap "search this group for detail" link on the Scout tab.</div>
+    ${(p.groups || []).map((g, n) => `<div class="hist"><span>${esc(g.name)}</span><button class="x" data-gdel="${n}" aria-label="Remove">${I('x')}</button></div>`).join('')}
+    <div class="two" style="margin-top:8px"><input class="t" id="su_gname" placeholder="Cherokee Connect"><input class="t" id="su_gurl" type="url" placeholder="https://facebook.com/groups/…"></div>
+    <button class="btn ghost block" id="su_gadd" style="margin-top:8px">${I('plus')}Add group</button></div>`;
+  let minScore = cfg.minScore || 50;
+  v.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { minScore = +b.dataset.lvl; v.querySelectorAll('[data-lvl]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#su_copy').onclick = () => Platform.copy(scoutScript());
+  $('#su_save').onclick = async () => {
+    const config = { keywords: $('#su_kw').value.split(',').map(s => s.trim()).filter(Boolean), feeds: $('#su_feeds').value.split(/\s+/).map(s => s.trim()).filter(Boolean), minScore };
+    try { const r = await Server.api('leads', { method: 'POST', body: JSON.stringify({ config }) }); Scout.config = r.config; toast('Saved'); } catch (e) { toast(e.message); }
+  };
+  v.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { const g = [...(p.groups || [])]; g.splice(+b.dataset.gdel, 1); Scout.setPrefs({ groups: g }); renderScoutSetup(v); });
+  $('#su_gadd').onclick = () => {
+    const url = safeLink($('#su_gurl').value); if (!/facebook\.com\/groups\//i.test(url)) { toast('Paste the group\'s facebook.com/groups/… link'); return; }
+    Scout.setPrefs({ groups: [...(p.groups || []), { name: $('#su_gname').value.trim() || 'Group', url }] }); renderScoutSetup(v);
+  };
+}
+setTimeout(pollScout, 3000);
+
 $('#settingsBtn').onclick = () => { nav('#/settings'); };
 $('#syncBtn').onclick = () => Drive.sync({ interactive: true });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); nav(a.getAttribute('href')); } });
@@ -3795,7 +4046,7 @@ const Sync = {
     const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), sheetOpen = $('#sheet') && $('#sheet').classList.contains('on');
     if (typing || sheetOpen) return;
     const h = typeof ROUTE !== 'undefined' ? ROUTE : location.hash;
-    if (/^#\/(|schedule|customers|products|money|network|messages|expenses)$/.test(h || '#/')) render();
+    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout)$/.test(h || '#/')) render();
   },
   statusText() { return this.lastErr ? 'Not synced: ' + this.lastErr : this.lastOk ? 'Synced ' + new Date(this.lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting to sync'; },
 };
@@ -3828,7 +4079,7 @@ function bindSyncSettings() {
 /* ---------- boot ---------- */
 setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2500);
 setTimeout(pollTexts, 1500);
-$('#tabs').innerHTML = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['messages', 'chat', 'Messages', '#/messages'], ['customers', 'users', 'Clients', '#/customers'], ['products', 'spray', 'Products', '#/products'], ['network', 'network', 'Network', '#/network'], ['money', 'dollar', 'Money', '#/money']].map(([k, ic, n, h]) => `<a href="${h}" data-tab="${k}">${I(ic)}<span>${n}</span></a>`).join('');
+$('#tabs').innerHTML = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['messages', 'chat', 'Messages', '#/messages'], ['scout', 'radar', 'Scout', '#/scout'], ['customers', 'users', 'Clients', '#/customers'], ['products', 'spray', 'Products', '#/products'], ['network', 'network', 'Network', '#/network'], ['money', 'dollar', 'Money', '#/money']].map(([k, ic, n, h]) => `<a href="${h}" data-tab="${k}">${I(ic)}<span>${n}</span></a>`).join('');
 $('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
