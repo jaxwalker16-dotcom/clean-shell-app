@@ -2,6 +2,7 @@
 // Framework-free so it can be tested. Nothing here posts or replies anywhere; replies stay manual.
 import crypto from 'node:crypto';
 import { publicUrl } from './_lookup.mjs';
+import * as webpush from 'web-push';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 function safeEqual(a, b) { const x = Buffer.from(a || ''), y = Buffer.from(b || ''); return x.length === y.length && crypto.timingSafeEqual(x, y); }
@@ -146,7 +147,35 @@ export async function addItems(store, found) {
   const keep = all.filter(i => i.status !== 'new' && i.status !== 'dismissed').slice(0, 200);
   const rest = all.filter(i => !keep.includes(i)).slice(0, MAX_ITEMS - keep.length);
   await store.setJSON('items', [...keep, ...rest].sort((a, b) => (b.at || 0) - (a.at || 0)));
+  await notifyNew(store, fresh).catch(() => {});
   return fresh.length;
+}
+
+// ---- phone notifications (Web Push; works on iPhone when the app is added to the Home Screen) ----
+async function vapid(store) {
+  let k = await store.get('vapid', { type: 'json' });
+  if (!k || !k.publicKey) { k = webpush.generateVAPIDKeys(); await store.setJSON('vapid', k); }
+  return k;
+}
+export async function sendPush(store, payload, env = {}) {
+  const subs = (await store.get('push-subs', { type: 'json' })) || [];
+  if (!subs.length) return { sent: 0 };
+  const k = await vapid(store);
+  const subject = /^https:\/\//.test(env.PUBLIC_URL || '') ? env.PUBLIC_URL : 'https://cleanshellcrm.netlify.app';
+  let sent = 0; const dead = [];
+  await Promise.all(subs.map(async sub => {
+    try { await webpush.sendNotification(sub, JSON.stringify(payload), { vapidDetails: { subject, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: 6 * 3600, timeout: 8000 }); sent++; }
+    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) dead.push(sub.endpoint); }
+  }));
+  if (dead.length) await store.setJSON('push-subs', subs.filter(x => !dead.includes(x.endpoint)));
+  return { sent, removed: dead.length };
+}
+async function notifyNew(store, fresh) {
+  const asks = fresh.filter(f => f.status === 'new');
+  if (!asks.length) return;
+  const one = asks[0];
+  const body = asks.length === 1 ? clip((one.town ? one.town + ' · ' : '') + (one.title || one.snippet || ''), 140) : asks.slice(0, 3).map(a => `${a.source}${a.town ? ' · ' + a.town : ''}`).join(', ') + (asks.length > 3 ? ` and ${asks.length - 3} more` : '');
+  await sendPush(store, { title: asks.length === 1 ? `New ${one.source} post in Scout` : `${asks.length} new posts in Scout`, body, url: '/#/scout', tag: 'scout' }, process.env || {});
 }
 
 // POST /api/leads-ingest  (from the Gmail script, or "paste a post" in the app)
@@ -159,6 +188,16 @@ export async function ingestHandler(req, { store, env }) {
   const emails = [].concat(body.emails || []).slice(0, 50);
   let found = [];
   for (const e of emails) found.push(...postsFromEmail({ from: clip(e.from, 200), subject: clip(e.subject, 300), text: clip(e.text, 200000), html: clip(e.html, 400000), date: e.date, id: e.id }, cfg));
+  // Batch of posts from the Nextdoor watcher (or any helper): [{ source, title, text, url, author, town, at }]
+  for (const p of [].concat(body.posts || []).slice(0, 50)) {
+    const text = clip(p.text, 4000), title = clip(p.title || text.split('\n')[0], 160), source = clip(/^nextdoor$/i.test(p.source || '') ? 'Nextdoor' : (p.source || 'Pasted'), 40);
+    const url = /^https:\/\//.test(p.url || '') ? clip(p.url, 500) : '';
+    if (!text && !title) continue;
+    const sc = score(title + '\n' + text, cfg.keywords);
+    if (sc.promo) continue;
+    const key = crypto.createHash('sha1').update(source + '|' + (url ? url.replace(/[?#].*$/, '') : (title + text).slice(0, 160).toLowerCase())).digest('hex').slice(0, 16);
+    found.push({ id: key, source, title, snippet: clip(text || title, 700), url, author: clip(p.author, 80), at: Date.parse(p.at) || Date.now(), foundAt: Date.now(), score: Math.max(sc.score, 50), topics: sc.topics.length ? sc.topics : ['general'], hits: sc.hits, asking: true, town: clip(p.town, 40) || sc.town, status: 'new' });
+  }
   if (body.manual) {
     const m = body.manual, text = clip(m.text, 4000), sc = score(text, cfg.keywords);
     found.push({ id: crypto.createHash('sha1').update('manual|' + (m.url || text)).digest('hex').slice(0, 16), source: clip(m.source || 'Pasted', 40), title: clip(text.split('\n')[0], 160), snippet: clip(text, 700), url: clip(m.url, 500), author: clip(m.author, 80), at: Date.now(), foundAt: Date.now(), score: Math.max(sc.score, 50), topics: sc.topics.length ? sc.topics : ['general'], hits: sc.hits, asking: true, town: sc.town, status: 'new' });
@@ -168,7 +207,7 @@ export async function ingestHandler(req, { store, env }) {
   if (emails.length) meta.lastEmailAt = Date.now();
   meta.lastIngestAt = Date.now();
   await store.setJSON('meta', meta);
-  return json({ ok: true, scanned: emails.length, matched: found.length, added, items: body.manual ? found : undefined });
+  return json({ ok: true, scanned: emails.length, matched: found.length, added, items: body.manual ? found : undefined, ids: body.posts ? found.map(f => f.id) : undefined });
 }
 
 // Scheduled every 15 minutes: read the RSS feeds Jax added.
@@ -194,7 +233,10 @@ export async function runFeeds({ store, fetchImpl = fetch, lookup }) {
 // POST /api/leads {update:{id,status,note,customerId}} | {config:{...}} | {run:true}
 export async function leadsHandler(req, { store, env, fetchImpl, lookup }) {
   if (!authed(req, env)) return json({ error: 'Wrong or missing app key' }, 401);
-  if (req.method === 'GET') return json({ items: await readItems(store), config: await readConfig(store), meta: (await store.get('meta', { type: 'json' })) || {} });
+  if (req.method === 'GET') {
+    if (new URL(req.url).searchParams.get('vapid')) return json({ publicKey: (await vapid(store)).publicKey });
+    return json({ items: await readItems(store), config: await readConfig(store), meta: (await store.get('meta', { type: 'json' })) || {}, pushCount: ((await store.get('push-subs', { type: 'json' })) || []).length });
+  }
   if (req.method !== 'POST') return json({ error: 'GET or POST' }, 405);
   const body = await req.json().catch(() => null);
   if (!body) return json({ error: 'Bad JSON' }, 400);
@@ -206,6 +248,16 @@ export async function leadsHandler(req, { store, env, fetchImpl, lookup }) {
     await store.setJSON('config', { feeds, keywords, minScore });
     return json({ ok: true, config: { feeds, keywords, minScore } });
   }
+  if (body.subscribe) {
+    const sub = body.subscribe;
+    if (!sub || !/^https:\/\//.test(sub.endpoint || '') || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ error: 'Bad subscription' }, 400);
+    const subs = ((await store.get('push-subs', { type: 'json' })) || []).filter(x => x.endpoint !== sub.endpoint);
+    subs.push({ endpoint: clip(sub.endpoint, 1000), keys: { p256dh: clip(sub.keys.p256dh, 200), auth: clip(sub.keys.auth, 100) }, device: clip(body.device, 80), at: Date.now() });
+    await store.setJSON('push-subs', subs.slice(-10));
+    return json({ ok: true, count: subs.length });
+  }
+  if (body.unsubscribe) { const subs = ((await store.get('push-subs', { type: 'json' })) || []).filter(x => x.endpoint !== body.unsubscribe); await store.setJSON('push-subs', subs); return json({ ok: true, count: subs.length }); }
+  if (body.testPush) return json({ ok: true, ...(await sendPush(store, { title: 'Scout notifications are on', body: 'You\'ll get a ping here when someone nearby asks about detailing.', url: '/#/scout', tag: 'scout-test' }, env)) });
   if (body.run) return json({ ok: true, ...(await runFeeds({ store, fetchImpl, lookup })) });
   if (body.update) {
     const u = body.update, items = await readItems(store);

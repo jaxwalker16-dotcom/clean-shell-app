@@ -3949,6 +3949,36 @@ function setup() {
 }
 `;
 }
+const ScoutPush = {
+  supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+  standalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
+  async sub() { if (!this.supported()) return null; const r = await navigator.serviceWorker.getRegistration('/'); return r ? r.pushManager.getSubscription() : null; },
+  async enable() {
+    if (!this.supported()) throw new Error(/iPhone|iPad/.test(navigator.userAgent) && !this.standalone() ? 'On iPhone, open the app from your Home Screen icon first' : 'This browser can\'t do notifications');
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('Notifications are blocked. Allow them in Settings → Notifications');
+    const reg = await navigator.serviceWorker.register('/push-sw.js', { scope: '/' });
+    await navigator.serviceWorker.ready;
+    const { publicKey } = await Server.api('leads?vapid=1');
+    const key = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - publicKey.length % 4) % 4)), c => c.charCodeAt(0));
+    let s = await reg.pushManager.getSubscription();
+    if (s) { const cur = s.options && s.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))); const want = btoa(String.fromCharCode(...key)); if (cur && cur !== want) { await s.unsubscribe(); s = null; } }
+    if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    const device = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer';
+    await Server.api('leads', { method: 'POST', body: JSON.stringify({ subscribe: s.toJSON(), device }) });
+  },
+  async disable() { const s = await this.sub(); if (s) { await Server.api('leads', { method: 'POST', body: JSON.stringify({ unsubscribe: s.endpoint }) }).catch(() => {}); await s.unsubscribe(); } },
+};
+async function bindScoutPush() {
+  const box = $('#su_push'); if (!box) return;
+  const s = await ScoutPush.sub().catch(() => null);
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  box.innerHTML = `<h2>Phone notifications</h2><div class="sub">${s ? '✓ On for this device. You get a ping for every new Scout post, from any source.' : 'Get a ping on this phone for every new Scout post: Nextdoor, Facebook, Reddit, Google Alerts and the Nextdoor watcher.'}${!s && ios && !ScoutPush.standalone() ? ' On iPhone, open the app from its Home Screen icon first.' : ''}</div>
+    <div class="row" style="gap:8px;margin-top:10px">${s ? '<button class="btn ghost" id="sp_test" style="flex:1">Send a test</button><button class="btn ghost" id="sp_off" style="flex:1">Turn off</button>' : `<button class="btn block" id="sp_on" ${Server.on() ? '' : 'disabled'}>Turn on notifications</button>`}</div>`;
+  if ($('#sp_on')) $('#sp_on').onclick = async () => { try { await ScoutPush.enable(); toast('Notifications on'); await Server.api('leads', { method: 'POST', body: JSON.stringify({ testPush: true }) }).catch(() => {}); } catch (e) { toast(e.message, 4000); } bindScoutPush(); };
+  if ($('#sp_test')) $('#sp_test').onclick = async () => { try { const r = await Server.api('leads', { method: 'POST', body: JSON.stringify({ testPush: true }) }); toast(r.sent ? 'Sent. It should arrive in a few seconds' : 'Couldn\'t reach this device. Turn it off and on again'); } catch (e) { toast(e.message); } };
+  if ($('#sp_off')) $('#sp_off').onclick = async () => { await ScoutPush.disable().catch(() => {}); toast('Notifications off on this device'); bindScoutPush(); };
+}
 async function renderScoutSetup(v) {
   setHeader('Scout setup', '#/scout'); tabbar(null);
   if (Server.on() && !Scout.loaded) { try { await Scout.load(); } catch {} }
@@ -3960,6 +3990,7 @@ async function renderScoutSetup(v) {
     <p><b>Facebook groups (Cherokee Connect and others):</b> in each group tap ··· → Notifications → <b>All posts</b>. Then Settings → Notifications → Groups → turn on <b>Email</b>. Facebook doesn't email every post, so also use the group search link on the Scout tab.</p>
     <p><b>Reddit:</b> Reddit closed new API keys this fall, so Scout uses an alert service instead. Sign up for F5Bot (f5bot.com) or KWatch.io with your Gmail and add keywords like <i>detailing Atlanta</i>, <i>detailer Marietta</i>, <i>ceramic coating Woodstock</i>.</p>
     <p><b>Google Alerts:</b> google.com/alerts → create alerts like <i>"car detailing" Canton GA</i>. Send them to your email, or choose "RSS feed" and paste the feed link below.</p></div></div>
+  <div class="card" id="su_push"></div>
   <div class="card"><h2>3. Connect Gmail</h2><div class="sub scout-steps">
     <p>This small script runs inside your Google account and passes those alert emails to Scout. It only reads mail from the senders listed at the top.</p>
     <p>1. Go to <b>script.google.com</b> signed in with the Gmail that gets the alerts, and tap <b>New project</b>.<br>2. Delete what's there and paste the script.<br>3. Pick <b>setup</b> in the function menu and press <b>Run</b>. Approve the Gmail permission.<br>4. Done. It checks every 10 minutes.</p>
@@ -3980,6 +4011,7 @@ async function renderScoutSetup(v) {
   let minScore = cfg.minScore || 50;
   v.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { minScore = +b.dataset.lvl; v.querySelectorAll('[data-lvl]').forEach(x => x.classList.toggle('on', x === b)); });
   $('#su_copy').onclick = () => Platform.copy(scoutScript());
+  bindScoutPush();
   $('#su_save').onclick = async () => {
     const config = { keywords: $('#su_kw').value.split(',').map(s => s.trim()).filter(Boolean), feeds: $('#su_feeds').value.split(/\s+/).map(s => s.trim()).filter(Boolean), minScore };
     try { const r = await Server.api('leads', { method: 'POST', body: JSON.stringify({ config }) }); Scout.config = r.config; toast('Saved'); } catch (e) { toast(e.message); }
@@ -4124,6 +4156,8 @@ setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2
 setTimeout(pollTexts, 1500);
 $('#tabs').innerHTML = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['messages', 'chat', 'Messages', '#/messages'], ['scout', 'radar', 'Scout', '#/scout'], ['customers', 'users', 'Clients', '#/customers'], ['products', 'spray', 'Products', '#/products'], ['network', 'network', 'Network', '#/network'], ['money', 'dollar', 'Money', '#/money']].map(([k, ic, n, h]) => `<a href="${h}" data-tab="${k}">${I(ic)}<span>${n}</span></a>`).join('');
 $('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
+if (/^#\/scout(\/setup)?$/.test(location.hash)) { ROUTE = location.hash; history.replaceState(null, '', location.pathname); } // opened from a notification
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.nav) nav(e.data.nav); });
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>

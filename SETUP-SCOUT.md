@@ -33,3 +33,13 @@ Scout never posts or replies for you. You copy the reply and post it from your o
 - Scout keeps about 400 posts. Posts you replied to or added as leads are kept first.
 - Adjust **How picky** and **Extra keywords** in Scout → Setup if you see too much or too little.
 - Many Facebook groups only allow business replies when someone asks for a recommendation. Follow each group's rules.
+
+## Phone notifications
+Scout → Setup → **Turn on notifications**. You'll get one ping for every new Scout post, whatever the source. On iPhone, add the CRM to your Home Screen and open it from that icon first, because iOS only allows notifications for installed web apps (iOS 16.4 or later). Turn them on separately on each phone or iPad you use. No keys or setup on Netlify are needed.
+
+## Nextdoor watcher (Claude in Chrome)
+`skills/nextdoor-scout/SKILL.md` is a Claude skill that reads your logged-in Nextdoor in Chrome every 1–2 hours and sends matching posts to Scout. It never posts or replies.
+- **One time:** in Chrome, open the CRM and enter your APP_KEY under Money → Services, prices & settings → Business texting. The watcher uses it from there.
+- **Keep open:** the Claude desktop app with Claude in Chrome connected, Chrome running with Nextdoor logged in, and the computer awake.
+- **Schedule it** in the Claude desktop app as a scheduled task every 1–2 hours with the prompt "Run the nextdoor-scout skill".
+- Nextdoor's terms don't allow automated access, so use it at your own risk. Each run uses some of your Claude usage.

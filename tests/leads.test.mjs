@@ -39,3 +39,22 @@ const after = await (await leadsHandler(req(null, 'k', 'GET'), { store, env })).
 assert.equal(after.items[0].status, 'lead');
 assert.equal(after.meta.lastEmailAt > 0, true);
 console.log('leads tests passed');
+
+// Nextdoor watcher batch: dedupes against the same post from a Nextdoor email
+{
+  const m2 = new Map(); const st = { get: async k => m2.has(k) ? JSON.parse(m2.get(k)) : null, setJSON: async (k, v) => m2.set(k, JSON.stringify(v)) };
+  await ingestHandler(req({ emails: [nd] }), { store: st, env });
+  const r = await (await ingestHandler(req({ posts: [
+    { source: 'nextdoor', title: 'Car detailing recommendations?', text: 'Can anyone recommend someone to detail a minivan?', url: 'https://nextdoor.com/p/BBB?share=1', town: 'Towne Lake' },
+    { source: 'nextdoor', title: 'Ceramic coating?', text: 'Who does ceramic coating near Canton? Worth it for a new truck?', url: 'https://nextdoor.com/p/CCC' },
+    { source: 'nextdoor', title: 'Now booking', text: 'Now booking mobile detailing, DM me to book!', url: 'https://nextdoor.com/p/DDD' },
+  ] }), { store: st, env })).json();
+  assert.equal(r.added, 1); // BBB already came in by email, DDD is an ad
+  const all = await (await leadsHandler(req(null, 'k', 'GET'), { store: st, env })).json();
+  assert.ok(all.items.some(i => i.url === 'https://nextdoor.com/p/CCC' && i.source === 'Nextdoor' && i.town === 'Canton'));
+  // push subscriptions
+  assert.equal((await leadsHandler(req({ subscribe: { endpoint: 'http://bad' } }), { store: st, env })).status, 400);
+  const pk = await (await leadsHandler(new Request('https://x/api?vapid=1', { headers: { 'x-app-key': 'k' } }), { store: st, env })).json();
+  assert.ok(pk.publicKey.length > 80);
+}
+console.log('watcher + push tests passed');
