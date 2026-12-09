@@ -1,0 +1,5 @@
+# Always check for a new app version (the Home Screen app otherwise can keep an old copy)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache

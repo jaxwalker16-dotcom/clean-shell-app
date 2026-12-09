@@ -24,7 +24,7 @@ You check Nextdoor for people near Holly Springs, GA asking for car detailing, t
    - It's from about the last 3 days.
    - It's not another business advertising, a job post or an item for sale.
    - It's in or near Clean Shell's area: Cherokee, Cobb, North Fulton, Forsyth, Bartow, Pickens, Paulding, or intown Atlanta (Canton, Woodstock, Holly Springs, Towne Lake, Marietta, East Cobb, Kennesaw, Acworth, Roswell, Alpharetta, Milton, Cumming and so on). If no place is shown, keep it, because Nextdoor already shows nearby neighborhoods.
-5. **Send the posts to Scout.** Open (or reuse) a tab at `https://cleanshellcrm.netlify.app/` and run this with javascript_tool, filling in POSTS:
+5. **Send the posts to Scout.** Open (or reuse) a tab at the CRM's address (since the move to Cloudflare: `https://cleanshellcrm.<your-subdomain>.workers.dev/`; before that it was `https://cleanshellcrm.netlify.app/`) and run this with javascript_tool, filling in POSTS:
    ```js
    const POSTS = [ /* { source: 'Nextdoor', title, text, url, author, town, at } */ ];
    const key = (JSON.parse(localStorage.getItem('cs_settings') || '{}').smsKey) || '';

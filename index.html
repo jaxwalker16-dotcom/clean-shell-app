@@ -601,9 +601,10 @@ header.top:not(.large) h1{left:72px;right:72px}
 .scout-steps p{margin:0 0 8px}
 .scout-q svg{width:16px;height:16px;flex:none;color:#4E6378}
 .tabs{padding-left:2px!important;padding-right:2px!important}
-/* Room for Netlify's "Powered by Netlify" badge in the bottom-right corner (free plan can't hide it) */
-:root{--nb:54px}
-@media (pointer:coarse){:root{--nb:max(14px,calc(50px - var(--safe-b)))}} /* phones: the home-indicator inset already makes room */
+/* Room for Netlify's "Powered by Netlify" badge in the bottom-right corner (free plan can't hide it). Other hosts have no badge. */
+:root{--nb:0px}
+:root.on-netlify{--nb:54px}
+@media (pointer:coarse){:root.on-netlify{--nb:max(14px,calc(50px - var(--safe-b)))}} /* phones: the home-indicator inset already makes room */
 .tabs{padding-bottom:calc(var(--safe-b) + 6px + var(--nb))!important}
 main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .tabs:not(.hidden)~.fab,body:has(.tabs:not(.hidden)) .fab{bottom:calc(var(--safe-b) + 82px + var(--nb))!important}
@@ -766,6 +767,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+if (/\.netlify\.app$/.test(location.hostname)) document.documentElement.classList.add('on-netlify');
 function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
 
 const urlCache = new Map();
@@ -1954,9 +1956,11 @@ function renderServices(v) {
   ${msgSettingsHtml()}
   ${onlineSettingsHtml()}
   ${smsSettingsHtml()}
+  ${moveCardHtml()}
   ${syncSettingsHtml()}
   ${backupCardHtml()}`;
   bindBackup();
+  bindMove();
   bindSyncSettings();
   bindMsgSettings(v);
   bindSmsSettings();
@@ -2176,7 +2180,7 @@ function smsSettingsHtml() {
   if (!Sms.available) return `<div class="card"><h2>Online features</h2><div class="sub">Customer links, online booking and business texting turn on once the app is online.</div></div>`;
   return `<div class="card"><h2>Online features</h2>
     <label class="toggle"><span>Texts from the business number</span><input type="checkbox" id="sm_on" ${s.smsOn ? 'checked' : ''}><i></i></label>
-    <label class="f" for="sm_key">App key (the APP_KEY you set on Netlify)</label><input class="t" id="sm_key" type="password" autocomplete="off" value="${esc(s.smsKey)}">
+    <label class="f" for="sm_key">App key (the APP_KEY you set on Cloudflare or Netlify)</label><input class="t" id="sm_key" type="password" autocomplete="off" value="${esc(s.smsKey)}">
     <button class="btn ghost block" id="sm_test" style="margin-top:12px">Test connection</button></div>`;
 }
 function bindSmsSettings() {
@@ -4302,8 +4306,48 @@ function bindSyncSettings() {
   $('#sy_now').onclick = async e => { if (!Server.on()) { toast('Add your app key first'); return; } e.target.disabled = true; e.target.textContent = 'Syncing…'; await Sync.run(true); e.target.disabled = false; e.target.textContent = 'Sync now'; toast(Sync.statusText(), 3000); };
 }
 
+/* ---------- moving from the old Netlify address: the server here pulls everything over ---------- */
+const OLD_ADDRESS = 'https://cleanshellcrm.netlify.app';
+function moveCardHtml() {
+  if (!Server.available || /\.netlify\.app$/.test(location.hostname) || !/^https?:$/.test(location.protocol)) return '';
+  return `<div class="card"><h2>Bring data from the old address</h2>
+    <div class="sub">Copies clients, jobs, settings, quote requests and photos, Scout posts and texts from your old Netlify address to this one. Add your app key above first. It's safe to run more than once.</div>
+    <label class="f" for="mv_from">Old address</label><input class="t" id="mv_from" type="url" value="${esc(OLD_ADDRESS)}">
+    <button class="btn block" id="mv_go" style="margin-top:12px">Bring my data over</button>
+    <div class="sub" id="mv_status" style="margin-top:8px"></div></div>`;
+}
+function bindMove() {
+  if (!$('#mv_go')) return;
+  $('#mv_go').onclick = async e => {
+    const b = e.target, st = $('#mv_status'), from = $('#mv_from').value.trim();
+    if (!Server.on()) { toast('Add your app key first', 3000); return; }
+    b.disabled = true; b.textContent = 'Moving…';
+    const names = { sync: 'Clients, jobs and settings', leads: 'Scout posts', inbox: 'New requests', booking: 'Booking page', photos: 'Quote photos', sms: 'Texts' }, lines = [];
+    try {
+      for (const step of ['sync', 'leads', 'inbox', 'booking', 'photos', 'sms']) {
+        let r, cursor = 0, applied = 0, found = 0;
+        do {
+          st.textContent = names[step] + '…';
+          r = await Server.api('migrate', { method: 'POST', body: JSON.stringify({ from, step, cursor }) });
+          applied += r.applied || 0; found = r.found || 0; cursor = r.cursor || 0;
+        } while (!r.done);
+        lines.push(`${names[step]}: ${found ? applied + ' copied' : 'nothing to copy'}`);
+      }
+      // Start this device's sync fresh so it downloads everything that just came over.
+      const q = Sync.queue(); for (const k of Object.keys(q)) if (k.startsWith('kv\u0001')) delete q[k]; Sync.saveQueue(q);
+      const m = Sync.meta(); for (const k of Object.keys(m)) if (k.startsWith('kv:')) m[k] = 0;
+      try { localStorage.setItem('cs_sync', JSON.stringify({ ...m, ready: true, since: 0 })); } catch {}
+      await Sync.run(true);
+      st.innerHTML = 'Done. ' + lines.map(esc).join(' · ');
+      toast('Your data is here', 3500);
+      setTimeout(() => location.reload(), 2500);
+    } catch (err) { st.textContent = (err && err.message) || 'Move failed'; toast('Move stopped. See the note under the button.', 4000); }
+    b.disabled = false; b.textContent = 'Bring my data over';
+  };
+}
+
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-09.4';
+const APP_VERSION = '2026-12-09.5';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
