@@ -3,7 +3,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Clean Shell', { body: d.body || '', tag: d.tag || 'scout', renotify: true, icon: 'icon.png', badge: 'icon.png', data: { url: d.url || '/#/scout' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Clean Shell', { body: d.body || '', tag: d.tag || 'scout', renotify: true, icon: 'app-icon-192.png', badge: 'app-icon-192.png', data: { url: d.url || '/#/scout' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
