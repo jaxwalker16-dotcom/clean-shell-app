@@ -3397,11 +3397,46 @@ function requestsHtml() {
     : `<div class="lrow"><span class="lmain"><b>Note from customer</b><span class="sub">${esc(x.text)}</span></span><span class="lside"><button class="chip" data-rqx="${esc(x.id)}">Done</button></span></div>`).join('')}</div>`;
 }
 function quoteReqHtml(x) {
-  const first = (x.name || '').split(' ')[0], sms = 'sms:' + x.phone + '?&body=' + encodeURIComponent(`Hi ${first}, it's Jax with Clean Shell Detailing. Thanks for the quote request on your ${x.vehicle || 'vehicle'}!`);
   const line = [x.service, x.vehicle].filter(Boolean).join(' · '), line2 = [x.town, x.days && x.days.length && 'Prefers ' + x.days.join(', '), x.extraDirt && 'Pet hair / stains / odor'].filter(Boolean).join(' · ');
-  return `<div class="lrow" style="flex-wrap:wrap"><span class="lmain"><b>Quote request: ${esc(x.name)}</b><span class="sub">${esc(line)}</span><span class="sub">${esc(line2)}</span>${x.notes ? `<span class="sub">${esc(x.notes)}</span>` : ''}
-    ${(x.photos || []).length ? `<span style="display:flex;gap:6px;margin-top:6px">${x.photos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"></a>`).join('')}</span>` : ''}</span>
-    <span class="lside" style="flex-direction:row;gap:6px"><button class="chip" data-rqx="${esc(x.id)}">Dismiss</button><a class="chip" href="tel:${esc(x.phone)}">Call</a><a class="chip on" href="${esc(sms)}">Text</a></span></div>`;
+  const when = x.at ? fmtAgo(x.at) : '', n = (x.photos || []).length;
+  return `<div class="lrow" style="flex-wrap:wrap"><a class="lmain" href="#/request/${esc(x.id)}" style="color:inherit;text-decoration:none;flex-basis:100%"><b>Quote request: ${esc(x.name)}</b><span class="sub">${esc(line)}</span><span class="sub">${esc(line2)}</span>${x.notes ? `<span class="sub">${esc(x.notes)}</span>` : ''}
+    <span class="sub" style="color:var(--sky)">${esc([when, n && n + ' photo' + (n > 1 ? 's' : ''), 'Tap to see everything'].filter(Boolean).join(' · '))}</span></a>
+    <span class="lside" style="flex-direction:row;gap:6px;margin:6px 0 2px auto"><button class="chip" data-rqx="${esc(x.id)}">Dismiss</button><a class="chip" href="tel:${esc(x.phone)}">Call</a><a class="chip on" href="${esc(quoteReqSms(x))}">Text</a><a class="chip on" href="#/request/${esc(x.id)}">Open</a></span></div>`;
+}
+function quoteReqSms(x) { return 'sms:' + x.phone + '?&body=' + encodeURIComponent(`Hi ${(x.name || '').split(' ')[0]}, it's Jax with Clean Shell Detailing. Thanks for the quote request on your ${x.vehicle || 'vehicle'}!`); }
+function fmtAgo(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'Just now'; if (m < 60) return m + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' hr ago';
+  return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+function fieldLabel(k) { const t = String(k).replace(/[_\-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
+function fmtPhone(p) { const d = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(p || ''); }
+function renderRequest(v, id) {
+  const x = Requests.get().find(r => r.id === id);
+  if (!x) { setHeader('Request', '#/'); v.innerHTML = '<div class="card"><div class="sub">This request was dismissed or is no longer here.</div></div>'; return; }
+  setHeader(x.type === 'quote' ? 'Quote request' : 'Request', '#/');
+  const row = (label, val, html) => val || html ? `<div class="hist" style="align-items:flex-start;gap:14px"><span class="sub" style="flex:none;min-width:96px">${esc(label)}</span><span style="text-align:right;white-space:pre-wrap;word-break:break-word">${html || esc(val)}</span></div>` : '';
+  const when = x.at ? new Date(x.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const extra = x.extraDirt ? 'Yes, pet hair / stains / odor' : x.extraRaw && !/^(no|)$/i.test(x.extraRaw) ? x.extraRaw : x.type === 'quote' ? 'No' : '';
+  const photos = x.photos || [];
+  v.innerHTML = `<div class="card"><h2 style="margin-bottom:2px">${esc(x.name || 'Customer')}</h2><div class="sub">${esc(when)}${x.at ? ' · ' + esc(fmtAgo(x.at)) : ''}</div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">${x.phone ? `<a class="btn" style="text-decoration:none" href="${esc(quoteReqSms(x))}">Text</a><a class="btn ghost" style="text-decoration:none" href="tel:${esc(x.phone)}">Call</a>` : ''}${x.email ? `<a class="btn ghost" style="text-decoration:none" href="mailto:${esc(x.email)}">Email</a>` : ''}</div></div>
+    <div class="card"><h2>Contact</h2>
+      ${row('Phone', '', x.phone ? `<a href="tel:${esc(x.phone)}">${esc(fmtPhone(x.phone))}</a>` : '')}
+      ${row('Email', '', x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : '')}
+      ${row('Town', x.town || x.city)}${row('Address', x.address)}</div>
+    <div class="card"><h2>What they want</h2>
+      ${row('Vehicle', x.vehicle)}${row('Size', x.size && (typeof SIZES_V !== 'undefined' ? SIZES_V[x.size] : x.size))}${row('Service', x.service)}
+      ${row('Extra dirty', extra)}${row('Best days', (x.days || []).join(', '))}
+      ${x.date ? row('Asked for', new Date(x.date + 'T' + (x.time || '12:00')).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}
+      ${(x.fields || []).map(f => row(fieldLabel(f.k), f.v)).join('')}</div>
+    <div class="card"><h2>Their message</h2><div style="white-space:pre-wrap;word-break:break-word;line-height:1.45">${x.notes || x.text ? esc(x.notes || x.text) : '<span class="sub">No message.</span>'}</div></div>
+    ${photos.length || x.photosSkipped ? `<div class="card"><h2>Photos<span class="count">${photos.length}</span></h2>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${photos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block"></a>`).join('')}</div>
+      ${x.photosSkipped ? `<div class="sub" style="margin-top:8px">${x.photosSkipped} more photo${x.photosSkipped > 1 ? 's were' : ' was'} too large or not a JPG/PNG/WebP, so it couldn't be saved. Ask them to text it.</div>` : ''}</div>` : ''}
+    ${x.page ? `<div class="card"><h2>Sent from</h2><div class="sub" style="word-break:break-all">${esc(x.page)}</div></div>` : ''}
+    <div class="row" style="margin:6px 0 24px"><button class="btn ghost" id="rq_dismiss">Dismiss request</button></div>`;
+  $('#rq_dismiss').onclick = () => { Requests.set(Requests.get().filter(r => r.id !== x.id)); nav('#/'); };
 }
 async function acceptBooking(x) {
   const cat = Catalog.get(), svc = cat.find(c => c.name === x.service), size = x.size || 'M';
@@ -3516,6 +3551,7 @@ async function render() {
   if (h.startsWith('#/product/')) return renderProduct(v, h.split('/')[2]);
   if (h === '#/expenses') return renderExpenses(v);
   if (h.startsWith('#/book/')) return renderEdit(v, null, null, h.split('/')[2]);
+  if (h.startsWith('#/request/')) return renderRequest(v, h.split('/')[2]);
   if (h.startsWith('#/job/')) return renderJob(v, h.split('/')[2]);
   if (h.startsWith('#/edit/')) return renderEdit(v, h.split('/')[2]);
   if (h === '#/new') return renderEdit(v, null);

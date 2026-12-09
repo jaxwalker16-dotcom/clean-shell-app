@@ -17,4 +17,15 @@ const hp = fd(); hp.set('website', 'spam'); await quoteHandler(new Request('http
 await quoteHandler(new Request('https://x/api/quote', { method: 'POST', body: fd() }), { store }); await quoteHandler(new Request('https://x/api/quote', { method: 'POST', body: fd() }), { store });
 assert.equal((await quoteHandler(new Request('https://x/api/quote', { method: 'POST', body: fd() }), { store })).status, 429);
 assert.equal((await quoteHandler(new Request('https://x/api/quote', { method: 'POST', headers: { origin: 'https://evil.com' }, body: new FormData() }), { store })).headers.get('access-control-allow-origin'), null);
+// every field the customer sends is kept, even ones the CRM doesn't know about
+m.clear();
+const full = fd(); full.set('notes', 'Line one\n' + 'x'.repeat(3000)); full.set('email', 'ann@example.com'); full.set('zip', '30115'); full.set('how_heard', 'Nextdoor'); full.append('addons', 'Headlights'); full.append('addons', 'Engine bay'); full.append('service', 'Ceramic');
+full.append('photos', new Blob([new Uint8Array(4e6)], { type: 'image/jpeg' }), 'big.jpg');
+r = await quoteHandler(new Request('https://x/api/quote', { method: 'POST', headers: { ...O, referer: 'https://www.cleanshelldetailing.com/quote' }, body: full }), { store });
+assert.equal(r.status, 200);
+const e2 = (await store.get('inbox'))[0];
+assert.ok(e2.notes.startsWith('Line one') && e2.notes.endsWith('x'.repeat(3000))); assert.equal(e2.email, 'ann@example.com'); assert.equal(e2.phoneTyped, '(770) 555-1234');
+assert.equal(e2.service, 'Premium Interior, Ceramic');
+assert.deepEqual(e2.fields, [{ k: 'zip', v: '30115' }, { k: 'how_heard', v: 'Nextdoor' }, { k: 'addons', v: 'Headlights, Engine bay' }]);
+assert.equal(e2.photos.length, 1); assert.equal(e2.photosSkipped, 2); assert.equal(e2.page, 'https://www.cleanshelldetailing.com/quote'); assert.ok(e2.at && e2.id);
 console.log('quote tests passed');
