@@ -1631,7 +1631,7 @@ async function openDoc(job, kind) {
 
 function tabbar(active) {
   const t = $('#tabs'); if (!t) return;
-  setTimeout(updateTextBadge, 0);
+  setTimeout(updateTextBadge, 0); setTimeout(updateJobsBadge, 0);
   t.classList.toggle('hidden', !active);
   t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active));
 }
@@ -3377,8 +3377,16 @@ function followupsDueHtml(items) {
 // ---- requests from the portal and booking page ----
 const Requests = {
   get() { try { return JSON.parse(localStorage.getItem('cs_requests') || '[]'); } catch { return []; } },
-  set(r) { try { localStorage.setItem('cs_requests', JSON.stringify(r)); } catch {} },
+  set(r) { try { localStorage.setItem('cs_requests', JSON.stringify(r)); } catch {} setTimeout(updateJobsBadge, 0); },
+  newCount() { return this.get().filter(r => r.type === 'quote' && !r.seen).length; },
 };
+function updateJobsBadge() {
+  const a = document.querySelector('#tabs [data-tab="jobs"]'); if (!a) return;
+  let b = a.querySelector('.tbadge'); const n = Requests.newCount();
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'tbadge'; a.appendChild(b); }
+  b.textContent = n > 99 ? '99+' : n;
+}
 async function pollInbox() {
   if (!Server.on() || document.hidden) return;
   let evs; try { evs = (await Server.api('portal-inbox')).events || []; } catch { return; }
@@ -3412,7 +3420,7 @@ function requestsHtml() {
 function quoteReqHtml(x) {
   const line = [x.service, x.vehicle].filter(Boolean).join(' · '), line2 = [x.town, x.days && x.days.length && 'Prefers ' + x.days.join(', '), x.extraDirt && 'Pet hair / stains / odor'].filter(Boolean).join(' · ');
   const when = x.at ? fmtAgo(x.at) : '', n = (x.photos || []).length;
-  return `<div class="lrow" style="flex-wrap:wrap"><a class="lmain" href="#/request/${esc(x.id)}" style="color:inherit;text-decoration:none;flex-basis:100%"><b>Quote request: ${esc(x.name)}</b><span class="sub">${esc(line)}</span><span class="sub">${esc(line2)}</span>${x.notes ? `<span class="sub">${esc(x.notes)}</span>` : ''}
+  return `<div class="lrow" style="flex-wrap:wrap"><a class="lmain" href="#/request/${esc(x.id)}" style="color:inherit;text-decoration:none;flex-basis:100%"><b>${x.seen ? '' : '<span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:#FF7A6E;margin-right:6px;vertical-align:middle"></span>'}Quote request: ${esc(x.name)}</b><span class="sub">${esc(line)}</span><span class="sub">${esc(line2)}</span>${x.notes ? `<span class="sub">${esc(x.notes)}</span>` : ''}
     <span class="sub" style="color:var(--sky)">${esc([when, n && n + ' photo' + (n > 1 ? 's' : ''), 'Tap to see everything'].filter(Boolean).join(' · '))}</span></a>
     <span class="lside" style="flex-direction:row;gap:6px;margin:6px 0 2px auto"><button class="chip" data-rqx="${esc(x.id)}">Dismiss</button><a class="chip" href="tel:${esc(x.phone)}">Call</a><a class="chip on" href="${esc(quoteReqSms(x))}">Text</a><a class="chip on" href="#/request/${esc(x.id)}">Open</a></span></div>`;
 }
@@ -3428,6 +3436,7 @@ function renderRequest(v, id) {
   const x = Requests.get().find(r => r.id === id);
   if (!x) { setHeader('Request', '#/'); v.innerHTML = '<div class="card"><div class="sub">This request was dismissed or is no longer here.</div></div>'; return; }
   setHeader(x.type === 'quote' ? 'Quote request' : 'Request', '#/');
+  if (!x.seen) { x.seen = Date.now(); Requests.set(Requests.get().map(r => r.id === x.id ? { ...r, seen: x.seen } : r)); }
   const row = (label, val, html) => val || html ? `<div class="hist" style="align-items:flex-start;gap:14px"><span class="sub" style="flex:none;min-width:96px">${esc(label)}</span><span style="text-align:right;white-space:pre-wrap;word-break:break-word">${html || esc(val)}</span></div>` : '';
   const when = x.at ? new Date(x.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const extra = x.extraDirt ? 'Yes, pet hair / stains / odor' : x.extraRaw && !/^(no|)$/i.test(x.extraRaw) ? x.extraRaw : x.type === 'quote' ? 'No' : '';
@@ -4062,7 +4071,7 @@ const Sync = {
   kvSet(id, rec) {
     try {
       if (id === 'settings') { const cur = Settings.get(), keep = {}; for (const k of SYNC_LOCAL_ONLY) if (k in cur) keep[k] = cur[k]; localStorage.setItem('cs_settings', JSON.stringify({ ...rec, ...keep })); }
-      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests' }[id]; if (key && rec && rec.v != null) localStorage.setItem(key, JSON.stringify(rec.v)); }
+      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests' }[id]; if (key && rec && rec.v != null) { localStorage.setItem(key, JSON.stringify(rec.v)); if (id === 'requests') setTimeout(updateJobsBadge, 0); } }
     } catch {}
   },
   async push() {
