@@ -4,3 +4,13 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# Always check for a new app version (the Home Screen app otherwise can keep an old copy)
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

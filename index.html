@@ -625,6 +625,7 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 @keyframes dpop{0%{transform:scale(.96);background:rgba(92,201,138,.45)}100%{transform:scale(1)}}
 @keyframes dcheck{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 .markdone svg{width:18px;height:18px}
+.updbanner{position:fixed;left:50%;top:calc(var(--safe-t) + 10px);transform:translateX(-50%);z-index:70;border:0;border-radius:999px;padding:12px 18px;background:#5CC98A;color:var(--navy);font:700 15px var(--display);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -3888,7 +3889,8 @@ function renderSettings(v) {
     <h2>Install on your phone</h2>
     <div class="sub">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>.</div>
   </div>
-  <div class="card"><div class="sub">Clean Shell Jobs · phase 9 · photos are stored inside this app and in Drive, never in your camera roll.</div></div>`;
+  <div class="card"><div class="sub">Clean Shell Jobs · version ${APP_VERSION} · photos are stored inside this app and in Drive, never in your camera roll.</div><button class="btn ghost block" id="s_upd" style="margin-top:10px">Check for updates</button></div>`;
+  $('#s_upd').onclick = async () => { if (!(await checkUpdate(true))) toast('You have the latest version (' + APP_VERSION + ')', 3000); };
   $('#s_save').onclick = () => {
     const rootName = $('#s_root').value.trim() || 'Clean Shell Jobs';
     const patch = { clientId: $('#s_client').value.trim(), email: $('#s_email').value.trim(), rootName };
@@ -4299,6 +4301,25 @@ function bindSyncSettings() {
   $('#sy_on').onchange = e => { Settings.set({ syncOn: e.target.checked }); if (e.target.checked) Sync.run(true); };
   $('#sy_now').onclick = async e => { if (!Server.on()) { toast('Add your app key first'); return; } e.target.disabled = true; e.target.textContent = 'Syncing…'; await Sync.run(true); e.target.disabled = false; e.target.textContent = 'Sync now'; toast(Sync.statusText(), 3000); };
 }
+
+/* ---------- updates: notice when a newer version is on the server ---------- */
+const APP_VERSION = '2026-12-09.4';
+async function checkUpdate(manual) {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  try {
+    const html = await (await fetch('/index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+    const m = html.match(/const APP_VERSION = '([^']+)'/);
+    if (!m || m[1] === APP_VERSION) return false;
+    if (manual || !$('#updBanner')) {
+      const b = document.createElement('button'); b.id = 'updBanner'; b.className = 'updbanner'; b.textContent = 'New version ready · tap to update';
+      b.onclick = () => { location.replace(location.pathname + '?v=' + m[1]); };
+      if (!$('#updBanner')) document.body.appendChild(b);
+    }
+    return true;
+  } catch { return false; }
+}
+setTimeout(checkUpdate, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 /* ---------- boot ---------- */
 setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2500);
