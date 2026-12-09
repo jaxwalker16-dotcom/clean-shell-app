@@ -136,7 +136,7 @@ export function postsFromFeed(xml, feedUrl, cfg = {}) {
 // ---- storage ----
 async function readItems(store) { return (await store.get('items', { type: 'json' })) || []; }
 async function readConfig(store) { return (await store.get('config', { type: 'json' })) || { keywords: [], feeds: [], minScore: 50 }; }
-export async function addItems(store, found) {
+export async function addItems(store, found, env = (globalThis.process && process.env) || {}) {
   if (!found.length) return 0;
   const items = await readItems(store);
   const ids = new Set(items.map(i => i.id));
@@ -147,7 +147,7 @@ export async function addItems(store, found) {
   const keep = all.filter(i => i.status !== 'new' && i.status !== 'dismissed').slice(0, 200);
   const rest = all.filter(i => !keep.includes(i)).slice(0, MAX_ITEMS - keep.length);
   await store.setJSON('items', [...keep, ...rest].sort((a, b) => (b.at || 0) - (a.at || 0)));
-  await notifyNew(store, fresh).catch(() => {});
+  await notifyNew(store, fresh, env).catch(() => {});
   return fresh.length;
 }
 
@@ -157,25 +157,29 @@ async function vapid(store) {
   if (!k || !k.publicKey) { k = webpush.generateVAPIDKeys(); await store.setJSON('vapid', k); }
   return k;
 }
-export async function sendPush(store, payload, env = {}) {
+export async function sendPush(store, payload, env = {}, fetchImpl = fetch) {
   const subs = (await store.get('push-subs', { type: 'json' })) || [];
   if (!subs.length) return { sent: 0 };
   const k = await vapid(store);
   const subject = /^https:\/\//.test(env.PUBLIC_URL || '') ? env.PUBLIC_URL : 'https://cleanshellcrm.netlify.app';
   let sent = 0; const dead = [];
   await Promise.all(subs.map(async sub => {
-    try { await webpush.sendNotification(sub, JSON.stringify(payload), { vapidDetails: { subject, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: 6 * 3600, timeout: 8000 }); sent++; }
-    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) dead.push(sub.endpoint); }
+    // Encrypt with web-push, send with fetch (works on both Netlify and Cloudflare).
+    try {
+      const d = webpush.generateRequestDetails(sub, JSON.stringify(payload), { vapidDetails: { subject, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: 6 * 3600 });
+      const r = await fetchImpl(d.endpoint, { method: d.method, headers: d.headers, body: d.body, signal: AbortSignal.timeout(8000) });
+      if (r.status === 404 || r.status === 410) dead.push(sub.endpoint); else if (r.ok) sent++;
+    } catch {}
   }));
   if (dead.length) await store.setJSON('push-subs', subs.filter(x => !dead.includes(x.endpoint)));
   return { sent, removed: dead.length };
 }
-async function notifyNew(store, fresh) {
+async function notifyNew(store, fresh, env) {
   const asks = fresh.filter(f => f.status === 'new');
   if (!asks.length) return;
   const one = asks[0];
   const body = asks.length === 1 ? clip((one.town ? one.town + ' · ' : '') + (one.title || one.snippet || ''), 140) : asks.slice(0, 3).map(a => `${a.source}${a.town ? ' · ' + a.town : ''}`).join(', ') + (asks.length > 3 ? ` and ${asks.length - 3} more` : '');
-  await sendPush(store, { title: asks.length === 1 ? `New ${one.source} post in Scout` : `${asks.length} new posts in Scout`, body, url: '/#/scout', tag: 'scout' }, process.env || {});
+  await sendPush(store, { title: asks.length === 1 ? `New ${one.source} post in Scout` : `${asks.length} new posts in Scout`, body, url: '/#/scout', tag: 'scout' }, env || {});
 }
 
 // POST /api/leads-ingest  (from the Gmail script, or "paste a post" in the app)
@@ -202,7 +206,7 @@ export async function ingestHandler(req, { store, env }) {
     const m = body.manual, text = clip(m.text, 4000), sc = score(text, cfg.keywords);
     found.push({ id: crypto.createHash('sha1').update('manual|' + (m.url || text)).digest('hex').slice(0, 16), source: clip(m.source || 'Pasted', 40), title: clip(text.split('\n')[0], 160), snippet: clip(text, 700), url: clip(m.url, 500), author: clip(m.author, 80), at: Date.now(), foundAt: Date.now(), score: Math.max(sc.score, 50), topics: sc.topics.length ? sc.topics : ['general'], hits: sc.hits, asking: true, town: sc.town, status: 'new' });
   }
-  const added = await addItems(store, found);
+  const added = await addItems(store, found, env);
   const meta = (await store.get('meta', { type: 'json' })) || {};
   if (emails.length) meta.lastEmailAt = Date.now();
   meta.lastIngestAt = Date.now();
@@ -211,7 +215,7 @@ export async function ingestHandler(req, { store, env }) {
 }
 
 // Scheduled every 15 minutes: read the RSS feeds Jax added.
-export async function runFeeds({ store, fetchImpl = fetch, lookup }) {
+export async function runFeeds({ store, fetchImpl = fetch, lookup, env }) {
   const cfg = await readConfig(store);
   const found = [], errors = [];
   for (const f of (cfg.feeds || []).slice(0, 25)) {
@@ -223,7 +227,7 @@ export async function runFeeds({ store, fetchImpl = fetch, lookup }) {
       found.push(...postsFromFeed(clip(await r.text(), 3e6), u.href, cfg));
     } catch (e) { errors.push({ feed: f, error: 'Could not reach it' }); }
   }
-  const added = await addItems(store, found);
+  const added = await addItems(store, found, env);
   const meta = { ...((await store.get('meta', { type: 'json' })) || {}), lastFeedRunAt: Date.now(), feedErrors: errors };
   await store.setJSON('meta', meta);
   return { added, matched: found.length, errors };
@@ -258,7 +262,7 @@ export async function leadsHandler(req, { store, env, fetchImpl, lookup }) {
   }
   if (body.unsubscribe) { const subs = ((await store.get('push-subs', { type: 'json' })) || []).filter(x => x.endpoint !== body.unsubscribe); await store.setJSON('push-subs', subs); return json({ ok: true, count: subs.length }); }
   if (body.testPush) return json({ ok: true, ...(await sendPush(store, { title: 'Scout notifications are on', body: 'You\'ll get a ping here when someone nearby asks about detailing.', url: '/#/scout', tag: 'scout-test' }, env)) });
-  if (body.run) return json({ ok: true, ...(await runFeeds({ store, fetchImpl, lookup })) });
+  if (body.run) return json({ ok: true, ...(await runFeeds({ store, fetchImpl, lookup, env })) });
   if (body.update) {
     const u = body.update, items = await readItems(store);
     const it = items.find(i => i.id === u.id);

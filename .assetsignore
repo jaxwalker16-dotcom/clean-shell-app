@@ -1,0 +1,17 @@
+# Only the app's own files go online; everything else stays in the repo.
+.git
+.github
+.wrangler
+node_modules
+netlify
+cloudflare
+tests
+skills
+*.md
+package.json
+package-lock.json
+netlify.toml
+wrangler.jsonc
+.gitignore
+.assetsignore
+.dev.vars
