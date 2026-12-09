@@ -1149,6 +1149,12 @@ const Platform = {
   },
 };
 
+// Nextdoor has no posting API. Open the post or feed as a real link tap so iOS hands it to the Nextdoor app when it's installed.
+function openNextdoor(url) {
+  const a = document.createElement('a'); a.href = /^https:\/\/(www\.)?nextdoor\.com\//.test(url || '') ? url : 'https://nextdoor.com/news_feed/'; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function copyQuiet(text) { try { navigator.clipboard.writeText(text).catch(() => {}); } catch {} }
 // Optional scheduler (Metricool). Shape: { schedule(platformKey, files, caption, isoDate, tz) -> {url} }
 Platform.publisher = null;
 const NET = { google: 'Google', instagram: 'Instagram', story: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
@@ -1354,6 +1360,7 @@ async function renderDrafts(job, picked, hero) {
       <h2>${esc(p.name)}<span class="count">${d.posted ? '<span class="pill done">Posted</span>' : d.scheduled ? '<span class="pill">Scheduled</span>' : ''}</span></h2>
       <div class="strip" data-strip="${p.key}" style="display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px"><div class="sub">Building images…</div></div>
       <textarea class="t" data-cap="${p.key}" style="min-height:${p.key === 'story' || p.key === 'tiktok' ? 70 : 150}px">${esc(d.caption)}</textarea>
+      ${p.key === 'nextdoor' ? `<button class="btn block" data-nd="1" style="margin-top:8px">Post to Nextdoor</button><div class="sub" style="margin-top:6px">Copies the post, then opens the share sheet with your photos. Pick Nextdoor and paste the text. No Nextdoor in the list? <a href="#" data-ndopen="1">Open Nextdoor</a> and paste.</div>` : ''}
       <div class="row" style="margin-top:8px">
         <button class="btn ghost" data-copy="${p.key}">Copy caption</button>
         <button class="btn ${Platform.publisher && NET[p.key] ? 'ghost' : ''}" data-save="${p.key}">Save images</button>
@@ -1374,6 +1381,20 @@ async function renderDrafts(job, picked, hero) {
     }
     return out;
   };
+  const ndP = PLATFORMS.find(x => x.key === 'nextdoor');
+  let ndFiles = null; if (box.querySelector('[data-nd]')) ndFiles = imgsFor({ ...ndP, key: 'nextdoor' }).catch(() => []);
+  const ndText = () => (box.querySelector('[data-cap="nextdoor"]') || {}).value || '';
+  if (box.querySelector('[data-nd]')) box.querySelector('[data-nd]').onclick = async () => {
+    const text = ndText(); copyQuiet(text);
+    const files = ndFiles ? await ndFiles : [];
+    try {
+      if (files.length && navigator.canShare && navigator.canShare({ files, text })) { await navigator.share({ files, text }); }
+      else if (files.length && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); }
+      else { toast('Post copied. Paste it in Nextdoor'); openNextdoor(); return; }
+      toast('Post copied. If the text isn\'t there, paste it');
+    } catch (e) { if (!(e && e.name === 'AbortError')) { toast('Post copied. Paste it in Nextdoor'); openNextdoor(); } }
+  };
+  if (box.querySelector('[data-ndopen]')) box.querySelector('[data-ndopen]').onclick = e => { e.preventDefault(); copyQuiet(ndText()); toast('Post copied. Paste it in Nextdoor', 3000); openNextdoor(); };
   box.querySelectorAll('[data-cap]').forEach(t => t.onchange = async () => { job.drafts[t.dataset.cap].caption = t.value; await DB.put('jobs', job); });
   box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => Platform.copy(box.querySelector(`[data-cap="${b.dataset.copy}"]`).value));
   box.querySelectorAll('[data-posted]').forEach(c => c.onchange = async () => { job.drafts[c.dataset.posted].posted = c.checked; await DB.put('jobs', job); $('#d_' + c.dataset.posted).style.opacity = c.checked ? .6 : 1; });
@@ -3810,8 +3831,8 @@ document.addEventListener('visibilitychange', pollScout);
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function scoutTopic(it) { const order = ['odor', 'ceramic', 'correction', 'boat', 'headlights', 'interior', 'general']; return order.find(k => (it.topics || []).includes(k)) || 'general'; }
 function scoutReply(it) {
-  const s = Settings.get(), me = s.myName || 'the owner', town = it.town && !/^(Atlanta|Cherokee|Cobb|Forsyth|Bartow)$/.test(it.town) ? it.town : '';
-  const hi = `Hi! I'm ${me}, owner of Clean Shell Detailing. We're a mobile detailer based in Holly Springs and we come to you${town ? `, ${town} included` : ''}.`;
+  const s = Settings.get(), town = it.town && !/^(Atlanta|Cherokee|Cobb|Forsyth|Bartow)$/.test(it.town) ? it.town : '';
+  const hi = `Hi! ${s.myName ? `I'm ${s.myName}, owner of` : 'I own'} Clean Shell Detailing. We're a mobile detailer based in Holly Springs and we come to you${town ? `, ${town} included` : ''}.`;
   const body = {
     odor: 'For smells like this we use a BioSweep odor removal unit along with a deep interior clean. It breaks the odor down instead of covering it with fragrance, and it handles smoke, spilled milk and mildew.',
     ceramic: 'We install Gtechniq ceramic coatings (Crystal Serum Light and EXO v5) and do the paint prep first, so the coating locks in a clean finish. I can walk you through which level makes sense for how you use the car.',
@@ -3832,7 +3853,7 @@ function scoutCard(it) {
     <div class="scout-top"><span class="src" style="--c:${col}">${esc(it.source)}</span>${it.town ? `<span class="pill">${esc(it.town)}</span>` : ''}<span class="pill warn">${esc(SCOUT_TOPIC[scoutTopic(it)])}</span>${it.asking === false ? '<span class="sub">mention</span>' : ''}<span class="sub" style="margin-left:auto">${ago(it.at || it.foundAt)}</span></div>
     <b class="scout-title">${esc(it.title || 'Post')}</b>
     ${it.snippet && it.snippet.trim() !== (it.title || '').trim() ? `<div class="scout-snip">${esc(it.snippet)}</div>` : ''}
-    <div class="scout-acts">${st}${open}${it.status !== 'replied' && it.status !== 'lead' ? `<button class="chip on" data-sreply="${esc(it.id)}">Reply</button>` : ''}${it.status !== 'lead' ? `<button class="chip" data-slead="${esc(it.id)}">Add as lead</button>` : (it.customerId ? `<a class="chip" href="#/customer/${esc(it.customerId)}">View client</a>` : '')}${it.status === 'new' ? `<button class="chip" data-sdis="${esc(it.id)}">Dismiss</button>` : it.status !== 'lead' ? `<button class="chip" data-snew="${esc(it.id)}">Move to new</button>` : ''}</div></div>`;
+    <div class="scout-acts">${st}${open}${it.source === 'Nextdoor' && it.url && it.status !== 'lead' ? `<button class="chip on" data-snd="${esc(it.id)}">Reply on Nextdoor</button>` : ''}${it.status !== 'replied' && it.status !== 'lead' ? `<button class="chip ${it.source === 'Nextdoor' && it.url ? '' : 'on'}" data-sreply="${esc(it.id)}">${it.source === 'Nextdoor' && it.url ? 'Edit reply' : 'Reply'}</button>` : ''}${it.status !== 'lead' ? `<button class="chip" data-slead="${esc(it.id)}">Add as lead</button>` : (it.customerId ? `<a class="chip" href="#/customer/${esc(it.customerId)}">View client</a>` : '')}${it.status === 'new' ? `<button class="chip" data-sdis="${esc(it.id)}">Dismiss</button>` : it.status !== 'lead' ? `<button class="chip" data-snew="${esc(it.id)}">Move to new</button>` : ''}</div></div>`;
 }
 function scoutSearchLinks() {
   const p = Scout.prefs(), q = encodeURIComponent;
@@ -3868,6 +3889,10 @@ async function renderScout(v, quiet) {
   v.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { renderScout.f = b.dataset.sf; renderScout(v, true); });
   const find = id => Scout.items.find(i => i.id === id);
   v.querySelectorAll('[data-sreply]').forEach(b => b.onclick = () => scoutReplySheet(v, find(b.dataset.sreply)));
+  v.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => {
+    const it = find(b.dataset.snd); copyQuiet(it.reply || scoutReply(it));
+    toast('Reply copied. Paste it on the post', 3000); openNextdoor(it.url);
+  });
   v.querySelectorAll('[data-slead]').forEach(b => b.onclick = () => scoutLeadSheet(v, find(b.dataset.slead)));
   v.querySelectorAll('[data-sdis]').forEach(b => b.onclick = async () => { await Scout.update(b.dataset.sdis, { status: 'dismissed' }).catch(e => toast(e.message)); renderScout(v, true); });
   v.querySelectorAll('[data-snew]').forEach(b => b.onclick = async () => { await Scout.update(b.dataset.snew, { status: 'new' }).catch(e => toast(e.message)); renderScout(v, true); });
@@ -3890,7 +3915,7 @@ function scoutReplySheet(v, it) {
   sheet.querySelector('#sr_go').onclick = async () => {
     const text = $('#sr_text').value;
     try { await navigator.clipboard.writeText(text); toast('Reply copied, paste it on the post'); } catch { Platform.copy(text); }
-    save(); if (it.url) window.open(it.url, '_blank', 'noopener');
+    save(); if (it.url) { if (it.source === 'Nextdoor') openNextdoor(it.url); else window.open(it.url, '_blank', 'noopener'); }
   };
   sheet.querySelector('#sr_done').onclick = async () => { await Scout.update(it.id, { status: 'replied', reply: $('#sr_text').value }).catch(e => toast(e.message)); sheet.classList.remove('on'); renderScout(v, true); };
 }
