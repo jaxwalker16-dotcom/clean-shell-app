@@ -150,8 +150,18 @@ export async function quoteHandler(req, { store }) {
     await store.set('quote-img/' + key, await f.arrayBuffer(), { metadata: { type: f.type } });
     photos.push('/api/quote-photo?id=' + key);
   }
-  await pushInbox(store, { type: 'quote', name, phone, email: clip(g('email'), 120), town: clip(g('town'), 80), vehicle: clip(g('vehicle'), 120), service: clip(g('service'), 80),
-    extraDirt: g('extra') === 'yes', days: fd.getAll('days').map(d => clip(d, 12)).slice(0, 7), notes: clip(g('notes'), 1000), photos });
+  // Keep every other field the form sent, so nothing the customer typed is lost if the website form changes.
+  const KNOWN = new Set(['name', 'phone', 'email', 'town', 'vehicle', 'service', 'extra', 'days', 'notes', 'photos', 'website']), fields = [];
+  for (const [k, val] of fd.entries()) {
+    if (KNOWN.has(k) || typeof val !== 'string' || !val.trim() || fields.length >= 40) continue;
+    const prev = fields.find(f => f.k === k);
+    if (prev) prev.v = clip(prev.v + ', ' + val.trim(), 2000); else fields.push({ k: clip(k, 60), v: clip(val.trim(), 2000) });
+  }
+  const services = fd.getAll('service').map(x => clip(String(x), 80).trim()).filter(Boolean);
+  const sentPhotos = fd.getAll('photos').filter(f => f && typeof f.arrayBuffer === 'function' && f.size > 0).length;
+  await pushInbox(store, { type: 'quote', name, phone, phoneTyped: clip(g('phone'), 40), email: clip(g('email'), 120), town: clip(g('town'), 80), vehicle: clip(g('vehicle'), 120), service: services.join(', '),
+    extraDirt: g('extra') === 'yes', extraRaw: clip(g('extra'), 80), days: fd.getAll('days').map(d => clip(d, 12)).slice(0, 7), notes: clip(g('notes'), 5000), photos,
+    photosSkipped: Math.max(0, sentPhotos - photos.length), fields, page: clip(req.headers.get('referer') || '', 300) });
   return cjson(req, { ok: true });
 }
 export async function quotePhotoHandler(req, { store }) {
