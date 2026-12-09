@@ -1176,7 +1176,7 @@ function toLocalInput(d) { const p = n => String(n).padStart(2, '0'); return `${
 function fmtWhen(iso) { try { return new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return iso; } }
 
 const Biz = {
-  get() { const s = Settings.get(); return { phone: s.bizPhone ?? '(205) 359-2482', link: s.bizLink ?? 'cleanshelldetailing.com', tags: s.bizTags ?? '#mobiledetailing #cardetailing #autodetailing #beforeandafter #detailing' }; },
+  get() { const s = Settings.get(); return { phone: s.bizPhone ?? '(205) 359-2482', link: s.bizLink ?? 'cleanshelldetailing.com', tags: s.bizTags ?? '#mobiledetailing #cardetailing #autodetailing #beforeandafter #detailing', gbpLink: s.gbpLink || '' }; },
 };
 
 const PLATFORMS = [
@@ -1199,7 +1199,8 @@ function templateCaptions(job) {
   const thanks = tag ? `Thanks to ${tag} for trusting us with this one.` : '';
   const tags = [b.tags, cityTag(C)].filter(Boolean).join(' ');
   return {
-    google: [`${S} on a ${V}${where}.`, H, thanks, `We're fully mobile and come to you. Book online at ${b.link} or call ${b.phone}.`].filter(Boolean).join('\n\n'),
+    // Google often rejects Business Profile posts with a phone number in the text, so the phone goes on the Call button instead.
+    google: [`Fresh ${S} on a ${V}${where}.`, H, thanks, `Clean Shell Detailing is a mobile car detailing service serving ${C ? C + ' and nearby North Atlanta' : 'North Atlanta'}. We come to your home or office. Book online at ${b.link}.`].filter(Boolean).join('\n\n'),
     instagram: [`Before → after on this ${V}.`, H, `${S}${C ? ' · ' + C : ''}`, thanks, 'Book through the link in our bio.', tags].filter(Boolean).join('\n\n'),
     story: `Before → After · ${V}\nLink sticker: "Book now" → ${b.link}`,
     facebook: [`Before → after on this ${V}${where}.`, H, thanks, `Mobile detailing that comes to you. Book at ${b.link} or call ${b.phone}.`, b.tags.split(' ').slice(0, 4).join(' ')].filter(Boolean).join('\n\n'),
@@ -1280,6 +1281,7 @@ async function renderClose(v, id) {
       <label class="f" for="b_phone">Phone</label><input class="t" id="b_phone" value="${esc(b.phone)}">
       <label class="f" for="b_link">Booking link</label><input class="t" id="b_link" value="${esc(b.link)}">
       <label class="f" for="b_tags">Hashtags</label><input class="t" id="b_tags" value="${esc(b.tags)}">
+      <label class="f" for="b_gbp">Google post link (optional)</label><input class="t" id="b_gbp" type="url" placeholder="Leave empty to open Google's &quot;my business&quot; page" value="${esc(b.gbpLink)}">
     </details>
   </div>
 
@@ -1315,10 +1317,10 @@ async function renderClose(v, id) {
   const saveFields = async () => {
     job.city = $('#c_city').value.trim(); job.highlights = $('#c_hl').value.trim();
     job.tagOk = $('#c_tagok').checked; job.tagName = $('#c_tag').value.trim();
-    Settings.set({ bizPhone: $('#b_phone').value.trim(), bizLink: $('#b_link').value.trim(), bizTags: $('#b_tags').value.trim() });
+    Settings.set({ bizPhone: $('#b_phone').value.trim(), bizLink: $('#b_link').value.trim(), bizTags: $('#b_tags').value.trim(), gbpLink: $('#b_gbp').value.trim() });
     await DB.put('jobs', job);
   };
-  v.querySelectorAll('#c_city,#c_hl,#c_tag,#b_phone,#b_link,#b_tags').forEach(i => i.onchange = saveFields);
+  v.querySelectorAll('#c_city,#c_hl,#c_tag,#b_phone,#b_link,#b_tags,#b_gbp').forEach(i => i.onchange = saveFields);
   $('#c_tagok').onchange = () => { $('#c_tag').classList.toggle('hidden', !$('#c_tagok').checked); saveFields(); };
   v.querySelectorAll('[data-pick]').forEach(btn => btn.onclick = async () => {
     const pid = btn.dataset.pick; job.picks = job.picks.includes(pid) ? job.picks.filter(x => x !== pid) : [...job.picks, pid];
@@ -1356,7 +1358,7 @@ ${job.tagOk && job.tagName ? 'You may thank and name "' + job.tagName + '".' : '
 Business phone ${b.phone}, booking link ${b.link}. Base hashtags: ${b.tags}.
 Rules: honest, no guarantees or health claims, only say a smell or stain is gone if the notes say so. Friendly, confident, local. No em dashes.
 Return JSON only with these string keys:
-google (80-150 words, service + city in natural wording, call to action with link and phone, no hashtags),
+google (80-150 words, service + city in natural wording, call to action with the booking link, no phone number in the text because Google rejects those, no hashtags),
 instagram (hook first line, 2-4 short lines, then 6-10 hashtags incl. local),
 story (one short line of on-screen text plus a suggested link sticker),
 facebook (like instagram but 3-4 hashtags and the booking link),
@@ -1373,10 +1375,11 @@ async function renderDrafts(job, picked, hero) {
       <h2>${esc(p.name)}<span class="count">${d.posted ? '<span class="pill done">Posted</span>' : d.scheduled ? '<span class="pill">Scheduled</span>' : ''}</span></h2>
       <div class="strip" data-strip="${p.key}" style="display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px"><div class="sub">Building images…</div></div>
       <textarea class="t" data-cap="${p.key}" style="min-height:${p.key === 'story' || p.key === 'tiktok' ? 70 : 150}px">${esc(d.caption)}</textarea>
+      ${p.key === 'google' ? `<div class="row" style="margin-top:8px"><button class="btn ghost" data-gsave="1">1. Save photo</button><button class="btn" data-gpost="1">2. Post to Google</button></div><div class="sub" style="margin-top:6px">Saves the cover photo to your Photos, then copies the post and opens your Google Business Profile. Tap <b>Add update</b>, add the photo, paste the text, and pick <b>Book</b> or <b>Call now</b> as the button.</div>` : ''}
       ${p.key === 'nextdoor' ? `<button class="btn block" data-nd="1" style="margin-top:8px">Post to Nextdoor</button><div class="sub" style="margin-top:6px">Copies the post, then opens the share sheet with your photos. Pick Nextdoor and paste the text. No Nextdoor in the list? <a href="#" data-ndopen="1">Open Nextdoor</a> and paste.</div>` : ''}
       <div class="row" style="margin-top:8px">
         <button class="btn ghost" data-copy="${p.key}">Copy caption</button>
-        <button class="btn ${Platform.publisher && NET[p.key] ? 'ghost' : ''}" data-save="${p.key}">Save images</button>
+        ${p.key === 'google' ? '' : `<button class="btn ${Platform.publisher && NET[p.key] ? 'ghost' : ''}" data-save="${p.key}">Save images</button>`}
       </div>
       ${Platform.publisher && NET[p.key] ? (d.scheduled
         ? `<div class="sched"><span class="pill done">Scheduled ${esc(fmtWhen(d.scheduled.at))}</span>${d.scheduled.url && /^https:\/\//.test(d.scheduled.url) ? `<a href="${esc(d.scheduled.url)}" target="_blank" rel="noopener">Open in Metricool</a>` : ''}</div>`
@@ -1393,6 +1396,12 @@ async function renderDrafts(job, picked, hero) {
       out.push(new File([blob], `clean-shell-${slug(job.vehicle || 'job')}-${p.key}-${i + 1}.jpg`, { type: 'image/jpeg' }));
     }
     return out;
+  };
+  const gText = () => (box.querySelector('[data-cap="google"]') || {}).value || '';
+  if (box.querySelector('[data-gsave]')) box.querySelector('[data-gsave]').onclick = async () => { const files = await imgsFor(PLATFORMS.find(x => x.key === 'google')); if (!files.length) { toast('Pick a shot first'); return; } if (await Platform.saveImages(files)) toast('Photo ready. Now tap Post to Google'); };
+  if (box.querySelector('[data-gpost]')) box.querySelector('[data-gpost]').onclick = () => {
+    copyQuiet(gText()); toast('Post copied. Tap Add update and paste', 3500);
+    const a = document.createElement('a'); a.href = safeLink(Biz.get().gbpLink) || 'https://www.google.com/search?q=my+business'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   };
   const ndP = PLATFORMS.find(x => x.key === 'nextdoor');
   let ndFiles = null; if (box.querySelector('[data-nd]')) ndFiles = imgsFor({ ...ndP, key: 'nextdoor' }).catch(() => []);
