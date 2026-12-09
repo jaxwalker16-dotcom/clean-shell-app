@@ -601,6 +601,19 @@ header.top:not(.large) h1{left:72px;right:72px}
 .scout-steps p{margin:0 0 8px}
 .scout-q svg{width:16px;height:16px;flex:none;color:#4E6378}
 .tabs{padding-left:2px!important;padding-right:2px!important}
+/* Room for Netlify's "Powered by Netlify" badge in the bottom-right corner (free plan can't hide it) */
+:root{--nb:54px}
+@media (pointer:coarse){:root{--nb:max(14px,calc(50px - var(--safe-b)))}} /* phones: the home-indicator inset already makes room */
+.tabs{padding-bottom:calc(var(--safe-b) + 6px + var(--nb))!important}
+main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
+.tabs:not(.hidden)~.fab,body:has(.tabs:not(.hidden)) .fab{bottom:calc(var(--safe-b) + 82px + var(--nb))!important}
+.fab{bottom:calc(var(--safe-b) + 18px + var(--nb))}
+#toast{bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
+.composer{padding-bottom:calc(var(--safe-b) + 10px + var(--nb))!important}
+.sheet-box{padding-bottom:calc(var(--safe-b) + 18px + var(--nb))!important}
+#viewer .v-actions{padding-bottom:calc(var(--safe-b) + 14px + var(--nb))!important}
+.cam-bottom{padding-bottom:calc(var(--safe-b) + 18px + var(--nb))!important}
+.chat{padding-bottom:calc(150px + var(--nb))!important}
 </style>
 </head>
 <body>
