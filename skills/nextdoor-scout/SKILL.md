@@ -28,8 +28,7 @@ You check Nextdoor for people near Holly Springs, GA asking for car detailing, t
    ```js
    const POSTS = [ /* { source: 'Nextdoor', title, text, url, author, town, at } */ ];
    const key = (JSON.parse(localStorage.getItem('cs_settings') || '{}').smsKey) || '';
-   if (!key) 'NO_KEY';
-   else fetch('/api/leads-ingest', { method: 'POST', headers: { 'content-type': 'application/json', 'x-app-key': key }, body: JSON.stringify({ posts: POSTS }) }).then(r => r.json()).then(j => JSON.stringify(j));
+   !key ? 'NO_KEY' : fetch('/api/leads-ingest', { method: 'POST', headers: { 'content-type': 'application/json', 'x-app-key': key }, body: JSON.stringify({ posts: POSTS }) }).then(r => r.json()).then(j => JSON.stringify(j));
    ```
    - `title` is the post's first line or subject, and `text` is the full post text, up to about 1,500 characters. `url` is the full `https://nextdoor.com/p/...` link. `author` is the name as shown. `town` is the neighborhood or town shown. `at` is the post date as an ISO string if you can tell it.
    - Send everything in one call, up to 50 posts. Scout skips duplicates, including posts that already came in by email, so it's safe to resend.
