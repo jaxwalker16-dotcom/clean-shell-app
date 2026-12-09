@@ -644,6 +644,7 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 <input type="file" id="pickProduct" accept="image/*" class="hidden">
 <input type="file" id="pickReceipt" accept="image/*" class="hidden">
 <input type="file" id="pickChecklist" accept="image/*" multiple class="hidden">
+<input type="file" id="pickMarketing" accept="image/*" multiple class="hidden">
 
 <section id="camera" aria-label="Camera">
   <video id="camVideo" playsinline muted autoplay></video>
@@ -805,7 +806,7 @@ async function addMedia(job, kind, blob, extra = {}) {
   const all = await DB.byJob(job.id);
   const m = { id: uid(), jobId: job.id, kind, blob, mime: blob.type || 'image/jpeg', createdAt: Date.now(), driveId: null, label: '', ...extra };
   if (kind === 'before') { m.area = m.area || 'interior'; m.n = Math.max(0, ...all.filter(x => x.kind === 'before' && areaOf(x) === m.area).map(x => x.n || 0)) + 1; }
-  if (kind === 'checklist') m.n = all.filter(x => x.kind === 'checklist').length + 1;
+  if (kind === 'checklist' || kind === 'marketing') m.n = all.filter(x => x.kind === kind).length + 1;
   if (isVideo(m) && !m.poster) m.poster = await videoPoster(blob);
   await DB.put('media', m);
   Drive.kick();
@@ -886,7 +887,7 @@ const Drive = {
   async jobFolders(job) {
     if (job.drive && job.drive.job && await this.exists(job.drive.job)) {
       let changed = false;
-      for (const sub of ['Checklist', 'Interior', 'Exterior']) if (!job.drive[sub]) { job.drive[sub] = await this.folder(sub, job.drive.job); changed = true; }
+      for (const sub of ['Checklist', 'Interior', 'Exterior', 'Marketing']) if (!job.drive[sub]) { job.drive[sub] = await this.folder(sub, job.drive.job); changed = true; }
       if (changed) await DB.put('jobs', job);
       return job.drive;
     }
@@ -896,7 +897,7 @@ const Drive = {
     const name = [date, job.customer || 'Customer', job.vehicle].filter(Boolean).join(' – ');
     const jobId = await this.folder(name, root);
     job.drive = { job: jobId };
-    for (const sub of ['Checklist', 'Interior', 'Exterior']) job.drive[sub] = await this.folder(sub, jobId);
+    for (const sub of ['Checklist', 'Interior', 'Exterior', 'Marketing']) job.drive[sub] = await this.folder(sub, jobId);
     await DB.put('jobs', job);
     return job.drive;
   },
@@ -925,7 +926,7 @@ const Drive = {
         const f = await this.jobFolders(job);
         for (const m of pending) {
           const src = m.kind === 'after' ? (all.find(x => x.id === m.pairId) || m) : m;
-          const folder = m.kind === 'checklist' ? f.Checklist : areaOf(src) === 'exterior' ? f.Exterior : f.Interior;
+          const folder = m.kind === 'checklist' ? f.Checklist : m.kind === 'marketing' ? f.Marketing : areaOf(src) === 'exterior' ? f.Exterior : f.Interior;
           m.driveId = await this.upload(m.blob, this.fileName(m, job, all), folder, m.mime);
           await DB.put('media', m);
           done++; updateSyncBadge();
@@ -1097,12 +1098,12 @@ const Viewer = {
     $('#viewer').classList.add('on');
   },
   async openSingle(job, m) {
-    $('#vTitle').textContent = 'Signed checklist ' + (m.n || '');
+    $('#vTitle').textContent = (m.kind === 'marketing' ? 'Marketing photo ' : 'Signed checklist ') + (m.n || '');
     const st = $('#vStage'); st.onpointerdown = null;
     st.innerHTML = `<img src="${blobUrl(m.id, m.blob)}" alt="Checklist">`;
     const acts = $('#vActions'); acts.innerHTML = '';
     const b = document.createElement('button'); b.className = 'btn danger'; b.textContent = 'Delete'; b.style.gridColumn = '1/-1';
-    b.onclick = async () => { if (!(await ask('Delete this checklist photo from the app?'))) return; await DB.del('media', m.id); dropUrl(m.id); this.close(); render(); updateSyncBadge(); };
+    b.onclick = async () => { if (!(await ask(m.kind === 'marketing' ? 'Delete this marketing photo from the app?' : 'Delete this checklist photo from the app?'))) return; await DB.del('media', m.id); dropUrl(m.id); this.close(); render(); updateSyncBadge(); };
     acts.appendChild(b);
     $('#viewer').classList.add('on');
   },
@@ -1148,6 +1149,11 @@ $('#pickBefore').onchange = async e => {
 $('#pickAfter').onchange = async e => {
   const f = e.target.files[0]; const ctx = e.target._ctx; if (!f || !ctx) return;
   await afterCapture(ctx.job, ctx.before, f); render(); Viewer.openShot(ctx.job, ctx.before);
+};
+$('#pickMarketing').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length || !currentJob) return;
+  for (const f of files) await addMedia(currentJob, 'marketing', f);
+  e.target.value = ''; toast('Marketing photo saved'); render();
 };
 $('#pickChecklist').onchange = async e => {
   const files = [...e.target.files]; if (!files.length || !currentJob) return;
@@ -1259,6 +1265,17 @@ async function compose(fmt, before, after) {
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   composeCache.set(key, blob);
   return blob;
+}
+
+async function composeSingle(fmt, m) {
+  const key = 'one' + fmt + m.id;
+  if (composeCache.has(key)) return composeCache.get(key);
+  const [W, H] = SIZES[fmt];
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#071C2F'; ctx.fillRect(0, 0, W, H);
+  const im = await loadImg(previewBlob(m)); drawCover(ctx, im, 0, 0, W, H); URL.revokeObjectURL(im.src);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  composeCache.set(key, blob); return blob;
 }
 
 function pairsOf(all) {
@@ -1378,17 +1395,28 @@ nextdoor (neighborly, no hashtags, phone and link at the end),
 cherokee (community tone, no hashtags, phone and link at the end).`;
 }
 
+const POST_TO = {
+  instagram: { name: 'Instagram', url: 'instagram://library', web: 'https://www.instagram.com/', how: 'Pick Instagram → Post (Feed), then paste the caption.' },
+  facebook: { name: 'Facebook', url: 'https://www.facebook.com/', how: 'Pick Facebook, then paste the caption.' },
+  tiktok: { name: 'TikTok', url: 'https://www.tiktok.com/upload', how: 'Pick TikTok (photo mode), then paste the caption.' },
+  cherokee: { name: 'Cherokee Connect', url: 'https://www.facebook.com/groups/', how: 'Pick Facebook, choose the Cherokee Connect group, then paste.' },
+};
 async function renderDrafts(job, picked, hero) {
   const box = $('#c_drafts'); if (!box) return;
+  const mkts = (await DB.byJob(job.id)).filter(m => m.kind === 'marketing').sort((a, b) => a.n - b.n);
+  const useMkt = k => mkts.length && ['nextdoor', 'story'].includes(k) && (job.photoPick || {})[k] !== 'pairs';
+  const photoChips = k => mkts.length && ['nextdoor', 'story'].includes(k) ? `<div class="etas" style="margin:8px 0 0">${[['mkt', 'Marketing photo'], ['pairs', 'Before & after']].map(([v, n]) => `<button class="chip ${(v === 'mkt') === !!useMkt(k) ? 'on' : ''}" data-pp="${k}" data-v="${v}">${n}</button>`).join('')}</div>` : '';
   const CORE = ['nextdoor', 'google', 'story'];
   const card = p => {
     const d = job.drafts[p.key] || {};
     return `<div class="card" id="d_${p.key}" style="${d.posted ? 'opacity:.6' : ''}">
       <h2>${esc(p.name)}<span class="count">${d.posted ? '<span class="pill done">Posted</span>' : d.scheduled ? '<span class="pill">Scheduled</span>' : ''}</span></h2>
+      ${photoChips(p.key)}
       <div class="strip" data-strip="${p.key}" style="display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px"><div class="sub">Building images…</div></div>
       <textarea class="t" data-cap="${p.key}" style="min-height:${p.key === 'story' || p.key === 'tiktok' ? 70 : 150}px">${esc(d.caption)}</textarea>
       ${p.key === 'google' ? `<div class="row" style="margin-top:8px"><button class="btn ghost" data-gsave="1">1. Save photo</button><button class="btn" data-gpost="1">2. Post to Google</button></div><div class="sub" style="margin-top:6px">Saves the cover photo to your Photos, then copies the post and opens your Google Business Profile. Tap <b>Add update</b>, add the photo, paste the text, and pick <b>Book</b> or <b>Call now</b> as the button.</div>` : ''}
-      ${p.key === 'story' ? `<button class="btn block" data-igs="1" style="margin-top:8px">Post to Instagram Story</button><div class="sub" style="margin-top:6px">Copies the sticker text and opens the share sheet with a story-sized before/after. Pick <b>Instagram</b> → <b>Story</b>, then add a link sticker to your booking page.</div>` : ''}
+      ${POST_TO[p.key] ? `<button class="btn block" data-post="${p.key}" style="margin-top:8px">Post to ${POST_TO[p.key].name}</button><div class="sub" style="margin-top:6px">Copies the caption and opens the share sheet with the photos. ${POST_TO[p.key].how}</div>` : ''}
+      ${p.key === 'story' ? `<button class="btn block" data-igs="1" style="margin-top:8px">Post to Instagram Story</button><div class="sub" style="margin-top:6px">Copies the sticker text and opens the share sheet with a story-sized photo. Pick <b>Instagram</b> → <b>Story</b>, then add a link sticker to your booking page.</div>` : ''}
       ${p.key === 'nextdoor' ? `<button class="btn block" data-nd="1" style="margin-top:8px">Post to Nextdoor</button><div class="sub" style="margin-top:6px">Copies the post, then opens the share sheet with your photos. Pick Nextdoor and paste the text. No Nextdoor in the list? <a href="#" data-ndopen="1">Open Nextdoor</a> and paste.</div>` : ''}
       <div class="row" style="margin-top:8px">
         <button class="btn ghost" data-copy="${p.key}">Copy caption</button>
@@ -1397,7 +1425,7 @@ async function renderDrafts(job, picked, hero) {
       ${Platform.publisher && NET[p.key] ? (d.scheduled
         ? `<div class="sched"><span class="pill done">Scheduled ${esc(fmtWhen(d.scheduled.at))}</span>${d.scheduled.url && /^https:\/\//.test(d.scheduled.url) ? `<a href="${esc(d.scheduled.url)}" target="_blank" rel="noopener">Open in Metricool</a>` : ''}</div>`
         : `<button class="btn block" data-sched="${p.key}" style="margin-top:8px">Schedule to ${NET[p.key]}</button>`) : ''}
-      ${CORE.includes(p.key) ? `<button class="btn ghost block markdone" data-done="${p.key}" style="margin-top:10px">${I('check')}Mark done</button>` : `<label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-posted="${p.key}" ${d.posted ? 'checked' : ''}> Posted</label>`}
+      <button class="btn ghost block markdone" data-done="${p.key}" style="margin-top:10px">${I('check')}Mark done</button>
     </div>`;
   };
   const doneRow = p => `<button class="donerow${renderDrafts.just === p.key ? ' pop' : ''}" data-undo="${p.key}" aria-label="${esc(p.name)} done. Tap to undo"><span class="dcheck">${I('check')}</span><b>${esc(p.name)}</b><span class="sub">Done · tap to undo</span></button>`;
@@ -1407,11 +1435,16 @@ async function renderDrafts(job, picked, hero) {
     <div class="corebar"><i style="width:${(nDone / core.length * 100).toFixed(0)}%"></i></div>
     ${core.map(p => (job.drafts[p.key] || {}).posted ? doneRow(p) : card(p)).join('')}
     <div class="section-h" style="margin-top:18px">More places to post</div>
-    ${rest.map(card).join('')}`;
+    ${rest.map(p => (job.drafts[p.key] || {}).posted ? doneRow(p) : card(p)).join('')}`;
   renderDrafts.just = null;
   const imgsFor = async p => {
-    const list = p.key === 'story' || p.fmt === 'google' ? [hero] : picked;
     const out = [];
+    if (useMkt(p.key)) {
+      const m = mkts[0];
+      out.push(new File([p.key === 'story' ? await composeSingle('story', m) : m.blob], `clean-shell-${slug(job.vehicle || 'job')}-${p.key}-me.jpg`, { type: p.key === 'story' ? 'image/jpeg' : (m.mime || 'image/jpeg') }));
+      if (p.key === 'story') return out;
+    }
+    const list = p.key === 'story' || p.fmt === 'google' ? [hero] : picked;
     for (const [i, pr] of list.entries()) {
       if (!pr) continue;
       const blob = await compose(p.fmt, pr.before, pr.after);
@@ -1442,6 +1475,20 @@ async function renderDrafts(job, picked, hero) {
   box.querySelectorAll('[data-cap]').forEach(t => t.onchange = async () => { job.drafts[t.dataset.cap].caption = t.value; await DB.put('jobs', job); });
   box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => Platform.copy(box.querySelector(`[data-cap="${b.dataset.copy}"]`).value));
   const setDone = async (key, on) => { job.drafts[key] = { ...(job.drafts[key] || {}), posted: on }; await DB.put('jobs', job); renderDrafts.just = on ? key : null; if (on && navigator.vibrate) navigator.vibrate(30); renderDrafts(job, picked, hero); };
+  box.querySelectorAll('[data-pp]').forEach(b => b.onclick = async () => { job.photoPick = { ...(job.photoPick || {}), [b.dataset.pp]: b.dataset.v }; await DB.put('jobs', job); renderDrafts(job, picked, hero); });
+  box.querySelectorAll('[data-post]').forEach(b => b.onclick = async () => {
+    const key = b.dataset.post, t = POST_TO[key], text = (box.querySelector(`[data-cap="${key}"]`) || {}).value || '';
+    copyQuiet(text);
+    const files = await imgsFor(PLATFORMS.find(x => x.key === key));
+    try {
+      if (files.length && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); toast('Caption copied. Paste it in the post', 3000); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (files.length) await Platform.saveImages(files);
+    let url = t.web || t.url;
+    if (key === 'cherokee') { const g = ((Settings.get().scout || {}).groups || []).find(x => /cherokee/i.test(x.name)); if (g) url = g.url; }
+    toast('Caption copied. Opening ' + t.name, 3000);
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  });
   box.querySelectorAll('[data-done]').forEach(b => b.onclick = () => setDone(b.dataset.done, true));
   box.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => setDone(b.dataset.undo, false));
   if (box.querySelector('[data-igs]')) box.querySelector('[data-igs]').onclick = async () => {
@@ -3761,6 +3808,7 @@ async function renderJob(v, id) {
   const all = await DB.byJob(id);
   const checklists = all.filter(m => m.kind === 'checklist').sort((a, b) => a.n - b.n);
   const befores = all.filter(m => m.kind === 'before').sort((a, b) => a.n - b.n);
+  const mkts = all.filter(m => m.kind === 'marketing').sort((a, b) => a.n - b.n);
   const cloud = m => m.driveId ? '<span class="cloud" title="In Drive">' + I('check') + '</span>' : '';
   v.innerHTML = driveBannerHtml() + `
   <div class="card">
@@ -3788,6 +3836,13 @@ async function renderJob(v, id) {
     <div class="row" style="margin-top:10px"><button class="btn ${checklists.length ? 'ghost' : ''}" id="addChecklist">${checklists.length ? 'Add page' : 'Photo the signed checklist'}</button>${checklists.length ? `<button class="btn" id="sendReport">${job.reportShared ? 'Resend report' : 'Condition report'}</button>` : ''}</div>
   </div>
 
+  <div class="card">
+    <h2>Marketing photo<span class="count">${mkts.length ? mkts.length + ' photo' + (mkts.length > 1 ? 's' : '') : 'Optional'}</span></h2>
+    <div class="sub">A friendly shot for your story and Nextdoor post: you at work, or a selfie with the car behind you.</div>
+    ${mkts.length ? `<div class="checklist-grid">${mkts.map(m => `<button class="thumb" data-mkt="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">MARKETING</span>${cloud(m)}</button>`).join('')}</div>` : ''}
+    <button class="btn ghost block" id="addMarketing" style="margin-top:10px">${I('camera')}${mkts.length ? 'Add another' : 'Add marketing photo'}</button>
+  </div>
+
   ${['interior', 'exterior'].map(area => areaCard(area, befores.filter(b => areaOf(b) === area), all, cloud)).join('')}
   <div class="card">
     <h2>Close out<span class="count">${pairsOf(all).length} pairs ready</span></h2>
@@ -3799,6 +3854,8 @@ async function renderJob(v, id) {
   bindMsgs(v, job);
   bindJobCosts(v, job);
   $('#addChecklist').onclick = () => { const p = $('#pickChecklist'); p.value = ''; p.click(); };
+  $('#addMarketing').onclick = () => { const p = $('#pickMarketing'); p.value = ''; p.click(); };
+  v.querySelectorAll('[data-mkt]').forEach(b => b.onclick = () => Viewer.openSingle(job, mkts.find(x => x.id === b.dataset.mkt)));
   if ($('#sendReport')) $('#sendReport').onclick = () => reportSheet(job);
   if ($('#custView')) $('#custView').onclick = async () => { const c = job.customerId ? await DB.get('customers', job.customerId) : await linkCustomer(job); if (c) previewPortal(c, () => render()); };
   v.querySelectorAll('[data-shoot]').forEach(b => b.onclick = () => takeBefores(job, b.dataset.mode, b.dataset.shoot));
