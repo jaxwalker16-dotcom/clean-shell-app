@@ -1669,7 +1669,7 @@ function quoteCardHtml(job) {
     <div class="items">${(job.items || []).map((i, n) => `<div class="item">
       <input class="t" data-iname="${n}" value="${esc(i.name)}" ${paid ? 'disabled' : ''}>
       <input class="t money" data-iprice="${n}" inputmode="decimal" value="${i.price ?? ''}" placeholder="$" ${paid ? 'disabled' : ''}>
-      ${paid ? '' : `<button class="x" data-idel="${n}" aria-label="Remove">${I('x')}</button>`}</div>`).join('') || ''}</div>
+      ${paid ? '' : `<button class="x" data-idel="${n}" aria-label="Remove">${I('x')}</button>`}</div>`).join('') || (paid ? '' : `<div class="item"><input class="t" id="q_qname" value="${esc(job.services || '')}" placeholder="What you're doing"><input class="t money" id="q_qprice" inputmode="decimal" value="${t.sub || ''}" placeholder="$ Price"></div>`)}</div>
     ${paid ? '' : `<select class="t" id="q_add"><option value="">Add a service…</option>${cat.map(c => `<option value="${c.id}">${esc(c.name)}${c.prices && c.prices[size] != null ? ' · ' + money(c.prices[size]) : c.price != null ? ' · ' + money(c.price) : ''}</option>`).join('')}<option value="__custom">Custom item</option></select>`}
     <div class="totals">
       <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
@@ -1703,6 +1703,13 @@ function bindQuote(v, job) {
   });
   v.querySelectorAll('[data-iname]').forEach(i => i.onchange = async () => { job.items[+i.dataset.iname].name = i.value.trim(); await save(); });
   v.querySelectorAll('[data-iprice]').forEach(i => i.onchange = async () => { job.items[+i.dataset.iprice].price = parseFloat(i.value.replace(/[^0-9.]/g, '')) || 0; await save(); rerender(); });
+  if ($('#q_qprice')) $('#q_qprice').onchange = async () => {
+    const n = parseFloat($('#q_qprice').value.replace(/[^0-9.]/g, '')); if (!(n >= 0)) return;
+    job.items = [{ name: ($('#q_qname').value || '').trim() || job.services || 'Detail', price: n, qty: 1 }];
+    if (!job.billing) job.billing = { status: 'quote' };
+    await save(); rerender();
+  };
+  if ($('#q_qname')) $('#q_qname').onchange = () => { job.services = $('#q_qname').value.trim(); };
   v.querySelectorAll('[data-idel]').forEach(b => b.onclick = async () => { job.items.splice(+b.dataset.idel, 1); await save(); rerender(); });
   if ($('#q_add')) $('#q_add').onchange = async e => {
     const id = e.target.value; if (!id) return;
@@ -4347,7 +4354,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-09.5';
+const APP_VERSION = '2026-12-10.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
