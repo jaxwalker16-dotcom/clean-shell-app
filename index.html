@@ -1781,7 +1781,7 @@ async function renderCustomers(v) {
   const mode = clientSort(), groups = clientGroups(rows, mode);
   const tagCounts = {}; cs.forEach(c => { const t = clientTag(c, custJobs(c, jobs)); tagCounts[t] = (tagCounts[t] || 0) + 1; });
   if (Sms.on()) { try { await Sms.threads(); } catch {} updateTextBadge(); }
-  v.innerHTML = `${!jobberLoaded() ? `<div class="card due"><h2>${I('users')}Your Jobber clients</h2><div class="sub" style="margin-bottom:10px">63 clients and their job history are ready to load onto this device.</div><button class="btn block" id="c_jobber">Load my clients</button></div>` : ''}<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
+  v.innerHTML = `<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
     <div class="secchips tagchips">${[['', 'All · ' + cs.length], ...Object.entries(CLIENT_TAGS).map(([k, t]) => [k, t.name + (tagCounts[k] ? ' · ' + tagCounts[k] : '')])].map(([k, n]) => `<button class="chip ${(renderCustomers.tag || '') === k ? 'on' : ''}" data-ctag="${k}">${esc(n)}</button>`).join('')}</div>
     <div class="secchips sortchips"><span class="sortlbl">Sort</span>${Object.entries(CLIENT_SORTS).map(([k, n]) => `<button class="chip ${k === mode ? 'on' : ''}" data-csort="${k}">${n}</button>`).join('')}</div>
     ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${mode === 'status' ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${(Object.values(CLIENT_TAGS).find(t => t.name === g) || {}).color}"></i>` : ''}${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(((r.c.name || '?').trim().split(/\s+/).map(w => w[0]).join('') || '?').slice(0, 2).toUpperCase())}</span>
@@ -4354,7 +4354,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-10.1';
+const APP_VERSION = '2026-12-11.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
