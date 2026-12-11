@@ -6,11 +6,12 @@ import { ingestHandler, leadsHandler, runFeeds } from '../netlify/functions/_lea
 import { publishHandler, imageHandler, inboxHandler, viewHandler, actionHandler, bookingHandler, followupsSyncHandler, followupsRun, quoteHandler, quotePhotoHandler } from '../netlify/functions/_portal.mjs';
 import { sendHandler, inboundHandler, threadsHandler } from '../netlify/functions/_sms.mjs';
 import { lookupHandler } from '../netlify/functions/_lookup.mjs';
+import { startHandler, callbackHandler, tokenHandler, disconnectHandler } from './drive.mjs';
 
 // Workers can't reach private networks at all, so the "is this a public address?" DNS check isn't needed here.
 const lookup = async () => [{ address: '198.51.100.1' }];
 
-const stores = env => ({ leads: blobStore(env.DB, 'leads'), portal: blobStore(env.DB, 'portal'), sms: blobStore(env.DB, 'sms') });
+const stores = env => ({ leads: blobStore(env.DB, 'leads'), portal: blobStore(env.DB, 'portal'), sms: blobStore(env.DB, 'sms'), drive: blobStore(env.DB, 'drive') });
 
 const ROUTES = {
   sync: (req, env) => syncHandlerD1(req, { db: env.DB, env }),
@@ -30,6 +31,9 @@ const ROUTES = {
   'sms-inbound': (req, env) => inboundHandler(req, { store: stores(env).sms, env }),
   'sms-threads': (req, env) => threadsHandler(req, { store: stores(env).sms, env }),
   'product-lookup': (req, env) => lookupHandler(req, { env, lookup }),
+  'drive-start': (req, env) => startHandler(req, { store: stores(env).drive, env }),
+  'drive-token': (req, env) => tokenHandler(req, { store: stores(env).drive, env }),
+  'drive-disconnect': (req, env) => disconnectHandler(req, { store: stores(env).drive, env }),
   // Lets the app tell which host it's on (and that this server is the Cloudflare one).
   health: () => new Response(JSON.stringify({ ok: true, host: 'cloudflare' }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }),
 };
@@ -53,6 +57,12 @@ export default {
       if (!h) return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
       try { return await h(req, env); }
       catch (e) { console.error(m[1], e && e.stack || e); return new Response(JSON.stringify({ error: 'Server error' }), { status: 500, headers: { 'content-type': 'application/json' } }); }
+    }
+    // Google sends the browser back here after the Drive sign-in (see drive.mjs).
+    if (url.pathname === '/auth/google/callback') {
+      if (!env.DB) return new Response('The database isn\'t connected to this Worker yet', { status: 500 });
+      try { return await callbackHandler(req, { store: stores(env).drive, env }); }
+      catch (e) { console.error('drive-callback', e && e.stack || e); return Response.redirect(url.origin + '/?drive=error&why=' + encodeURIComponent('Server error during Google sign-in') + '#/settings', 302); }
     }
     return env.ASSETS.fetch(req);
   },
