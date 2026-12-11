@@ -664,7 +664,8 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
   .tabs a svg{width:20px!important;height:20px!important}
   .tabs a.on{background:rgba(175,216,255,.12)}
   .tabs a:hover{background:rgba(175,216,255,.06)}
-  body.has-tabs header.top,body.has-tabs main{margin-left:200px}
+  body.has-tabs{padding-left:200px}
+  .tabs:not(.hidden)::before{content:"Clean Shell";position:absolute;top:22px;left:26px;font:italic 800 22px var(--display);color:var(--shell);letter-spacing:-.01em}
   main{max-width:880px;padding-bottom:40px}
   #toast{bottom:30px}
 }
