@@ -627,6 +627,23 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 @keyframes dcheck{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 .markdone svg{width:18px;height:18px}
 .updbanner{position:fixed;left:50%;top:calc(var(--safe-t) + 10px);transform:translateX(-50%);z-index:70;border:0;border-radius:999px;padding:12px 18px;background:#5CC98A;color:var(--navy);font:700 15px var(--display);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+
+/* Bigger, smoother camera controls and before/after slider */
+#camera .cam-btn{min-height:46px;min-width:64px;padding:10px 18px;font-size:16px;border-radius:14px}
+#camera .shutter{width:84px;height:84px}
+.cam-ghostctl{gap:12px;font-size:15px;font-weight:700;margin-bottom:16px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:8px 10px 8px 14px}
+.cam-ghostctl input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;touch-action:none;margin:0}
+.cam-ghostctl input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--sky) var(--fill,50%),rgba(255,255,255,.3) var(--fill,50%))}
+.cam-ghostctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:#fff;border:3px solid var(--sky);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.cam-ghostctl input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:rgba(255,255,255,.3)}
+.cam-ghostctl input[type=range]::-moz-range-progress{height:10px;border-radius:6px;background:var(--sky)}
+.cam-ghostctl input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--sky)}
+#viewer .stage{touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize}
+#viewer .stage img{-webkit-user-drag:none;pointer-events:none}
+#viewer .stage .clip{will-change:clip-path}
+#viewer .divider{width:4px;left:0;will-change:transform}
+#viewer .divider::after{width:58px!important;height:58px!important;background-size:26px!important;box-shadow:0 3px 12px rgba(0,0,0,.5)}
+#viewer .stage .cap{font-size:13px;padding:4px 10px;top:10px}
 </style>
 </head>
 <body>
@@ -1060,7 +1077,7 @@ $('#shutter').onclick = () => Cam.shoot();
 $('#camClose').onclick = () => Cam.close();
 $('#camGrid').onclick = e => { $('#camera').classList.toggle('grid-on'); e.target.classList.toggle('active'); };
 $('#camFlip').onclick = async () => { Cam.facing = Cam.facing === 'environment' ? 'user' : 'environment'; try { await Cam.start(); } catch { toast('Could not switch camera'); } };
-$('#camGhostRange').oninput = e => { $('#camGhost').style.opacity = e.target.value / 100; };
+$('#camGhostRange').oninput = e => { $('#camGhost').style.opacity = e.target.value / 100; e.target.style.setProperty('--fill', (e.target.value / e.target.max * 100) + '%'); };
 $('#camGhostToggle').onclick = e => { const g = $('#camGhost'); const hide = !g.classList.contains('hidden'); g.classList.toggle('hidden', hide); e.target.textContent = hide ? 'Show' : 'Hide'; };
 document.querySelectorAll('#camModes [data-mode]').forEach(b => b.onclick = () => { if (!Cam.rec) Cam.setMode(b.dataset.mode); });
 
@@ -1076,10 +1093,12 @@ const Viewer = {
       const bu = blobUrl(before.id, previewBlob(before)), au = blobUrl(after.id, previewBlob(after));
       st.innerHTML = `<img src="${bu}" alt="Before"><div class="clip" id="vClip"><img src="${au}" alt="After"></div><div class="divider" id="vDiv"></div>
         <span class="cap" style="left:8px">BEFORE</span><span class="cap" style="right:8px">AFTER</span>`;
-      const set = x => { const r = st.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (x - r.left) / r.width)); $('#vClip').style.clipPath = `inset(0 0 0 ${p * 100}%)`; $('#vDiv').style.left = `calc(${p * 100}% - 1.5px)`; };
+      let rect = null, raf = 0, nx = 0;
+      const paint = () => { raf = 0; const r = rect || st.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (nx - r.left) / r.width)); const c = $('#vClip'), d = $('#vDiv'); if (!c || c.dataset.fade === '1') return; c.style.clipPath = `inset(0 0 0 ${p * 100}%)`; d.style.transform = `translateX(${p * r.width - 2}px)`; };
+      const set = x => { nx = x; if (!raf) raf = requestAnimationFrame(paint); };
       requestAnimationFrame(() => { const r = st.getBoundingClientRect(); set(r.left + r.width / 2); });
-      st.onpointerdown = e => { st.setPointerCapture(e.pointerId); set(e.clientX); st.onpointermove = ev => set(ev.clientX); };
-      st.onpointerup = () => { st.onpointermove = null; };
+      st.onpointerdown = e => { e.preventDefault(); rect = st.getBoundingClientRect(); st.setPointerCapture(e.pointerId); set(e.clientX); st.onpointermove = ev => set(ev.clientX); };
+      st.onpointerup = st.onpointercancel = () => { st.onpointermove = null; rect = null; };
     } else {
       st.onpointerdown = null;
       st.innerHTML = isVideo(before) ? `<video src="${blobUrl(before.id + 'v', before.blob)}" controls playsinline></video>` : `<img src="${blobUrl(before.id, before.blob)}" alt="Before">`;
@@ -1089,7 +1108,7 @@ const Viewer = {
     const btn = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = txt; b.onclick = fn; acts.appendChild(b); };
     btn(after ? 'Retake after' : 'Take after', '', () => { this.close(); takeAfter(job, before); });
     btn('Upload after', 'ghost', () => { this.close(); uploadAfter(job, before); });
-    if (after) btn('Overlay check', 'ghost', () => { const c = $('#vClip'), d = $('#vDiv'); if (!c) return; const on = c.dataset.fade !== '1'; c.dataset.fade = on ? '1' : ''; c.style.clipPath = on ? 'none' : 'inset(0 0 0 50%)'; c.firstElementChild.style.opacity = on ? .5 : 1; d.style.display = on ? 'none' : ''; d.style.left = 'calc(50% - 1.5px)'; });
+    if (after) btn('Overlay check', 'ghost', () => { const c = $('#vClip'), d = $('#vDiv'); if (!c) return; const on = c.dataset.fade !== '1'; c.dataset.fade = on ? '1' : ''; c.style.clipPath = on ? 'none' : 'inset(0 0 0 50%)'; c.firstElementChild.style.opacity = on ? .5 : 1; d.style.display = on ? 'none' : ''; d.style.transform = `translateX(${st.getBoundingClientRect().width / 2 - 2}px)`; });
     if (after && isVideo(after)) btn('Play after video', 'ghost', () => { st.innerHTML = `<video src="${blobUrl(after.id + 'v', after.blob)}" controls playsinline autoplay></video>`; st.onpointerdown = null; });
     if (isVideo(before)) btn('Play before video', 'ghost', () => { st.innerHTML = `<video src="${blobUrl(before.id + 'v', before.blob)}" controls playsinline autoplay></video>`; st.onpointerdown = null; });
     btn('Name this shot', 'ghost', async () => { const l = await ask('Name this shot (e.g. Driver seat, Front bumper)', true, before.label || ''); if (l !== null) { before.label = l.trim(); await DB.put('media', before); this.openShot(job, before); render(); } });
@@ -4354,7 +4373,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-11.1';
+const APP_VERSION = '2026-12-11.2';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
