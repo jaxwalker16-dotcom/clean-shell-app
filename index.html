@@ -644,6 +644,30 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 #viewer .divider{width:4px;left:0;will-change:transform}
 #viewer .divider::after{width:58px!important;height:58px!important;background-size:26px!important;box-shadow:0 3px 12px rgba(0,0,0,.5)}
 #viewer .stage .cap{font-size:13px;padding:4px 10px;top:10px}
+
+/* Pro polish: client profile header, quick actions, desktop sidebar */
+.card.profile{padding:16px}
+.profile .prow{display:flex;align-items:center;gap:12px}
+.profile .lmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.profile .pname{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile .sub a{color:var(--sky);text-decoration:none}
+.avatar.lg{width:54px;height:54px;font-size:19px;flex:none}
+.qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-top:14px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:12px;background:rgba(175,216,255,.08);border:1px solid rgba(175,216,255,.14);color:var(--sky);text-decoration:none;font:600 12px var(--body);cursor:pointer}
+.qa svg{width:20px;height:20px}
+.qa:active{background:rgba(175,216,255,.18)}
+.list .sub,.lmain .sub{font-variant-numeric:tabular-nums}
+@media (min-width:1100px){
+  .tabs:not(.hidden){top:0;bottom:0;right:auto;width:200px;display:flex!important;flex-direction:column;gap:2px;padding:84px 12px 20px!important;border-top:0;border-right:.5px solid var(--sep);background:rgba(7,22,38,.96)}
+  .tabs a{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;border-radius:10px;font-size:14px!important}
+  .tabs a span{font-size:14px!important;letter-spacing:0!important}
+  .tabs a svg{width:20px!important;height:20px!important}
+  .tabs a.on{background:rgba(175,216,255,.12)}
+  .tabs a:hover{background:rgba(175,216,255,.06)}
+  body.has-tabs header.top,body.has-tabs main{margin-left:200px}
+  main{max-width:880px;padding-bottom:40px}
+  #toast{bottom:30px}
+}
 </style>
 </head>
 <body>
@@ -774,6 +798,8 @@ const ICONS = {
   network: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2L6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/>',
   coffee: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.7 1 .7 2 0 3.5M12 2.5c-.7 1 .7 2 0 3.5"/>',
   spray: '<path d="M7 2.5h8v3.5H9L7 4.5z"/><path d="M7 3.5H4.5M3 1.8v.01M3 5.2v.01M9 6l-1.6 3.4M10.5 6v3M13.5 6v3"/><path d="M10 9h4l3 4v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7z"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   nav: '<path d="M3 11l18-8-8 18-2-8z"/>',
   radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
@@ -1774,9 +1800,13 @@ async function openDoc(job, kind) {
 function tabbar(active) {
   const t = $('#tabs'); if (!t) return;
   setTimeout(updateTextBadge, 0); setTimeout(updateJobsBadge, 0);
-  t.classList.toggle('hidden', !active);
+  tabbar.last = active;
+  const wide = matchMedia('(min-width:1100px)').matches;
+  t.classList.toggle('hidden', !active && !wide);
+  document.body.classList.toggle('has-tabs', wide && !t.classList.contains('hidden'));
   t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active));
 }
+matchMedia('(min-width:1100px)').addEventListener?.('change', () => tabbar(tabbar.last));
 
 async function dueList() {
   const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
@@ -1803,8 +1833,8 @@ async function renderCustomers(v) {
   v.innerHTML = `<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
     <div class="secchips tagchips">${[['', 'All · ' + cs.length], ...Object.entries(CLIENT_TAGS).map(([k, t]) => [k, t.name + (tagCounts[k] ? ' · ' + tagCounts[k] : '')])].map(([k, n]) => `<button class="chip ${(renderCustomers.tag || '') === k ? 'on' : ''}" data-ctag="${k}">${esc(n)}</button>`).join('')}</div>
     <div class="secchips sortchips"><span class="sortlbl">Sort</span>${Object.entries(CLIENT_SORTS).map(([k, n]) => `<button class="chip ${k === mode ? 'on' : ''}" data-csort="${k}">${n}</button>`).join('')}</div>
-    ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${mode === 'status' ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${(Object.values(CLIENT_TAGS).find(t => t.name === g) || {}).color}"></i>` : ''}${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(((r.c.name || '?').trim().split(/\s+/).map(w => w[0]).join('') || '?').slice(0, 2).toUpperCase())}</span>
-      <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub">${esc([...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.phone || '')}</span></span>
+    ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${mode === 'status' ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${(Object.values(CLIENT_TAGS).find(t => t.name === g) || {}).color}"></i>` : ''}${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(initials(r.c.name))}</span>
+      <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub">${esc([fmtPhone(r.c.phone), [...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.city].filter(Boolean).join(' · '))}</span></span>
       <span class="lside">${tagPill(r.tag)}${r.due && r.due < Date.now() + 7 * DAY ? `<span class="pill warn">Due ${fmtDate(r.due)}</span>` : clientSideHtml(r, mode) ?? (r.spend ? `<span class="lmoney">${money(r.spend)}</span>` : '')}</span>
       <span class="chev">${I('chev')}</span></a>`).join('')}</div>`).join('')
     : `<div class="empty"><span class="ring">${I('users')}</span><p><b>No clients yet</b></p></div>`}`;
@@ -1843,12 +1873,13 @@ async function renderCustomer(v, id) {
   setHeader(c.name || 'Client', '#/customers'); tabbar(null);
   const spend = mine.filter(j => billStatus(j) === 'paid').reduce((a, j) => a + (j.billing.amount ?? jobTotal(j).total), 0);
   const f = (k, label, type = 'text') => `<label class="f" for="cu_${k}">${label}</label><input class="t" id="cu_${k}" type="${type}" value="${esc(c[k])}">`;
-  v.innerHTML = `<div class="stats3"><div><b>${mine.length}</b><span>Visits</span></div><div><b>${money(spend)}</b><span>Lifetime</span></div><div><b>${mine[0] ? fmtDate(jobDate(mine[0])) : '–'}</b><span>Last visit</span></div></div>
-  <a class="btn block" style="text-decoration:none;margin-bottom:14px" href="#/new/${c.id}">${I('plus')}Add job for ${esc((c.name || '').split(' ')[0] || 'this client')}</a>
+  const ph = digits(c.phone), first = (c.name || '').split(' ')[0] || 'client';
+  v.innerHTML = `<div class="card profile"><div class="prow"><span class="avatar lg">${esc(initials(c.name))}</span><span class="lmain"><b class="pname">${esc(c.name || 'Client')}</b><span class="sub">${[ph ? `<a href="tel:${ph}">${esc(fmtPhone(c.phone))}</a>` : '', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''].filter(Boolean).join(' · ') || 'No contact info yet'}</span></span>${tagPill(clientTag(c, mine))}</div>
+    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="${Sms.on() && ph.length === 10 ? '#/chat/' + ph : 'sms:' + ph}">${I('chat')}<span>Text</span></a>` : ''}${c.email ? `<a class="qa" href="mailto:${esc(c.email)}">${I('mail')}<span>Email</span></a>` : ''}${addrOf(c) ? `<button class="qa" id="cu_dir2">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/new/${c.id}">${I('plus')}<span>New job</span></a></div></div>
+  <div class="stats3"><div><b>${mine.length}</b><span>Visits</span></div><div><b>${money(spend)}</b><span>Lifetime</span></div><div><b>${mine[0] ? fmtDate(jobDate(mine[0])) : '–'}</b><span>Last visit</span></div></div>
   ${addrOf(c) ? `<div class="card addrbar"><span class="pinic">${I('pin')}</span><span class="lmain"><button class="addr-link" id="cu_addr">${esc(addrOf(c))}</button>${c.referral ? `<span class="sub">Found you via ${esc(c.referral)}</span>` : ''}</span><button class="chip on" id="cu_dir">Directions</button></div>` : ''}
   <div class="card" id="cu_tagcard"><h2>Status<span class="count">${tagPill(clientTag(c, mine))}</span></h2>
-    <div class="tagpick">${Object.entries(CLIENT_TAGS).map(([k, t]) => `<button class="${c.tag === k ? 'on' : ''}" data-settag="${k}"><i style="background:${t.color}"></i><span>${t.name}<span class="sub" style="display:block;font-weight:400;font-size:12px">${t.hint}</span></span></button>`).join('')}
-      <button class="auto ${CLIENT_TAGS[c.tag] ? '' : 'on'}" data-settag="">Automatic · ${CLIENT_TAGS[autoTag(c, mine)].name}</button></div></div>
+    <select class="t" id="cu_tag"><option value="" ${CLIENT_TAGS[c.tag] ? '' : 'selected'}>Automatic (${esc(CLIENT_TAGS[autoTag(c, mine)].name)})</option>${Object.entries(CLIENT_TAGS).map(([k, t]) => `<option value="${k}" ${c.tag === k ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
   ${memberCardHtml(c, jobs)}
   <div class="card"><h2>Repeat reminder</h2>
     ${due ? `<div class="sub">Next visit ${due < Date.now() ? 'was due' : 'due'} <b>${fmtDate(due)}</b></div>` : ''}
@@ -1862,7 +1893,8 @@ async function renderCustomer(v, id) {
     <label class="f" for="cu_ref">Referral source</label>${referralSelectHtml('cu_ref', c.referral || '')}
     <label class="f" for="cu_notes">Notes</label><textarea class="t" id="cu_notes" placeholder="Gate code, prefers texts, dog named Max…">${esc(c.notes)}</textarea>
     <button class="btn danger block" id="cu_del" style="margin-top:14px">Delete client</button></div>`;
-  v.querySelectorAll('[data-settag]').forEach(b => b.onclick = async () => { c.tag = b.dataset.settag || null; await DB.put('customers', c); renderCustomer(v, id); });
+  $('#cu_tag').onchange = async e => { c.tag = e.target.value || null; await DB.put('customers', c); renderCustomer(v, id); };
+  if ($('#cu_dir2')) $('#cu_dir2').onclick = () => openDirections(addrOf(c));
   $('#cu_del').onclick = async () => {
     if (!(await confirmAsk(`Delete ${c.name || 'this client'}?${mine.length ? ` Their ${mine.length} job${mine.length === 1 ? '' : 's'} stay in your Jobs and Money history.` : ''}`))) return;
     for (const j of mine) { j.customerId = 'removed'; await DB.put('jobs', j); }
@@ -3575,6 +3607,7 @@ function fmtAgo(t) {
   return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 function fieldLabel(k) { const t = String(k).replace(/[_\-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
+function initials(n) { const w = String(n || '').replace(/\([^)]*\)/g, ' ').split(/\s+/).map(x => x.replace(/[^A-Za-z]/g, '')).filter(Boolean); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
 function fmtPhone(p) { const d = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(p || ''); }
 function renderRequest(v, id) {
   const x = Requests.get().find(r => r.id === id);
@@ -4373,7 +4406,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-11.2';
+const APP_VERSION = '2026-12-11.3';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
