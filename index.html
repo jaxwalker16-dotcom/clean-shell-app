@@ -861,16 +861,45 @@ async function addMedia(job, kind, blob, extra = {}) {
 }
 
 /* ---------- Google Drive (redirect sign-in works inside the installed app) ---------- */
+// Normal path: the server keeps the Google sign-in (cloudflare/drive.mjs) and hands out short tokens,
+// so Drive stays connected. Fallback without the server: the old one-hour sign-in with a Client ID.
 const Drive = {
   token() {
     const t = Settings.get();
     return t.token && t.tokenExp > Date.now() + 60000 ? t.token : null;
   },
   connectedOnce() { return !!Settings.get().driveEverConnected; },
-  signIn() {
+  // Connected, or able to get a fresh token from the server without asking.
+  ready() { return !!(this.token() || Settings.get().driveServer); },
+  async ensure() {
+    const t = this.token();
+    if (t || !Settings.get().driveServer) return t;
+    if (this._fetching) return this._fetching;
+    this._fetching = (async () => {
+      try {
+        const r = await fetch('/api/drive-token', { method: 'POST', headers: { 'x-app-key': Settings.get().smsKey || '' } });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.connected && j.access_token) { Settings.set({ token: j.access_token, tokenExp: j.expires_at }); return j.access_token; }
+        if (r.ok && !j.connected) Settings.set({ driveServer: false });
+        return null;
+      } catch { return null; }
+      finally { this._fetching = null; }
+    })();
+    return this._fetching;
+  },
+  async signIn() {
     const s = Settings.get();
-    if (!s.clientId) { toast('Add your Google Client ID in Settings first'); nav('#/settings'); return; }
-    try { localStorage.setItem('cs_return', location.hash || '#/'); } catch {}
+    if (s.smsKey) {
+      try {
+        const r = await fetch('/api/drive-start', { method: 'POST', headers: { 'content-type': 'application/json', 'x-app-key': s.smsKey }, body: JSON.stringify({ email: s.email || '' }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.url) { try { localStorage.setItem('cs_return', ROUTE || '#/'); } catch {} location.href = j.url; return; }
+        if (r.status === 401) { toast('Your app key doesn\'t match the server. Fix it under Online features, then connect again.', 4500); return; }
+        if (!j.notConfigured) { toast(j.error || 'Couldn\'t start the Google sign-in', 4000); return; }
+      } catch { if (!navigator.onLine) { toast('Connect to the internet to sign in to Google'); return; } }
+    }
+    if (!s.clientId) { toast(s.smsKey ? 'Google sign-in isn\'t set up on the server yet (see SETUP-DRIVE.md)' : 'Add your app key under Online features first', 4500); nav('#/settings'); return; }
+    try { localStorage.setItem('cs_return', ROUTE || '#/'); } catch {}
     const p = new URLSearchParams({
       client_id: s.clientId,
       redirect_uri: location.origin + location.pathname,
@@ -882,21 +911,39 @@ const Drive = {
     location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
   },
   handleRedirect() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('drive')) {
+      const ok = q.get('drive') === 'connected', why = q.get('why');
+      if (ok) Settings.set({ driveServer: true, driveEverConnected: true, token: null, tokenExp: 0 });
+      let back = '#/settings';
+      try { back = localStorage.getItem('cs_return') || back; localStorage.removeItem('cs_return'); } catch {}
+      ROUTE = back;
+      history.replaceState(null, '', location.pathname);
+      setTimeout(() => { if (ok) { toast('Google Drive connected'); Drive.sync(); } else toast(why || 'Google sign-in didn\'t finish', 5000); }, 300);
+      return true;
+    }
     if (!location.hash.includes('access_token=')) return false;
     const p = new URLSearchParams(location.hash.slice(1));
     Settings.set({ token: p.get('access_token'), tokenExp: Date.now() + (+p.get('expires_in') || 3600) * 1000, driveEverConnected: true });
     let back = '#/';
-    try { back = localStorage.getItem('cs_return') || '#/'; } catch {}
-    history.replaceState(null, '', location.pathname + back);
+    try { back = localStorage.getItem('cs_return') || '#/'; localStorage.removeItem('cs_return'); } catch {}
+    ROUTE = back;
+    history.replaceState(null, '', location.pathname);
     setTimeout(() => { toast('Google Drive connected'); Drive.sync(); }, 300);
     return true;
   },
   signOut() { Settings.set({ token: null, tokenExp: 0 }); },
+  async disconnect() {
+    if (Settings.get().driveServer) {
+      try { await fetch('/api/drive-disconnect', { method: 'POST', headers: { 'x-app-key': Settings.get().smsKey || '' } }); } catch {}
+    }
+    Settings.set({ token: null, tokenExp: 0, driveServer: false });
+  },
   async api(url, opts = {}) {
-    const t = this.token();
+    const t = await this.ensure();
     if (!t) throw new Error('auth');
     const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + t } });
-    if (r.status === 401) { this.signOut(); throw new Error('auth'); }
+    if (r.status === 401) { this.signOut(); if (Settings.get().driveServer && !opts._retried && await this.ensure()) return this.api(url, { ...opts, _retried: true }); throw new Error('auth'); }
     if (!r.ok) throw new Error('Drive error ' + r.status + ': ' + (await r.text()).slice(0, 200));
     return r;
   },
@@ -958,10 +1005,10 @@ const Drive = {
   },
   syncing: false,
   async pendingCount() { return (await DB.all('media')).filter(m => !m.driveId).length + (await DB.all('expenses')).filter(e => e.receipt && !e.driveId).length; },
-  kick() { if (this.token() && navigator.onLine) this.sync(); else updateSyncBadge(); },
+  kick() { if (this.ready() && navigator.onLine) this.sync(); else updateSyncBadge(); },
   async sync({ interactive = false } = {}) {
     if (this.syncing) return;
-    if (!this.token()) { if (interactive) this.signIn(); else updateSyncBadge(); return; }
+    if (!(await this.ensure())) { if (interactive) this.signIn(); else updateSyncBadge(); return; }
     this.syncing = true; updateSyncBadge();
     let done = 0;
     try {
@@ -1002,10 +1049,10 @@ const Drive = {
 async function updateSyncBadge() {
   const n = await Drive.pendingCount();
   const b = $('#syncBtn');
-  b.innerHTML = (Drive.syncing ? I('refresh') : I('cloud')) + (n ? '<span class="badge' + (Drive.token() ? '' : ' warn') + '">' + n + '</span>' : '');
+  b.innerHTML = (Drive.syncing ? I('refresh') : I('cloud')) + (n ? '<span class="badge' + (Drive.ready() ? '' : ' warn') + '">' + n + '</span>' : '');
   b.classList.toggle('hidden', !n && !Drive.syncing);
   const banner = document.getElementById('driveBanner');
-  if (banner) banner.classList.toggle('hidden', !(n && !Drive.token() && !Drive.syncing));
+  if (banner) banner.classList.toggle('hidden', !(n && !Drive.ready() && !Drive.syncing));
   const bc = document.getElementById('bannerCount'); if (bc) bc.textContent = n;
 }
 window.addEventListener('online', () => Drive.kick());
@@ -3934,18 +3981,20 @@ async function renderJob(v, id) {
 function renderSettings(v) {
   setHeader('Settings', '#/');
   const s = Settings.get();
-  const connected = !!Drive.token();
+  const connected = Drive.ready();
   v.innerHTML = `<div class="card">
     <h2>Google Drive</h2>
-    <div class="sub">${connected ? 'Connected. New photos upload automatically when you have signal.' : Drive.connectedOnce() ? 'Sign-in expired (Google sign-ins last about an hour). Reconnect to upload.' : 'Not connected yet. Photos stay safely in the app until you connect.'}</div>
-    <label class="f" for="s_client">Google OAuth Client ID</label>
-    <input class="t" id="s_client" placeholder="1234-abc.apps.googleusercontent.com" value="${esc(s.clientId)}">
+    <div class="sub">${s.driveServer ? 'Connected and stays signed in. New photos upload automatically when you have signal.' : connected ? 'Connected for about an hour. Reconnect to stay signed in.' : Drive.connectedOnce() ? 'Signed out. Reconnect to upload.' : 'Not connected yet. Photos stay safely in the app until you connect.'}</div>
     <label class="f" for="s_email">Google account to use</label>
-    <input class="t" id="s_email" type="email" placeholder="office@cleanshelldetailing.com" value="${esc(s.email || 'office@cleanshelldetailing.com')}">
+    <input class="t" id="s_email" type="email" placeholder="you@gmail.com" value="${esc(s.email || '')}">
     <label class="f" for="s_root">Drive folder name</label>
     <input class="t" id="s_root" placeholder="Clean Shell Jobs" value="${esc(s.rootName || 'Clean Shell Jobs')}">
+    <details style="margin-top:10px"><summary class="sub">Advanced</summary>
+      <label class="f" for="s_client">Google OAuth Client ID (only if the server sign-in isn't set up)</label>
+      <input class="t" id="s_client" placeholder="1234-abc.apps.googleusercontent.com" value="${esc(s.clientId)}">
+    </details>
     <div class="row" style="margin-top:12px">
-      <button class="btn" id="s_save">${connected ? 'Save' : 'Save & connect'}</button>
+      <button class="btn" id="s_save">${s.driveServer ? 'Save' : connected ? 'Save & stay connected' : 'Save & connect'}</button>
       ${connected ? '<button class="btn ghost" id="s_out">Disconnect</button>' : ''}
     </div>
   </div>
@@ -3960,9 +4009,9 @@ function renderSettings(v) {
     const patch = { clientId: $('#s_client').value.trim(), email: $('#s_email').value.trim(), rootName };
     if (rootName !== (s.rootName || 'Clean Shell Jobs')) patch.rootId = null;
     Settings.set(patch);
-    if (connected) { toast('Saved'); render(); } else Drive.signIn();
+    if (s.driveServer) { toast('Saved'); render(); } else Drive.signIn();
   };
-  if (connected) $('#s_out').onclick = () => { Drive.signOut(); render(); updateSyncBadge(); };
+  if (connected) $('#s_out').onclick = async () => { await Drive.disconnect(); render(); updateSyncBadge(); };
 }
 
 /* ---------- Scout: local people asking about detailing ---------- */
@@ -4407,7 +4456,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-11.3';
+const APP_VERSION = '2026-12-11.4';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
@@ -4432,7 +4481,9 @@ $('#tabs').innerHTML = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar',
 $('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
 if (/^#\/scout(\/setup)?$/.test(location.hash)) { ROUTE = location.hash; history.replaceState(null, '', location.pathname); } // opened from a notification
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.nav) nav(e.data.nav); });
+Drive.handleRedirect(); // back from the Google Drive sign-in
 render();
+setTimeout(() => Drive.kick(), 3000); // upload anything left waiting
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
