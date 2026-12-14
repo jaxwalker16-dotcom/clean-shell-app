@@ -531,6 +531,18 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 .pthumb.net{color:var(--sky);background:rgba(175,216,255,.1)}
 .pthumb.net svg{width:24px;height:24px}
 .pill.coffee{background:rgba(214,170,120,.18);color:#E8C49A}
+/* networking speaking plan */
+.npsum{display:block;color:var(--shell);text-decoration:none}
+.nphead{display:flex;justify-content:space-between;align-items:center}.nphead h2{margin:0}
+.npbar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0 6px}.npbar i{display:block;height:100%;background:var(--sky);border-radius:3px}
+.npnext{display:flex;flex-direction:column;gap:3px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--sep)}
+.nptag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:7px;color:var(--c,#9AA8B8);background:color-mix(in srgb,var(--c,#9AA8B8) 16%,transparent)}
+.nptag.off{color:var(--mute);background:rgba(255,255,255,.06)}.nptag.pres{--c:#E8C25A}
+.nprow{grid-template-columns:40px 1fr 20px}.nprow.off{opacity:.45}.nprow.done .pmain b{color:var(--mute)}
+.nprow.now{box-shadow:inset 3px 0 0 var(--sky);margin:0 -14px;padding-left:14px;padding-right:14px}
+.npdate{display:flex;flex-direction:column;align-items:center;font-family:var(--display)}.npdate b{font-size:19px;line-height:1.1}.npdate span{font-size:11px;color:var(--mute);font-weight:600}
+.npcheck{color:var(--mute)}.nprow.done .npcheck{color:#8FD6A6}.npcheck svg{width:18px;height:18px}
+.npwk{color:#B9A8E8!important}
 /* phase 14: client sort + calendar views */
 .sortchips{display:flex;gap:8px;align-items:center;margin:-2px 0 14px}
 .sortchips .chip{flex:none;padding:7px 12px;font-size:13px}
@@ -3045,7 +3057,7 @@ async function renderNetwork(v) {
     <span class="chev">${I('chev')}</span></a>`;
   const sec = (kind, title) => { const l = withNext.filter(x => x.e.kind === kind).sort((a, b) => (a.next || '9') .localeCompare(b.next || '9') || String(b.e.date).localeCompare(String(a.e.date))); return l.length ? `<div class="section-h">${title}</div><div class="card plist">${l.map(row).join('')}</div>` : ''; };
   v.innerHTML = `<div class="netadd"><a class="btn ghost" href="#/net/new/group">${I('network')}Group</a><a class="btn ghost" href="#/net/new/appt">${I('refresh')}Recurring</a><a class="btn ghost" href="#/net/new/coffee">${I('coffee')}1-on-1</a></div>
-    ${week.length ? `<div class="section-h">Next 7 days</div>${week.map(({ e, k }) => `<a class="prow card" style="padding:12px 14px;margin-bottom:8px;grid-template-columns:56px 1fr 20px" href="#/net/${e.id}"><span><b>${esc(netKeyDate(k).toLocaleDateString([], { weekday: 'short' }))}</b><span class="sub" style="display:block">${esc(fmtDate(netKeyDate(k)))}</span></span><span class="pmain"><b>${esc(netTitle(e))}</b><span class="sub">${esc([netWhen(e, k), e.location].filter(Boolean).join(' · '))}</span></span><span class="chev">${I('chev')}</span></a>`).join('')}` : ''}
+    ${week.length ? `<div class="section-h">Next 7 days</div>${week.map(({ e, k }) => `<a class="prow card" style="padding:12px 14px;margin-bottom:8px;grid-template-columns:56px 1fr 20px" href="#/net/${e.id}"><span><b>${esc(netKeyDate(k).toLocaleDateString([], { weekday: 'short' }))}</b><span class="sub" style="display:block">${esc(fmtDate(netKeyDate(k)))}</span></span><span class="pmain"><b>${esc(netTitle(e))}</b><span class="sub">${esc([netWhen(e, k), e.location].filter(Boolean).join(' · '))}</span>${(p => p && p.format !== 'No meeting' ? `<span class="sub npwk">Info minute: ${esc(p.theme || npLabel(p))}${p.pres ? ' · 7-min presentation' : ''}</span>` : '')(e.kind === 'group' && npWeekOf(e, k))}</span><span class="chev">${I('chev')}</span></a>`).join('')}` : ''}
     ${sec('group', 'Networking groups')}${sec('appt', 'Recurring appointments')}${sec('coffee', '1-on-1s')}
     ${all.length ? `<button class="btn ghost block" id="nw_all" style="margin-top:14px">${I('calendar')}Add all to calendar</button>` : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('network')}</span><p><b>Nothing here yet</b></p><p class="sub">Add a networking group, a recurring appointment or a coffee 1-on-1.</p></div>`}`;
   if ($('#nw_all')) $('#nw_all').onclick = () => netToCalendar(all.filter(e => e.active !== false), 'clean-shell-networking.ics');
@@ -3075,6 +3087,7 @@ async function renderNetItem(v, id, kind) {
       <label class="f" for="nt_notes">Notes</label><textarea class="t" id="nt_notes" placeholder="${e.kind === 'coffee' ? 'What to talk about, follow-ups…' : 'Dues, agenda, who to follow up with…'}">${esc(e.notes)}</textarea>
       ${!isNew && e.repeat ? `<label class="toggle"><span>Active</span><input type="checkbox" id="nt_active" ${e.active !== false ? 'checked' : ''}><i></i></label>` : ''}
     </div>
+    ${!isNew && e.kind === 'group' ? npSummaryHtml(e) : ''}
     <div class="row" style="margin-top:4px">${e.location ? '<button class="btn ghost" id="nt_dir">Directions</button>' : ''}<button class="btn ghost" id="nt_ics">${I('calendar')}Add to calendar</button></div>
     ${isNew ? '<button class="btn block" id="nt_save" style="margin-top:12px">Save</button>' : '<button class="btn danger block" id="nt_del" style="margin-top:12px">Delete</button>'}`;
     const read = () => {
@@ -3085,10 +3098,96 @@ async function renderNetItem(v, id, kind) {
     const save = async () => { read(); if (!isNew && e.name) await DB.put('network', e); };
     v.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { read(); e.kind = b.dataset.kind; if (e.kind === 'coffee' && e.coffee == null) e.coffee = true; if (!isNew) save(); draw(); });
     v.querySelectorAll('input,select,textarea').forEach(i => i.addEventListener('change', async () => { await save(); if (['nt_repeat', 'nt_date', 'nt_location'].includes(i.id)) draw(); }));
+    if ($('#np_load')) $('#np_load').onclick = async () => { read(); if (await npLoadSeed(e)) nav(`#/net/${e.id}/plan`); };
     if ($('#nt_dir')) $('#nt_dir').onclick = () => openDirections(e.location);
     $('#nt_ics').onclick = () => { read(); netToCalendar([e], `network-${slug(netTitle(e))}.ics`); };
     if (isNew) $('#nt_save').onclick = async () => { read(); if (!e.name) { toast(e.kind === 'coffee' ? 'Who are you meeting?' : 'Give it a name'); return; } if (!e.date) { toast('Pick a date'); return; } await DB.put('network', e); toast('Saved'); nav('#/network'); };
     else $('#nt_del').onclick = async () => { if (!(await confirmAsk('Delete ' + netTitle(e) + '?'))) return; await DB.del('network', e.id); nav('#/network'); };
+  };
+  draw();
+}
+
+/* ---------- networking: speaking plan (info minutes + 7-min presentations) for a group ---------- */
+const NP_DRAWERS = { 'Interior Services': '#F0A35A', 'Exterior Services': '#7FB8F0', 'Paint Correction': '#E8786A', 'Ceramic Protection': '#B39AE8', 'Packages': '#E8C25A', 'Boats & Marine': '#5CC9C0', 'Specialty & Restoration': '#E57FB8', 'Fleet & Commercial': '#5CC98A', 'Recap': '#9AA8B8', 'Other': '#9AA8B8' };
+const NP_FORMATS = ['Series', 'One-off', 'No meeting'];
+const NET_PLAN_2027 = [["2027-01-04","Ceramic Protection","Series","1 of 5","Protect it before pollen season","Buyers book Mar–Apr: pollen hits and tax refunds land","The 4-section hood: one panel split into untouched / Basic / Premium / Protection so they can see and feel each tier. Close with your 2027 referral wish list.\nBring: junkyard hood or fender prepped in 4 sections, inspection light"],["2027-01-11","Ceramic Protection","Series","2 of 5","Protect it before pollen season","Buyers book Mar–Apr: pollen hits and tax refunds land",""],["2027-01-18","Ceramic Protection","Series","3 of 5","Protect it before pollen season","Buyers book Mar–Apr: pollen hits and tax refunds land",""],["2027-01-25","Ceramic Protection","Series","4 of 5","Protect it before pollen season","Buyers book Mar–Apr: pollen hits and tax refunds land",""],["2027-02-01","Ceramic Protection","Series","5 of 5","Protect it before pollen season","Buyers book Mar–Apr: pollen hits and tax refunds land",""],["2027-02-08","Boats & Marine","Series","1 of 4","Spring launch prep","Boat season opens Apr–May, before Memorial Day",""],["2027-02-15","Boats & Marine","Series","2 of 4","Spring launch prep","Boat season opens Apr–May, before Memorial Day",""],["2027-02-22","Boats & Marine","Series","3 of 4","Spring launch prep","Boat season opens Apr–May, before Memorial Day",""],["2027-03-01","Boats & Marine","Series","4 of 4","Spring launch prep","Boat season opens Apr–May, before Memorial Day","Water test: spray bare vs. waxed vs. Gtechniq-coated panels side by side and let them do it themselves.\nBring: 3 small panels, spray bottles, microfiber"],["2027-03-08","Paint Correction","One-off","1 of 1","Selling or trading in this spring?","Spring car-buying season peaks in May",""],["2027-03-15","Exterior Services","Series","1 of 4","Summer exterior care","Books May–Jun: post-pollen cleanup, love bugs, sun and water spots",""],["2027-03-22","Exterior Services","Series","2 of 4","Summer exterior care","Books May–Jun: post-pollen cleanup, love bugs, sun and water spots",""],["2027-03-29","Exterior Services","Series","3 of 4","Summer exterior care","Books May–Jun: post-pollen cleanup, love bugs, sun and water spots",""],["2027-04-05","Exterior Services","Series","4 of 4","Summer exterior care","Books May–Jun: post-pollen cleanup, love bugs, sun and water spots",""],["2027-04-12","Packages","One-off","1 of 1","Road-trip ready","Summer travel starts Memorial Day through June",""],["2027-04-19","Interior Services","Series","1 of 4","Surviving summer interiors","Books Jun–Jul: kids home, lake sand, pets, heat",""],["2027-04-26","Interior Services","Series","2 of 4","Surviving summer interiors","Books Jun–Jul: kids home, lake sand, pets, heat","Paint 101 hands-on: the baggie test on contaminated vs. clayed paint, then swirls under a flashlight before and after one polish pass.\nBring: panel with half clayed, sandwich baggies, swirl panel, inspection light"],["2027-05-03","Interior Services","Series","3 of 4","Surviving summer interiors","Books Jun–Jul: kids home, lake sand, pets, heat",""],["2027-05-10","Interior Services","Series","4 of 4","Surviving summer interiors","Books Jun–Jul: kids home, lake sand, pets, heat",""],["2027-05-17","Ceramic Protection","One-off","1 of 1","Leather & fabric protection (UV, sunscreen, spills)","Interior UV and spill damage peaks in July",""],["2027-05-24","Specialty & Restoration","Series","1 of 4","Humidity, mold & odor","Books Jul–Aug: peak Georgia humidity, cars sitting while people travel",""],["2027-05-31","Specialty & Restoration","Series","2 of 4","Humidity, mold & odor","Books Jul–Aug: peak Georgia humidity, cars sitting while people travel",""],["2027-06-07","Specialty & Restoration","Series","3 of 4","Humidity, mold & odor","Books Jul–Aug: peak Georgia humidity, cars sitting while people travel",""],["2027-06-14","Specialty & Restoration","Series","4 of 4","Humidity, mold & odor","Books Jul–Aug: peak Georgia humidity, cars sitting while people travel",""],["2027-06-21","Packages","One-off","1 of 1","Back to school & college move-in","Books early–mid August","Interior rescue: clean half of a stained carpet or seat sample live, then pour water on fabric with and without Smart Fabric.\nBring: stained floor mat or upholstery scrap, portable extractor or steamer, treated vs. untreated fabric swatches"],["2027-06-28","Fleet & Commercial","One-off","1 of 1","Intro to fleet detailing","Mid-year: plant the seed for the fall fleet series",""],["2027-07-05","","No meeting","","July 4th week","",""],["2027-07-12","Paint Correction","Series","1 of 4","Fall correction season","Books Sep–Oct: cooler temps, best time to correct before coating",""],["2027-07-19","Paint Correction","Series","2 of 4","Fall correction season","Books Sep–Oct: cooler temps, best time to correct before coating",""],["2027-07-26","Paint Correction","Series","3 of 4","Fall correction season","Books Sep–Oct: cooler temps, best time to correct before coating",""],["2027-08-02","Paint Correction","Series","4 of 4","Fall correction season","Books Sep–Oct: cooler temps, best time to correct before coating",""],["2027-08-09","Boats & Marine","Series","1 of 4","End of season & winter storage","Books Oct–Nov after the last lake weekends",""],["2027-08-16","Boats & Marine","Series","2 of 4","End of season & winter storage","Books Oct–Nov after the last lake weekends",""],["2027-08-23","Boats & Marine","Series","3 of 4","End of season & winter storage","Books Oct–Nov after the last lake weekends","Boat vinyl & mildew: a mildewed marine vinyl piece cleaned half live, with 303 protection on the clean side.\nBring: marine vinyl scrap with mildew, Star Brite / Iosso, 303, brush, towels"],["2027-08-30","Boats & Marine","Series","4 of 4","End of season & winter storage","Books Oct–Nov after the last lake weekends",""],["2027-09-06","Fleet & Commercial","Series","1 of 4","Fleet contracts for 2028","Businesses set next-year budgets Oct–Nov",""],["2027-09-13","Fleet & Commercial","Series","2 of 4","Fleet contracts for 2028","Businesses set next-year budgets Oct–Nov",""],["2027-09-20","Fleet & Commercial","Series","3 of 4","Fleet contracts for 2028","Businesses set next-year budgets Oct–Nov",""],["2027-09-27","Fleet & Commercial","Series","4 of 4","Fleet contracts for 2028","Businesses set next-year budgets Oct–Nov",""],["2027-10-04","Packages","Series","1 of 4","Holiday-ready cars & gift cards","Books Nov–Dec: holiday travel, family visits, gifts",""],["2027-10-11","Packages","Series","2 of 4","Holiday-ready cars & gift cards","Books Nov–Dec: holiday travel, family visits, gifts",""],["2027-10-18","Packages","Series","3 of 4","Holiday-ready cars & gift cards","Books Nov–Dec: holiday travel, family visits, gifts","Winter visibility: Gtechniq glass treatment on half a windshield piece, then spray it and watch the treated side sheet off.\nBring: junkyard side window or windshield piece, glass prep, Gtechniq glass coating, spray bottle"],["2027-10-25","Packages","Series","4 of 4","Holiday-ready cars & gift cards","Books Nov–Dec: holiday travel, family visits, gifts",""],["2027-11-01","Ceramic Protection","Series","1 of 2","New car, new coating","Books Dec–Jan: year-end car deals, early tax refunds",""],["2027-11-08","Ceramic Protection","Series","2 of 2","New car, new coating","Books Dec–Jan: year-end car deals, early tax refunds",""],["2027-11-15","Specialty & Restoration","One-off","1 of 1","Estate & storage-unit finds","January estate settlements and new-year cleanouts",""],["2027-11-22","","No meeting","","Thanksgiving week","",""],["2027-11-29","Interior Services","One-off","1 of 1","Winter interiors: mud and holiday mess","Books January after the holidays",""],["2027-12-06","Fleet & Commercial","One-off","1 of 1","Year-end fleet reminder","Fleet contracts start in January",""],["2027-12-13","Recap","One-off","1 of 1","Thank-you + 2028 preview","Year-end gratitude to your referral partners",""],["2027-12-20","","No meeting","","Christmas week","",""],["2027-12-27","","No meeting","","New Year's week","",""]];
+const npRow = (r, i) => ({ id: 'np' + r[0].replace(/-/g, '') + i, date: r[0], drawer: r[1], format: r[2], part: r[3], theme: r[4], why: r[5], pres: r[6], info: '', done: false });
+const npSorted = e => (e.plan || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+const npWeekOf = (e, k) => (e.plan || []).find(p => p.date && p.date <= k && k < dayKey(new Date(netKeyDate(p.date).getTime() + 7 * DAY)));
+const npColor = d => NP_DRAWERS[d] || NP_DRAWERS.Other;
+const npLabel = p => p.format === 'No meeting' ? 'No meeting' : [p.drawer, p.part && p.format === 'Series' ? p.part : p.format === 'One-off' ? 'One-off' : ''].filter(Boolean).join(' · ');
+const npDrawerPill = p => p.format === 'No meeting' ? '<span class="nptag off">No meeting</span>' : `<span class="nptag" style="--c:${npColor(p.drawer)}">${esc(p.drawer || 'Other')}</span>`;
+
+function npSummaryHtml(e) {
+  const plan = npSorted(e), today = dayKey(new Date());
+  if (!plan.length) return `<div class="card"><h2>Speaking plan</h2><p class="sub" style="margin:0 0 12px">Plan your info minutes and 7-minute presentations week by week.</p>
+    <button class="btn block" id="np_load">Load my 2027 info minute plan</button><a class="btn ghost block" style="margin-top:8px;text-align:center" href="#/net/${e.id}/plan">Start a blank plan</a></div>`;
+  const meet = plan.filter(p => p.format !== 'No meeting'), done = meet.filter(p => p.done).length;
+  const next = plan.find(p => p.format !== 'No meeting' && !p.done && dayKey(new Date(netKeyDate(p.date).getTime() + 6 * DAY)) >= today) || null;
+  const presN = plan.find(p => p.pres && !p.done && p.date >= today);
+  return `<a class="card npsum" href="#/net/${e.id}/plan"><div class="nphead"><h2>Speaking plan</h2><span class="chev">${I('chev')}</span></div>
+    <div class="npbar"><i style="width:${meet.length ? Math.round(done / meet.length * 100) : 0}%"></i></div><span class="sub">${done} of ${meet.length} done</span>
+    ${next ? `<div class="npnext"><span class="sub">Up next · week of ${esc(fmtDate(netKeyDate(next.date)))}</span><b>${esc(next.theme || 'Untitled')}</b><span class="pmeta">${npDrawerPill(next)}${next.part && next.format === 'Series' ? `<span class="sub">${esc(next.part)}</span>` : ''}${next.info ? '' : '<span class="sub">Info minute not written yet</span>'}</span></div>` : ''}
+    ${presN ? `<div class="npnext"><span class="sub">Next 7-min presentation · ${esc(fmtDate(netKeyDate(presN.date)))}</span><b>${esc(presN.pres.split('\n')[0].split(':')[0])}</b></div>` : ''}</a>`;
+}
+async function npLoadSeed(e) {
+  if ((e.plan || []).length && !(await confirmAsk('Replace this group’s speaking plan with the 2027 plan?'))) return false;
+  e.plan = NET_PLAN_2027.map(npRow); await DB.put('network', e); toast('2027 plan loaded'); return true;
+}
+
+async function renderNetPlan(v, id) {
+  const e = await DB.get('network', id); if (!e) { nav('#/network'); return; }
+  tabbar(null); setHeader('Speaking plan', '#/net/' + id); headerAdd(() => npAdd(e), 'Add a week');
+  const f = (() => { try { return localStorage.getItem('cs_np_filter') || 'upcoming'; } catch { return 'upcoming'; } })();
+  const today = dayKey(new Date()), weekAgo = dayKey(new Date(Date.now() - 6 * DAY));
+  const all = npSorted(e), drawers = [...new Set(all.map(p => p.drawer).filter(Boolean))];
+  const list = all.filter(p => f === 'all' ? true : f === 'upcoming' ? p.date >= weekAgo : f === 'todo' ? p.format !== 'No meeting' && !p.done : f === 'pres' ? !!p.pres : p.drawer === f);
+  const months = []; list.forEach(p => { const m = netKeyDate(p.date).toLocaleDateString([], { month: 'long', year: 'numeric' }); const l = months[months.length - 1]; if (l && l[0] === m) l[1].push(p); else months.push([m, [p]]); });
+  const chip = (k, n) => `<button class="chip ${f === k ? 'on' : ''}" data-f="${esc(k)}">${esc(n)}</button>`;
+  v.innerHTML = `<div class="row scrollx" style="gap:8px;margin-bottom:14px">${chip('upcoming', 'Upcoming')}${chip('todo', 'Not done')}${chip('pres', '7-min')}${chip('all', 'All')}${drawers.map(d => chip(d, d)).join('')}</div>
+    ${!all.length ? `<div class="empty" style="padding:40px 10px"><span class="ring">${I('network')}</span><p><b>No weeks yet</b></p><p class="sub">Tap + to add a week, or load the 2027 plan.</p><button class="btn" id="np_load">Load my 2027 info minute plan</button></div>` : ''}
+    ${all.length && !list.length ? '<p class="sub" style="text-align:center;padding:30px 0">Nothing here.</p>' : ''}
+    ${months.map(([m, ps]) => `<div class="section-h">${esc(m)}</div><div class="card plist">${ps.map(p => `<a class="prow nprow ${p.done ? 'done' : ''} ${p.format === 'No meeting' ? 'off' : ''} ${p.date <= today && today < dayKey(new Date(netKeyDate(p.date).getTime() + 7 * DAY)) ? 'now' : ''}" href="#/net/${id}/plan/${p.id}">
+      <span class="npdate"><b>${netKeyDate(p.date).getDate()}</b><span>${esc(netKeyDate(p.date).toLocaleDateString([], { month: 'short' }))}</span></span>
+      <span class="pmain"><b>${esc(p.theme || 'Untitled')}</b><span class="pmeta">${npDrawerPill(p)}${p.part && p.format === 'Series' ? `<span class="sub">${esc(p.part)}</span>` : p.format === 'One-off' ? '<span class="sub">One-off</span>' : ''}${p.pres ? '<span class="nptag pres">7-min</span>' : ''}${p.info ? '<span class="sub">✎ written</span>' : ''}</span></span>
+      <span class="npcheck">${p.done ? I('check') : p.format === 'No meeting' ? '' : I('chev')}</span></a>`).join('')}</div>`).join('')}`;
+  v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { try { localStorage.setItem('cs_np_filter', b.dataset.f); } catch {} render(); });
+  if ($('#np_load')) $('#np_load').onclick = async () => { if (await npLoadSeed(e)) render(); };
+}
+async function npAdd(e) {
+  const plan = npSorted(e), last = plan[plan.length - 1];
+  const d = last ? new Date(netKeyDate(last.date).getTime() + 7 * DAY) : new Date();
+  const p = { id: 'np' + uid(), date: dayKey(d), drawer: last && last.drawer || 'Other', format: 'One-off', part: '', theme: '', why: '', info: '', pres: '', done: false };
+  e.plan = [...(e.plan || []), p]; await DB.put('network', e); nav(`#/net/${e.id}/plan/${p.id}`);
+}
+async function renderNetPlanItem(v, id, pid) {
+  const e = await DB.get('network', id); const p = e && (e.plan || []).find(x => x.id === pid);
+  if (!p) { nav(e ? `#/net/${id}/plan` : '#/network'); return; }
+  tabbar(null);
+  const draw = () => {
+    setHeader('Week of ' + fmtDate(netKeyDate(p.date)), `#/net/${id}/plan`);
+    const t = (k, label, ph = '', type = 'text') => `<label class="f" for="np_${k}">${label}</label><input class="t" id="np_${k}" type="${type}" placeholder="${ph}" value="${esc(p[k])}">`;
+    const ta = (k, label, ph) => `<label class="f" for="np_${k}">${label}</label><textarea class="t" id="np_${k}" placeholder="${ph}" rows="${k === 'info' ? 7 : 3}">${esc(p[k])}</textarea>`;
+    const dr = Object.keys(NP_DRAWERS); if (p.drawer && !dr.includes(p.drawer)) dr.unshift(p.drawer);
+    v.innerHTML = `<div class="sizes k3" id="np_fmt">${NP_FORMATS.map(x => `<button class="${p.format === x ? 'on' : ''}" data-fmt="${x}">${x}</button>`).join('')}</div>
+    <div class="card"><h2>Week</h2>
+      <div class="two"><div>${t('date', 'Week of', '', 'date')}</div><div>${p.format === 'Series' ? t('part', 'Part', 'e.g. 2 of 4') : ''}</div></div>
+      ${p.format !== 'No meeting' ? `<label class="f" for="np_drawer">Drawer</label><select class="t" id="np_drawer">${dr.map(d => `<option ${p.drawer === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>` : ''}
+      ${t('theme', p.format === 'No meeting' ? 'Note' : 'Theme', 'e.g. Protect it before pollen season')}
+      ${p.format !== 'No meeting' ? t('why', 'Why now', 'When these clients buy') : ''}
+      ${p.format !== 'No meeting' ? `<label class="toggle"><span>Done</span><input type="checkbox" id="np_done" ${p.done ? 'checked' : ''}><i></i></label>` : ''}
+    </div>
+    ${p.format !== 'No meeting' ? `<div class="card"><h2>Info minute</h2>${ta('info', 'What I’ll say', 'Write your 60–90 second info minute here…')}${p.info ? `<span class="sub">${p.info.trim().split(/\s+/).length} words · about ${Math.max(1, Math.round(p.info.trim().split(/\s+/).length / 2.5))} sec</span>` : ''}</div>
+    <div class="card"><h2>7-minute presentation</h2>${ta('pres', 'Demo and what to bring', 'Leave blank if there’s no presentation this week')}</div>` : ''}
+    <div class="row" style="margin-top:4px"><button class="btn ghost" id="np_copy">Copy info minute</button></div>
+    <button class="btn danger block" id="np_del" style="margin-top:12px">Delete this week</button>`;
+    const read = () => { for (const k of ['date', 'part', 'theme', 'why', 'info', 'pres', 'drawer']) { const i = $('#np_' + k); if (i) p[k] = k === 'info' || k === 'pres' ? i.value : i.value.trim(); } if ($('#np_done')) p.done = $('#np_done').checked; };
+    const save = async () => { read(); await DB.put('network', e); };
+    v.querySelectorAll('[data-fmt]').forEach(b => b.onclick = async () => { read(); p.format = b.dataset.fmt; if (p.format === 'One-off') p.part = ''; await DB.put('network', e); draw(); });
+    v.querySelectorAll('input,select,textarea').forEach(i => i.addEventListener('change', async () => { await save(); if (['np_date', 'np_info'].includes(i.id)) draw(); }));
+    v.querySelectorAll('textarea').forEach(i => i.addEventListener('input', () => { clearTimeout(i._t); i._t = setTimeout(save, 600); }));
+    $('#np_copy').onclick = async () => { read(); if (!p.info) { toast('Nothing written yet'); return; } try { await navigator.clipboard.writeText(p.info); toast('Copied'); } catch { toast('Couldn’t copy'); } };
+    $('#np_del').onclick = async () => { if (!(await confirmAsk('Delete the week of ' + fmtDate(netKeyDate(p.date)) + '?'))) return; e.plan = e.plan.filter(x => x.id !== p.id); await DB.put('network', e); nav(`#/net/${id}/plan`); };
   };
   draw();
 }
@@ -3805,6 +3904,7 @@ async function render() {
   if (h.startsWith('#/close/')) return renderClose(v, h.split('/')[2]);
   if (h === '#/settings') return renderSettings(v);
   if (h === '#/network') return renderNetwork(v);
+  if (h.startsWith('#/net/') && h.split('/')[3] === 'plan') return h.split('/')[4] ? renderNetPlanItem(v, h.split('/')[2], h.split('/')[4]) : renderNetPlan(v, h.split('/')[2]);
   if (h.startsWith('#/net/')) return renderNetItem(v, h.split('/')[2], h.split('/')[3]);
   return renderList(v);
 }
