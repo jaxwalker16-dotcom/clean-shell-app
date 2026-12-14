@@ -681,6 +681,29 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
   main{max-width:880px;padding-bottom:40px}
   #toast{bottom:30px}
 }
+/* To-do list */
+.tdcard{padding:14px 14px 10px}
+.tdhead{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;margin-bottom:4px}
+.tdhead h2{flex:1;margin:0;display:flex;align-items:center;gap:8px;font-size:17px}.tdhead h2 svg{width:18px;height:18px;color:#5CC98A;stroke-width:3}
+.tdhead [data-tdleft]{font-size:13px;font-weight:700;color:var(--sky)}.tdhead .chev{display:flex;color:#4E6378}.tdhead .chev svg{width:16px;height:16px}
+.tdlist{padding:2px 0}.card.tdlist{padding:4px 6px;margin-bottom:18px}
+.tdrow{display:flex;align-items:center;gap:12px;padding:6px 6px;border-radius:12px;position:relative}
+.tdrow+.tdrow::before{content:"";position:absolute;top:0;left:50px;right:6px;height:1px;background:rgba(255,255,255,.06)}
+.tdcheck{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(175,216,255,.45);background:transparent;color:var(--navy);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .2s,border-color .2s}
+.tdcheck svg{width:18px;height:18px;stroke-width:3;transform:scale(0);transition:transform .2s}
+.tdrow.done .tdcheck{background:#5CC98A;border-color:#5CC98A}.tdrow.done .tdcheck svg{transform:scale(1)}
+.tdrow.pop{animation:dpop .45s cubic-bezier(.2,1.4,.4,1)}.tdrow.pop .tdcheck svg{animation:dcheck .5s ease-out}
+.tdbody{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;color:var(--shell);font:inherit;text-align:left;padding:8px 0;cursor:pointer}
+.tdtext{font-size:16px;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .35s ease,color .3s}
+.tdrow.done .tdtext{background-size:100% 2px;color:var(--mute)}
+.tdbody .sub{font-size:12px}.tdbody .sub.late,.section-h.late{color:#F08A7E}
+.tdquick{display:flex;gap:8px;margin-top:8px}.tdquick .t{margin:0;flex:1;min-height:44px}.tdquick .btn{min-height:44px;width:48px;padding:0;flex:none}.tdquick .btn svg{width:20px;height:20px}
+.tdmorelink{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);text-decoration:none;padding:10px 4px 2px}.tdmorelink span{color:var(--sky);font-weight:700}
+.tdwhen{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}.tdwhen .chip{padding:8px 13px}
+.tdmore{margin-top:4px}
+.tdadd .btn svg{width:18px;height:18px}
+.section-h span{float:right;font-weight:700}
+.tddonebtn{display:block;margin:0 auto 14px;border:0;background:none;color:var(--sky);font:600 14px var(--display);padding:8px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2001,7 +2024,7 @@ async function renderMoney(v) {
 
 /* ---------- backup & restore (moving to a new web address or a new phone) ---------- */
 const BK_STORES = ['jobs', 'media', 'customers', 'expenses', 'products', 'network'];
-const BK_KEYS = ['cs_settings', 'cs_catalog', 'cs_read', 'cs_requests', 'cs_jobber_loaded'];
+const BK_KEYS = ['cs_settings', 'cs_catalog', 'cs_read', 'cs_requests', 'cs_jobber_loaded', 'cs_todos'];
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
 async function packVal(v) {
   if (v instanceof Blob) return { __blob: await b64(v), type: v.type, name: v.name || '' };
@@ -3914,6 +3937,7 @@ async function render() {
   if (h === '#/new') return renderEdit(v, null);
   if (h.startsWith('#/close/')) return renderClose(v, h.split('/')[2]);
   if (h === '#/settings') return renderSettings(v);
+  if (h === '#/todo') return renderTodo(v);
   if (h === '#/network') return renderNetwork(v);
   if (h.startsWith('#/net/') && h.split('/')[3] === 'plan') return h.split('/')[4] ? renderNetPlanItem(v, h.split('/')[2], h.split('/')[4]) : renderNetPlan(v, h.split('/')[2]);
   if (h.startsWith('#/net/')) return renderNetItem(v, h.split('/')[2], h.split('/')[3]);
@@ -3942,11 +3966,11 @@ async function renderList(v) {
   };
   const custName = id => (jobs.find(j => j.id === id) || {}).customer || '';
   const fuDue = Sms.on() ? [] : computeFollowups(jobs).filter(i => i.at <= Date.now()).map(i => ({ ...i, cust: custName(i.jobId) }));
-  v.innerHTML = driveBannerHtml() + requestsHtml() + followupsDueHtml(fuDue) + upNextHtml(jobs) + dueCardHtml(due) + (jobs.length
+  v.innerHTML = driveBannerHtml() + requestsHtml() + followupsDueHtml(fuDue) + todoHomeHtml() + upNextHtml(jobs) + dueCardHtml(due) + (jobs.length
     ? groups.map(g => `<div class="section-h">${esc(dayLabel(g.k))}</div><div class="group">${g.list.map(row).join('')}</div>`).join('')
     : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No jobs yet</b></p></div>`);
   headerAdd('#/new', 'New job');
-  bindAgenda(v, jobs);
+  bindAgenda(v, jobs); bindTodoHome(v);
   v.querySelectorAll('[data-rqok]').forEach(b => b.onclick = () => acceptBooking(Requests.get().find(r => r.id === b.dataset.rqok)));
   v.querySelectorAll('[data-rqx]').forEach(b => b.onclick = () => { Requests.set(Requests.get().filter(r => r.id !== b.dataset.rqx)); renderList(v); });
   v.querySelectorAll('[data-fusend]').forEach(b => b.onclick = () => { const i = fuDue.find(x => x.id === b.dataset.fusend), j = jobs.find(x => x.id === i.jobId); openComposer(j, i.k, i.body); });
@@ -4403,6 +4427,130 @@ $('#settingsBtn').onclick = () => { nav('#/settings'); };
 $('#syncBtn').onclick = () => Drive.sync({ interactive: true });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a) { e.preventDefault(); nav(a.getAttribute('href')); } });
 
+/* ---------- to-do list: quick personal tasks for today, tomorrow and later ---------- */
+const Todos = {
+  get() { try { const t = JSON.parse(localStorage.getItem('cs_todos') || '[]'); return Array.isArray(t) ? t : []; } catch { return []; } },
+  set(t) { try { localStorage.setItem('cs_todos', JSON.stringify(t)); } catch {} },
+  add(text, date, time) { const t = { id: uid(), text: String(text).trim(), date: date || '', time: time || '', done: false, at: Date.now() }; if (!t.text) return null; this.set([...this.get(), t]); return t; },
+  update(id, patch) { this.set(this.get().map(t => t.id === id ? { ...t, ...patch } : t)); },
+  remove(id) { this.set(this.get().filter(t => t.id !== id)); },
+  prune() { const cut = Date.now() - 30 * DAY, all = this.get(), keep = all.filter(t => !t.done || (t.doneAt || 0) > cut); if (keep.length !== all.length) this.set(keep); },
+};
+const tdKeys = () => { const t = new Date(); return { today: dayKey(t), tmrw: dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1, 12)) }; };
+const tdTime = t => t ? fmtTime(new Date('2000-01-01T' + t)) : '';
+const tdDay = k => new Date(k + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+const tdSort = (a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.time || '99').localeCompare(b.time || '99') || a.at - b.at;
+function todoGroups(list) {
+  const { today, tmrw } = tdKeys(), g = { overdue: [], today: [], tomorrow: [], later: [], someday: [], done: [] };
+  const doneBefore = t => t.done && dayKey(new Date(t.doneAt || t.at)) < today;
+  for (const t of [...list].sort(tdSort)) {
+    if (doneBefore(t) && (!t.date || t.date <= today)) g.done.push(t);
+    else if (!t.date) g.someday.push(t);
+    else if (t.date < today) (t.done ? g.today : g.overdue).push(t);
+    else if (t.date === today) g.today.push(t);
+    else if (t.date === tmrw) g.tomorrow.push(t);
+    else g.later.push(t);
+  }
+  g.done.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  return g;
+}
+function todoRowHtml(t, showDay) {
+  const { today } = tdKeys();
+  const sub = [showDay && t.date ? (t.date < today && !t.done ? 'Was due ' + tdDay(t.date) : tdDay(t.date)) : '', tdTime(t.time)].filter(Boolean).join(' · ');
+  return `<div class="tdrow ${t.done ? 'done' : ''}" data-td="${t.id}"><button class="tdcheck" data-tdcheck="${t.id}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}">${I('check')}</button>
+    <button class="tdbody" data-tdedit="${t.id}"><span class="tdtext">${esc(t.text)}</span>${sub ? `<span class="sub ${t.date && t.date < today && !t.done ? 'late' : ''}">${esc(sub)}</span>` : ''}</button></div>`;
+}
+function todoToggle(id, row, after) {
+  const t = Todos.get().find(x => x.id === id); if (!t) return;
+  const on = !t.done; Todos.update(id, { done: on, doneAt: on ? Date.now() : null });
+  if (row) { row.classList.toggle('done', on); row.classList.remove('pop'); if (on) { void row.offsetWidth; row.classList.add('pop'); } }
+  if (on && navigator.vibrate) navigator.vibrate(30);
+  if (after) after(on);
+}
+function todoDateChips(prefix, date) {
+  const { today, tmrw } = tdKeys(), mode = !date ? 'none' : date === today ? 'today' : date === tmrw ? 'tmrw' : 'pick';
+  return `<div class="tdwhen" id="${prefix}_when">${[['today', 'Today'], ['tmrw', 'Tomorrow'], ['pick', 'Pick a day'], ['none', 'No date']].map(([k, n]) => `<button type="button" class="chip ${k === mode ? 'on' : ''}" data-tdw="${k}">${n}</button>`).join('')}</div>
+    <div class="two tdmore"><div class="${mode === 'pick' ? '' : 'hidden'}" id="${prefix}_pickw"><label class="f" for="${prefix}_date">Day</label><input class="t" id="${prefix}_date" type="date" min="${today}" value="${esc(mode === 'pick' ? date : '')}"></div>
+    <div><label class="f" for="${prefix}_time">Time (optional)</label><input class="t" id="${prefix}_time" type="time"></div></div>`;
+}
+function bindDateChips(root, prefix, onPick) {
+  const st = { mode: (root.querySelector('[data-tdw].on') || {}).dataset?.tdw || 'today' };
+  root.querySelectorAll('[data-tdw]').forEach(b => b.onclick = () => {
+    st.mode = b.dataset.tdw; root.querySelectorAll('[data-tdw]').forEach(x => x.classList.toggle('on', x === b));
+    const w = root.querySelector('#' + prefix + '_pickw'); w.classList.toggle('hidden', st.mode !== 'pick');
+    if (st.mode === 'pick') { const d = root.querySelector('#' + prefix + '_date'); if (!d.value) d.value = dayKey(new Date(Date.now() + 2 * DAY)); try { d.showPicker && d.showPicker(); } catch {} }
+    if (onPick) onPick();
+  });
+  return () => { const { today, tmrw } = tdKeys(); return st.mode === 'today' ? today : st.mode === 'tmrw' ? tmrw : st.mode === 'pick' ? (root.querySelector('#' + prefix + '_date').value || today) : ''; };
+}
+function bindTodoRows(root, rerender) {
+  root.querySelectorAll('[data-tdcheck]').forEach(b => b.onclick = e => { e.stopPropagation(); todoToggle(b.dataset.tdcheck, b.closest('.tdrow'), () => { const c = root.querySelector('[data-tdleft]'); if (c) c.textContent = todoLeftText(); }); });
+  root.querySelectorAll('[data-tdedit]').forEach(b => b.onclick = () => todoEditSheet(b.dataset.tdedit, rerender));
+}
+function todoLeftText() { const g = todoGroups(Todos.get()), n = [...g.overdue, ...g.today].filter(t => !t.done).length; return n ? n + ' left today' : 'All done'; }
+function todoEditSheet(id, rerender) {
+  const t = Todos.get().find(x => x.id === id); if (!t) return;
+  const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="sheet-box"><div class="sheet-head"><b>Edit to-do</b><button class="x" id="te_x" aria-label="Close">${I('x')}</button></div>
+    <label class="f" for="te_text">To-do</label><input class="t" id="te_text" value="${esc(t.text)}" enterkeyhint="done">
+    ${todoDateChips('te', t.date)}
+    <button class="btn block" id="te_save" style="margin-top:14px">Save</button>
+    <div style="height:10px"></div><button class="btn danger block" id="te_del">Delete</button></div>`;
+  $('#te_time').value = t.time || '';
+  const close = () => sheet.classList.remove('on');
+  $('#te_x').onclick = close; sheet.onclick = ev => { if (ev.target === sheet) close(); };
+  const when = bindDateChips(sheet, 'te');
+  const save = () => { const text = $('#te_text').value.trim(); if (!text) { toast('Type the to-do'); return; } Todos.update(id, { text, date: when(), time: $('#te_time').value }); close(); rerender(); };
+  $('#te_save').onclick = save; $('#te_text').onkeydown = e => { if (e.key === 'Enter') save(); };
+  $('#te_del').onclick = () => { Todos.remove(id); close(); rerender(); };
+  sheet.classList.add('on');
+}
+
+/* small card at the top of the Jobs screen: what's left today, quick add */
+function todoHomeHtml() {
+  Todos.prune();
+  const g = todoGroups(Todos.get()), now = [...g.overdue, ...g.today], ahead = g.tomorrow.length + g.later.length;
+  return `<div class="card tdcard" id="tdHome"><a class="tdhead" href="#/todo"><h2>${I('check')}To-do</h2><span data-tdleft>${todoLeftText()}</span><span class="chev">${I('chev')}</span></a>
+    ${now.length ? `<div class="tdlist">${now.map(t => todoRowHtml(t, t.date < tdKeys().today)).join('')}</div>` : ''}
+    <form class="tdquick" id="tdq"><input class="t" id="tdq_text" placeholder="Add something for today…" enterkeyhint="done" autocomplete="off"><button class="btn" aria-label="Add">${I('plus')}</button></form>
+    ${ahead ? `<a class="tdmorelink" href="#/todo">${g.tomorrow.length ? `Tomorrow ${g.tomorrow.length}` : ''}${g.tomorrow.length && g.later.length ? ' · ' : ''}${g.later.length ? `Later ${g.later.length}` : ''}<span>See all</span></a>` : `<a class="tdmorelink" href="#/todo">Plan tomorrow or another day<span>Open</span></a>`}
+  </div>`;
+}
+function bindTodoHome(v) {
+  const card = v.querySelector('#tdHome'); if (!card) return;
+  const redraw = () => { const n = document.createElement('div'); n.innerHTML = todoHomeHtml(); card.replaceWith(n.firstElementChild); bindTodoHome(v); };
+  bindTodoRows(card, redraw);
+  card.querySelector('#tdq').onsubmit = e => { e.preventDefault(); const i = card.querySelector('#tdq_text'); if (!Todos.add(i.value, tdKeys().today)) return; redraw(); const ni = v.querySelector('#tdq_text'); if (ni) ni.focus(); };
+}
+
+/* full page: Overdue, Today, Tomorrow, Later, No date, Done */
+renderTodo.showDone = false;
+function renderTodo(v) {
+  currentJob = null; setHeader('To-do', '#/'); tabbar(null); headerAdd(null);
+  Todos.prune();
+  const g = todoGroups(Todos.get());
+  const sec = (title, list, showDay, cls = '') => list.length ? `<div class="section-h ${cls}">${title}<span>${list.filter(t => !t.done).length || ''}</span></div><div class="card tdlist">${list.map(t => todoRowHtml(t, showDay)).join('')}</div>` : '';
+  const any = Object.values(g).some(l => l.length);
+  v.innerHTML = `<form class="card tdadd" id="ta"><input class="t" id="ta_text" placeholder="What do you need to do?" enterkeyhint="done" autocomplete="off">
+      ${todoDateChips('ta', tdKeys().today)}
+      <button class="btn block" style="margin-top:12px">${I('plus')}Add</button></form>
+    ${sec('Overdue', g.overdue, true, 'late')}${sec('Today', g.today, false)}${sec('Tomorrow', g.tomorrow, false)}${sec('Later', g.later, true)}${sec('No date', g.someday, false)}
+    ${g.done.length ? `<button class="tddonebtn" id="td_done">${renderTodo.showDone ? 'Hide' : 'Show'} done (${g.done.length})</button>${renderTodo.showDone ? `<div class="card tdlist">${g.done.map(t => todoRowHtml(t, true)).join('')}</div>` : ''}` : ''}
+    ${any ? '' : `<div class="empty" style="padding:30px 10px"><span class="ring">${I('check')}</span><p><b>Nothing to do yet</b></p><p class="sub">Add today's errands or plan ahead for tomorrow.</p></div>`}`;
+  const rerender = () => renderTodo(v);
+  const when = bindDateChips(v, 'ta');
+  $('#ta').onsubmit = e => {
+    e.preventDefault(); const date = when(), text = $('#ta_text').value;
+    if (!Todos.add(text, date, $('#ta_time').value)) { $('#ta_text').focus(); return; }
+    const { today, tmrw } = tdKeys(); toast('Added' + (date === today ? ' for today' : date === tmrw ? ' for tomorrow' : date ? ' for ' + tdDay(date) : ''));
+    rerender(); const ni = $('#ta_text'); if (ni) ni.focus();
+    // keep the same day picked for the next one
+    const k = date === today ? 'today' : date === tmrw ? 'tmrw' : date ? 'pick' : 'none'; const b = v.querySelector(`[data-tdw="${k}"]`); if (b && k !== 'today') { b.click(); if (k === 'pick') $('#ta_date').value = date; }
+  };
+  bindTodoRows(v, rerender);
+  if ($('#td_done')) $('#td_done').onclick = () => { renderTodo.showDone = !renderTodo.showDone; rerender(); };
+}
+
 /* ---------- sync across devices (needs the app online on Netlify with APP_KEY) ---------- */
 const SYNC_STORES = ['jobs', 'customers', 'expenses', 'products', 'network'];
 const SYNC_LOCAL_ONLY = ['token', 'tokenExp', 'smsKey', 'smsOn', 'syncOn', 'rootId', 'receiptsId', 'driveEverConnected', 'calMode', 'clientSort', 'lastEta'];
@@ -4418,13 +4566,13 @@ const Sync = {
   strip(rec) { const o = {}; for (const [k, v] of Object.entries(rec)) if (!(v instanceof Blob)) o[k] = v; return o; },
   kvGet(id) {
     if (id === 'settings') { const s = Settings.get(); for (const k of SYNC_LOCAL_ONLY) delete s[k]; return s; }
-    const key = { catalog: 'cs_catalog', requests: 'cs_requests' }[id]; if (!key) return null;
+    const key = { catalog: 'cs_catalog', requests: 'cs_requests', todos: 'cs_todos' }[id]; if (!key) return null;
     try { return { v: JSON.parse(localStorage.getItem(key) || 'null') }; } catch { return null; }
   },
   kvSet(id, rec) {
     try {
       if (id === 'settings') { const cur = Settings.get(), keep = {}; for (const k of SYNC_LOCAL_ONLY) if (k in cur) keep[k] = cur[k]; localStorage.setItem('cs_settings', JSON.stringify({ ...rec, ...keep })); }
-      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests' }[id]; if (key && rec && rec.v != null) { localStorage.setItem(key, JSON.stringify(rec.v)); if (id === 'requests') setTimeout(updateJobsBadge, 0); } }
+      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests', todos: 'cs_todos' }[id]; if (key && rec && rec.v != null) { localStorage.setItem(key, JSON.stringify(rec.v)); if (id === 'requests') setTimeout(updateJobsBadge, 0); } }
     } catch {}
   },
   async push() {
@@ -4466,7 +4614,7 @@ const Sync = {
   async markAll(kvAt) {
     const t = Date.now(), q = this.queue();
     for (const s of SYNC_STORES) for (const rec of await DB.all(s)) q[s + '\u0001' + rec.id] = rec._at || t;
-    for (const id of ['settings', 'catalog', 'requests']) { const k = 'kv\u0001' + id; if (kvAt) q[k] = kvAt; else delete q[k]; }
+    for (const id of ['settings', 'catalog', 'requests', 'todos']) { const k = 'kv\u0001' + id; if (kvAt) q[k] = kvAt; else delete q[k]; }
     this.saveQueue(q);
   },
   async firstConnect() {
@@ -4496,7 +4644,7 @@ const Sync = {
     const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), sheetOpen = $('#sheet') && $('#sheet').classList.contains('on');
     if (typing || sheetOpen) return;
     const h = typeof ROUTE !== 'undefined' ? ROUTE : location.hash;
-    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout)$/.test(h || '#/')) render();
+    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout|todo)$/.test(h || '#/')) render();
   },
   statusText() { return this.lastErr ? 'Not synced: ' + this.lastErr : this.lastOk ? 'Synced ' + new Date(this.lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting to sync'; },
 };
@@ -4508,6 +4656,7 @@ const Sync = {
   Settings.set = patch => { const r = sset(patch); if (Object.keys(patch || {}).some(k => !SYNC_LOCAL_ONLY.includes(k))) Sync.mark('kv', 'settings'); return r; };
   const cset = Catalog.set.bind(Catalog); Catalog.set = c => { cset(c); Sync.mark('kv', 'catalog'); };
   const rset = Requests.set.bind(Requests); Requests.set = r => { rset(r); Sync.mark('kv', 'requests'); };
+  const tset = Todos.set.bind(Todos); Todos.set = t => { tset(t); Sync.mark('kv', 'todos'); };
   setInterval(() => Sync.run(), 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.run(); });
   window.addEventListener('online', () => Sync.run());
@@ -4567,7 +4716,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-11.4';
+const APP_VERSION = '2026-12-14.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
