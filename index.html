@@ -1335,7 +1335,11 @@ const PLATFORMS = [
   { key: 'tiktok', name: 'TikTok', fmt: 'story', note: 'Photo mode, swipe through the pairs.' },
   { key: 'nextdoor', name: 'Nextdoor', fmt: 'google', note: 'Copy-paste. Post in the Neighborhood feed or your business page.' },
   { key: 'cherokee', name: 'Cherokee Connect', fmt: 'google', note: 'Copy-paste. Keep it neighborly.' },
+  { key: 'website', name: 'Your website', fmt: 'post', note: 'Adds the job to the Recent work gallery on your website.' },
 ];
+// Title for the website gallery card. Never the customer's name.
+const webTitle = job => [job.services || 'Full detail', job.vehicle ? 'on a ' + job.vehicle : ''].filter(Boolean).join(' ');
+const webId = job => String(job.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
 
 function cityTag(c) { const t = String(c || '').replace(/[^A-Za-z]/g, ''); return t ? '#' + t.toLowerCase() + 'detailing #' + t.toLowerCase() : ''; }
 function templateCaptions(job) {
@@ -1355,6 +1359,7 @@ function templateCaptions(job) {
     tiktok: [`${V} glow-up. ${S}`, b.tags.split(' ').slice(0, 4).join(' ')].join('\n'),
     nextdoor: [`Hi neighbors! Just finished a ${S} on a ${V}${where}.`, H, `I'm a local mobile detailer and come right to your driveway. Happy to answer questions or give a quote: ${b.phone} · ${b.link}`].filter(Boolean).join('\n\n'),
     cherokee: [`Fresh one from today${where}: ${S} on a ${V}.`, H, `Clean Shell is locally owned and fully mobile. Questions or quotes: ${b.phone} · ${b.link}`].filter(Boolean).join('\n\n'),
+    website: [H || `A ${S} on this ${V}, start to finish.`, thanks, `Done right in the customer's driveway${where}. Clean Shell is fully mobile, so we come to you.`].filter(Boolean).join('\n\n'),
   };
 }
 
@@ -1523,7 +1528,8 @@ story (one short line of on-screen text plus a suggested link sticker),
 facebook (like instagram but 3-4 hashtags and the booking link),
 tiktok (one punchy line plus 3-5 hashtags),
 nextdoor (neighborly, no hashtags, phone and link at the end),
-cherokee (community tone, no hashtags, phone and link at the end).`;
+cherokee (community tone, no hashtags, phone and link at the end),
+website (2-4 plain sentences for the "Recent work" gallery on the business website: what the car needed, what was done, the result; no hashtags, no phone, no link, never the customer's name unless allowed above).`;
 }
 
 const POST_TO = {
@@ -1537,7 +1543,8 @@ async function renderDrafts(job, picked, hero) {
   const mkts = (await DB.byJob(job.id)).filter(m => m.kind === 'marketing').sort((a, b) => a.n - b.n);
   const useMkt = k => mkts.length && ['nextdoor', 'story'].includes(k) && (job.photoPick || {})[k] !== 'pairs';
   const photoChips = k => mkts.length && ['nextdoor', 'story'].includes(k) ? `<div class="etas" style="margin:8px 0 0">${[['mkt', 'Marketing photo'], ['pairs', 'Before & after']].map(([v, n]) => `<button class="chip ${(v === 'mkt') === !!useMkt(k) ? 'on' : ''}" data-pp="${k}" data-v="${v}">${n}</button>`).join('')}</div>` : '';
-  const CORE = ['nextdoor', 'google', 'story'];
+  const CORE = ['nextdoor', 'google', 'story', 'website'];
+  if (!job.drafts.website) { job.drafts.website = { caption: templateCaptions(job).website, posted: !!job.web }; await DB.put('jobs', job); }
   const card = p => {
     const d = job.drafts[p.key] || {};
     return `<div class="card" id="d_${p.key}" style="${d.posted ? 'opacity:.6' : ''}">
@@ -1549,6 +1556,7 @@ async function renderDrafts(job, picked, hero) {
       ${POST_TO[p.key] ? `<button class="btn block" data-post="${p.key}" style="margin-top:8px">Post to ${POST_TO[p.key].name}</button><div class="sub" style="margin-top:6px">Copies the caption and opens the share sheet with the photos. ${POST_TO[p.key].how}</div>` : ''}
       ${p.key === 'story' ? `<button class="btn block" data-igs="1" style="margin-top:8px">Post to Instagram Story</button><div class="sub" style="margin-top:6px">Copies the sticker text and opens the share sheet with a story-sized photo. Pick <b>Instagram</b> → <b>Story</b>, then add a link sticker to your booking page.</div>` : ''}
       ${p.key === 'nextdoor' ? `<button class="btn block" data-nd="1" style="margin-top:8px">Post to Nextdoor</button><div class="sub" style="margin-top:6px">Copies the post, then opens the share sheet with your photos. Pick Nextdoor and paste the text. No Nextdoor in the list? <a href="#" data-ndopen="1">Open Nextdoor</a> and paste.</div>` : ''}
+      ${p.key === 'website' ? `<button class="btn block" data-web="1" style="margin-top:8px">Publish to website</button><div class="sub" style="margin-top:6px">Adds these photos and this text to the Recent work gallery on your website. The customer's name is never shown. Check for license plates and faces first.</div>` : ''}
       <div class="row" style="margin-top:8px">
         <button class="btn ghost" data-copy="${p.key}">Copy caption</button>
         ${p.key === 'google' ? '' : `<button class="btn ${Platform.publisher && NET[p.key] ? 'ghost' : ''}" data-save="${p.key}">Save images</button>`}
@@ -1556,10 +1564,10 @@ async function renderDrafts(job, picked, hero) {
       ${Platform.publisher && NET[p.key] ? (d.scheduled
         ? `<div class="sched"><span class="pill done">Scheduled ${esc(fmtWhen(d.scheduled.at))}</span>${d.scheduled.url && /^https:\/\//.test(d.scheduled.url) ? `<a href="${esc(d.scheduled.url)}" target="_blank" rel="noopener">Open in Metricool</a>` : ''}</div>`
         : `<button class="btn block" data-sched="${p.key}" style="margin-top:8px">Schedule to ${NET[p.key]}</button>`) : ''}
-      <button class="btn ghost block markdone" data-done="${p.key}" style="margin-top:10px">${I('check')}Mark done</button>
+      ${p.key === 'website' ? '' : `<button class="btn ghost block markdone" data-done="${p.key}" style="margin-top:10px">${I('check')}Mark done</button>`}
     </div>`;
   };
-  const doneRow = p => `<button class="donerow${renderDrafts.just === p.key ? ' pop' : ''}" data-undo="${p.key}" aria-label="${esc(p.name)} done. Tap to undo"><span class="dcheck">${I('check')}</span><b>${esc(p.name)}</b><span class="sub">Done · tap to undo</span></button>`;
+  const doneRow = p => `<button class="donerow${renderDrafts.just === p.key ? ' pop' : ''}" data-undo="${p.key}" aria-label="${esc(p.name)} done. Tap to undo"><span class="dcheck">${I('check')}</span><b>${esc(p.name)}</b><span class="sub">${p.key === 'website' ? 'Published · tap to take it down' : 'Done · tap to undo'}</span></button>`;
   const core = CORE.map(k => PLATFORMS.find(p => p.key === k)).filter(Boolean), rest = PLATFORMS.filter(p => !CORE.includes(p.key));
   const nDone = core.filter(p => (job.drafts[p.key] || {}).posted).length;
   box.innerHTML = `<div class="corehead"><h2>Complete for every job</h2><span class="${nDone === core.length ? 'alldone' : ''}">${nDone === core.length ? 'All done!' : nDone + ' of ' + core.length}</span></div>
@@ -1570,6 +1578,11 @@ async function renderDrafts(job, picked, hero) {
   renderDrafts.just = null;
   const imgsFor = async p => {
     const out = [];
+    if (p.key === 'website') { // every picked before/after, then the first marketing photo, all 4:5 like the gallery
+      for (const [i, pr] of picked.entries()) out.push(new File([await compose('post', pr.before, pr.after)], `clean-shell-${slug(job.vehicle || 'job')}-web-${i + 1}.jpg`, { type: 'image/jpeg' }));
+      if (mkts[0]) out.push(new File([await composeSingle('post', mkts[0])], `clean-shell-${slug(job.vehicle || 'job')}-web-me.jpg`, { type: 'image/jpeg' }));
+      return out.slice(0, 10);
+    }
     if (useMkt(p.key)) {
       const m = mkts[0];
       out.push(new File([p.key === 'story' ? await composeSingle('story', m) : m.blob], `clean-shell-${slug(job.vehicle || 'job')}-${p.key}-me.jpg`, { type: p.key === 'story' ? 'image/jpeg' : (m.mime || 'image/jpeg') }));
@@ -1621,7 +1634,37 @@ async function renderDrafts(job, picked, hero) {
     const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   });
   box.querySelectorAll('[data-done]').forEach(b => b.onclick = () => setDone(b.dataset.done, true));
-  box.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => setDone(b.dataset.undo, false));
+  box.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => {
+    if (b.dataset.undo !== 'website') return setDone(b.dataset.undo, false);
+    if (!(await ask('Take this job off your website?'))) return;
+    try { if (Server.on()) await Server.api('work-publish', { method: 'POST', body: JSON.stringify({ remove: (job.web && job.web.id) || webId(job) }) }); }
+    catch (e) { toast(e.message, 4000); return; }
+    job.web = null; toast('Taken off your website'); setDone('website', false);
+  });
+  if (box.querySelector('[data-web]')) box.querySelector('[data-web]').onclick = async e => {
+    const btn = e.currentTarget;
+    if (!Server.on()) { toast('Add your app key under Online features first', 4000); nav('#/settings'); return; }
+    const text = ((box.querySelector('[data-cap="website"]') || {}).value || '').trim();
+    btn.disabled = true; btn.textContent = 'Getting photos ready…';
+    try {
+      const files = await imgsFor(PLATFORMS.find(x => x.key === 'website'));
+      if (!files.length) throw new Error('Pick at least one before & after shot above');
+      const id = webId(job), b = Biz.get();
+      for (const [n, f] of files.entries()) {
+        btn.textContent = `Uploading photo ${n + 1} of ${files.length}…`;
+        let r; try { r = await fetch('/api/work-image?id=' + id + '&n=' + n, { method: 'POST', headers: { 'x-app-key': Settings.get().smsKey || '', 'content-type': 'image/jpeg' }, body: f }); }
+        catch { throw new Error(navigator.onLine ? 'Could not reach the server' : 'No signal. Try again when you\'re back online'); }
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Could not upload photos');
+      }
+      btn.textContent = 'Publishing…';
+      await Server.api('work-publish', { method: 'POST', body: JSON.stringify({
+        post: { id, title: webTitle(job), text, town: job.city || '', date: job.date || dayKey(new Date()), service: job.services || '', vehicle: job.vehicle || '', photos: files.length },
+        business: { name: 'Clean Shell Detailing', link: b.link, phone: b.phone } }) });
+      job.web = { id, at: Date.now() };
+      toast('Published to your website', 3000);
+      setDone('website', true);
+    } catch (err) { toast(err.message, 4500); btn.disabled = false; btn.textContent = 'Try again'; }
+  };
   if (box.querySelector('[data-igs]')) box.querySelector('[data-igs]').onclick = async () => {
     copyQuiet((box.querySelector('[data-cap="story"]') || {}).value || '');
     const files = await imgsFor(PLATFORMS.find(x => x.key === 'story'));
@@ -3469,6 +3512,8 @@ const Server = {
 const randToken = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const portalUrl = c => location.origin + location.pathname.replace(/[^/]*$/, '') + 'portal.html#t=' + c.token;
 const bookUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html';
+const webGalleryUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'work.html';
+const webEmbedCode = () => `<div id="clean-shell-work"></div>\n<script src="${location.origin + location.pathname.replace(/[^/]*$/, '')}work-embed.js" defer><\/script>`;
 
 // ---- quote options (Good / Better / Best) ----
 function ensureOpts(job) { if (!job.opts) { job.opts = [{ label: optLabelGuess(job.items) || 'Option 1', items: job.items || [], discount: +job.discount || 0 }]; job.optIdx = 0; } }
@@ -3861,6 +3906,12 @@ function onlineSettingsHtml() {
       <label class="f">Bookable services</label><div class="etas" style="margin-top:0">${cat.map(c => `<button class="chip ${chosen.includes(c.id) ? 'on' : ''}" data-bksvc="${c.id}">${esc(c.name)}</button>`).join('')}</div>
       ${Server.on() ? `<div class="linkrow"><span>${esc(bookUrl())}</span><button class="chip" id="bk_copy">Copy</button></div>` : ''}
       <button class="btn ghost block" id="bk_prev" style="margin-top:12px">Preview booking page</button></div>
+    <div class="card"><h2>Website gallery</h2>
+      <div class="sub">Jobs you publish from Close out (Your website) show up in a Recent work gallery. Add it to your website once: in Squarespace, edit the page, tap <b>+</b>, pick <b>Code</b>, and paste the code below.</div>
+      ${Server.on() ? `<div class="linkrow" style="margin-top:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(webEmbedCode())}</span><button class="chip" id="wg_copy">Copy code</button></div>
+      <div class="linkrow"><span>${esc(webGalleryUrl())}</span><button class="chip" id="wg_link">Copy link</button></div>
+      <div class="sub" style="margin-top:6px">No Code block on your plan? Copy the link instead and add it to your site's menu as a link called Recent work.</div>
+      <a class="btn ghost block" style="text-decoration:none;margin-top:12px" href="${esc(webGalleryUrl())}" target="_blank" rel="noopener">Open the gallery</a>` : '<div class="sub" style="margin-top:8px">Turn on Online features above first.</div>'}</div>
     <div class="card"><h2>Memberships</h2>
       ${plans.map((p, n) => `<div class="svc"><div class="svc-top"><input class="t" data-pn="${n}" value="${esc(p.name)}"><button class="x" data-pdel="${n}" aria-label="Remove">${I('x')}</button></div>
         ${planOpts(p).map((o, k) => `<div class="plopt"><input class="t" data-pol="${n}:${k}" placeholder="e.g. Car, SUV / Truck, Boat" value="${esc(o.label)}"><input class="t money" data-pop="${n}:${k}" inputmode="decimal" placeholder="$" value="${o.price ?? ''}">${planOpts(p).length > 1 ? `<button class="x" data-podel="${n}:${k}" aria-label="Remove price">${I('x')}</button>` : '<span></span>'}</div>`).join('')}
@@ -3878,6 +3929,8 @@ function bindOnlineSettings(v) {
   $('#bk_on').onchange = e => BookCfg.set({ on: e.target.checked });
   v.querySelectorAll('[data-bksvc]').forEach(b => b.onclick = () => { const cat = Catalog.get(), cfg = BookCfg.get(), cur = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id), id = b.dataset.bksvc; BookCfg.set({ services: cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id] }); b.classList.toggle('on'); });
   if ($('#bk_copy')) $('#bk_copy').onclick = () => Platform.copy(bookUrl());
+  if ($('#wg_copy')) $('#wg_copy').onclick = () => Platform.copy(webEmbedCode());
+  if ($('#wg_link')) $('#wg_link').onclick = () => Platform.copy(webGalleryUrl());
   $('#bk_prev').onclick = async () => {
     const cfg = BookCfg.get(), cat = Catalog.get(), chosen = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id), b = Biz.get();
     let box = $('#portalPrev'); if (!box) { box = document.createElement('div'); box.id = 'portalPrev'; document.body.appendChild(box); }
@@ -4680,7 +4733,7 @@ const OLD_ADDRESS = 'https://cleanshellcrm.netlify.app';
 function moveCardHtml() {
   if (!Server.available || /\.netlify\.app$/.test(location.hostname) || !/^https?:$/.test(location.protocol)) return '';
   return `<div class="card"><h2>Bring data from the old address</h2>
-    <div class="sub">Copies clients, jobs, settings, quote requests and photos, Scout posts and texts from your old Netlify address to this one. Add your app key above first. It's safe to run more than once.</div>
+    <div class="sub">Copies clients, jobs, settings, quote requests and photos, website gallery, Scout posts and texts from your old Netlify address to this one. Add your app key above first. It's safe to run more than once.</div>
     <label class="f" for="mv_from">Old address</label><input class="t" id="mv_from" type="url" value="${esc(OLD_ADDRESS)}">
     <button class="btn block" id="mv_go" style="margin-top:12px">Bring my data over</button>
     <div class="sub" id="mv_status" style="margin-top:8px"></div></div>`;
@@ -4691,9 +4744,9 @@ function bindMove() {
     const b = e.target, st = $('#mv_status'), from = $('#mv_from').value.trim();
     if (!Server.on()) { toast('Add your app key first', 3000); return; }
     b.disabled = true; b.textContent = 'Moving…';
-    const names = { sync: 'Clients, jobs and settings', leads: 'Scout posts', inbox: 'New requests', booking: 'Booking page', photos: 'Quote photos', sms: 'Texts' }, lines = [];
+    const names = { sync: 'Clients, jobs and settings', leads: 'Scout posts', inbox: 'New requests', booking: 'Booking page', photos: 'Quote photos', work: 'Website gallery', sms: 'Texts' }, lines = [];
     try {
-      for (const step of ['sync', 'leads', 'inbox', 'booking', 'photos', 'sms']) {
+      for (const step of ['sync', 'leads', 'inbox', 'booking', 'photos', 'work', 'sms']) {
         let r, cursor = 0, applied = 0, found = 0;
         do {
           st.textContent = names[step] + '…';

@@ -4,7 +4,7 @@
 import { authed, upsertSync, ensureSchema } from './d1.mjs';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-export const STEPS = ['sync', 'leads', 'inbox', 'booking', 'photos', 'sms'];
+export const STEPS = ['sync', 'leads', 'inbox', 'booking', 'photos', 'work', 'sms'];
 const PHOTO_RE = /\/api\/quote-photo\?id=([0-9a-f-]{36}-\d)/g;
 const PER_CALL = 30; // the free plan allows 50 outside fetches per request
 
@@ -82,6 +82,30 @@ export async function migrateHandler(req, { db, stores, env, fetchImpl = fetch, 
       }
       if (missing) await stores.portal.setJSON('moved-missing', [...gone]);
       return json({ ok: true, done: todo.length <= PER_CALL, found: ids.size, applied, missing, left: Math.max(0, todo.length - PER_CALL) });
+    }
+    if (step === 'work') {
+      // Website gallery posts and their photos, two posts per call (up to 20 photo fetches).
+      const r = await old('/api/work', { soft: true });
+      const posts = ((r && r.posts) || []).filter(p => p && /^[A-Za-z0-9_-]{1,64}$/.test(p.id || '') && Array.isArray(p.photos) && p.photos.length);
+      const store = stores.portal, mine = (await store.get('work', { type: 'json' })) || [], have = new Set(mine.map(p => p.id));
+      let applied = 0;
+      for (const p of posts.slice(cursor, cursor + 2)) {
+        if (have.has(p.id)) continue;
+        const n = Math.min(p.photos.length, 10); let ok = true;
+        for (let i = 0; i < n; i++) {
+          const img = await old(`/api/work-image?id=${p.id}&n=${i}`, { soft: true, buf: true });
+          if (!img) { ok = false; break; }
+          await store.set(`work-img/${p.id}/${i}`, img.buf, { metadata: { type: img.type } });
+        }
+        if (!ok) continue;
+        const keep = k => String(p[k] ?? '').slice(0, k === 'text' ? 1500 : 160);
+        mine.push({ id: p.id, title: keep('title'), text: keep('text'), town: keep('town'), date: /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : '', service: keep('service'), vehicle: keep('vehicle'), photos: n, updatedAt: now() });
+        have.add(p.id); applied++;
+      }
+      if (applied) await store.setJSON('work', mine.sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 100));
+      if (r && r.business && !(await store.get('work-biz', { type: 'json' }))) await store.setJSON('work-biz', r.business);
+      const next = cursor + 2;
+      return json({ ok: true, done: next >= posts.length, cursor: next, found: posts.length, applied });
     }
     if (step === 'sms') {
       const r = await old('/api/sms-threads', { soft: true });
