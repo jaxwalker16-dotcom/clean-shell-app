@@ -4,6 +4,7 @@ import { blobStore, syncHandlerD1 } from './d1.mjs';
 import { migrateHandler } from './migrate.mjs';
 import { ingestHandler, leadsHandler, runFeeds } from '../netlify/functions/_leads.mjs';
 import { publishHandler, imageHandler, inboxHandler, viewHandler, actionHandler, bookingHandler, followupsSyncHandler, followupsRun, quoteHandler, quotePhotoHandler } from '../netlify/functions/_portal.mjs';
+import { workFeedHandler, workImageHandler, workPublishHandler } from '../netlify/functions/_work.mjs';
 import { sendHandler, inboundHandler, threadsHandler } from '../netlify/functions/_sms.mjs';
 import { lookupHandler } from '../netlify/functions/_lookup.mjs';
 import { startHandler, callbackHandler, tokenHandler, disconnectHandler } from './drive.mjs';
@@ -27,6 +28,9 @@ const ROUTES = {
   'followups-sync': (req, env) => followupsSyncHandler(req, { store: stores(env).portal, env }),
   quote: (req, env) => quoteHandler(req, { store: stores(env).portal }),
   'quote-photo': (req, env) => quotePhotoHandler(req, { store: stores(env).portal }),
+  work: (req, env) => workFeedHandler(req, { store: stores(env).portal }),
+  'work-image': (req, env) => workImageHandler(req, { store: stores(env).portal, env }),
+  'work-publish': (req, env) => workPublishHandler(req, { store: stores(env).portal, env }),
   'sms-send': (req, env) => sendHandler(req, { store: stores(env).sms, env }),
   'sms-inbound': (req, env) => inboundHandler(req, { store: stores(env).sms, env }),
   'sms-threads': (req, env) => threadsHandler(req, { store: stores(env).sms, env }),
