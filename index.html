@@ -703,6 +703,7 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .tdmore{margin-top:4px}
 .tdadd .btn svg{width:18px;height:18px}
 .section-h span{float:right;font-weight:700}
+.list-divider{font-size:20px;font-weight:700;color:var(--shell);margin:8px 16px 10px}
 .tddonebtn{display:block;margin:0 auto 14px;border:0;background:none;color:var(--sky);font:600 14px var(--display);padding:8px 12px;cursor:pointer}
 </style>
 </head>
@@ -4001,16 +4002,27 @@ function driveBannerHtml() {
   return `<div class="banner hidden" id="driveBanner"><span style="flex:1"><b id="bannerCount">0</b> waiting to upload to Drive</span><button class="btn" onclick="Drive.sync({interactive:true})">Connect Drive</button></div>`;
 }
 
+/* Jobs list order: today and later run soonest first (by time), then jobs with no date, then past jobs newest first. */
+function splitJobList(jobs, todayK) {
+  const t = j => String(j.time || '');
+  const upcoming = jobs.filter(j => j.date && j.date >= todayK).sort((a, b) => a.date.localeCompare(b.date) || t(a).localeCompare(t(b)) || a.createdAt - b.createdAt);
+  const undated = jobs.filter(j => !j.date).sort((a, b) => b.createdAt - a.createdAt);
+  const past = jobs.filter(j => j.date && j.date < todayK).sort((a, b) => b.date.localeCompare(a.date) || t(a).localeCompare(t(b)) || a.createdAt - b.createdAt);
+  return { upcoming, undated, past };
+}
+
 async function renderList(v) {
   currentJob = null;
   setHeader('Jobs', null); tabbar('jobs');
   await ensureCustomers();
   const jobs = (await DB.all('jobs')).sort((a, b) => jobDate(b) - jobDate(a) || String(a.time || '').localeCompare(String(b.time || '')) || b.createdAt - a.createdAt);
+  const { upcoming, undated, past } = splitJobList(jobs, dayKey(new Date()));
   const media = await DB.all('media');
   const due = await dueList();
   const todayK = dayKey(new Date()), yK = dayKey(new Date(Date.now() - DAY)), tK = dayKey(new Date(Date.now() + DAY));
   const dayLabel = k => k === todayK ? 'Today' : k === yK ? 'Yesterday' : k === tK ? 'Tomorrow' : new Date(k + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
-  const groups = []; for (const j of jobs) { const k = j.date || dayKey(new Date(j.createdAt)); const g = groups.find(x => x.k === k); if (g) g.list.push(j); else groups.push({ k, list: [j] }); }
+  const byDay = list => { const gs = []; for (const j of list) { const k = j.date; const g = gs.find(x => x.k === k); if (g) g.list.push(j); else gs.push({ k, list: [j] }); } return gs; };
+  const dayHtml = gs => gs.map(g => `<div class="section-h">${esc(dayLabel(g.k))}</div><div class="group">${g.list.map(row).join('')}</div>`).join('');
   const row = j => {
     const mine = media.filter(m => m.jobId === j.id), photos = mine.filter(m => m.kind !== 'checklist').length;
     return `<a class="lrow" href="#/job/${j.id}"><span class="lmain"><b>${esc(j.customer || 'New customer')}</b><span class="sub">${esc([j.vehicle, j.services].filter(Boolean).join(' · ') || '—')}</span></span>
@@ -4020,7 +4032,9 @@ async function renderList(v) {
   const custName = id => (jobs.find(j => j.id === id) || {}).customer || '';
   const fuDue = Sms.on() ? [] : computeFollowups(jobs).filter(i => i.at <= Date.now()).map(i => ({ ...i, cust: custName(i.jobId) }));
   v.innerHTML = driveBannerHtml() + requestsHtml() + followupsDueHtml(fuDue) + todoHomeHtml() + upNextHtml(jobs) + dueCardHtml(due) + (jobs.length
-    ? groups.map(g => `<div class="section-h">${esc(dayLabel(g.k))}</div><div class="group">${g.list.map(row).join('')}</div>`).join('')
+    ? (upcoming.length ? `<div class="list-divider">Coming up</div>` + dayHtml(byDay(upcoming)) : `<div class="list-divider">Coming up</div><div class="sub" style="margin:0 16px 14px">Nothing scheduled yet. Tap + to book a job.</div>`)
+      + (undated.length ? `<div class="list-divider">No date set</div><div class="group">${undated.map(row).join('')}</div>` : '')
+      + (past.length ? `<div class="list-divider">Past jobs</div>` + dayHtml(byDay(past)) : '')
     : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No jobs yet</b></p></div>`);
   headerAdd('#/new', 'New job');
   bindAgenda(v, jobs); bindTodoHome(v);
@@ -4769,7 +4783,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-14.1';
+const APP_VERSION = '2026-12-16.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
