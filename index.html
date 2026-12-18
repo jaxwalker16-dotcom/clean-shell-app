@@ -709,6 +709,67 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .section-h span{float:right;font-weight:700}
 .list-divider{font-size:20px;font-weight:700;color:var(--shell);margin:8px 16px 10px}
 .tddonebtn{display:block;margin:0 auto 14px;border:0;background:none;color:var(--sky);font:600 14px var(--display);padding:8px 12px;cursor:pointer}
+
+/* Job flow: step tracker and one open step at a time */
+.jobhead{padding:14px}
+.jobhead .prow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.jobhead .lmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.jobhead .pname{font-size:18px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jobhead .chev{display:flex;color:#4E6378}.jobhead .chev svg{width:16px;height:16px}
+.jmeta{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:14px;color:#C9D4DE}
+.jmeta span{display:flex;align-items:flex-start;gap:8px}.jmeta svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--sky)}
+.jmeta .jnote{background:rgba(240,149,74,.12);color:#F3C9A4;padding:8px 10px;border-radius:10px}
+.jsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 12px;position:relative}
+.jstep{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);font:600 11px var(--body);cursor:pointer;position:relative;text-align:center;line-height:1.15}
+.jstep:not(:first-child)::before{content:"";position:absolute;top:17px;right:50%;width:100%;height:2px;background:rgba(255,255,255,.1);z-index:0}
+.jstep.done:not(:first-child)::before,.jstep.cur:not(:first-child)::before{background:#5CC98A}
+.jstep i{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:13px;background:#13304D;color:var(--mute);border:2px solid rgba(175,216,255,.2)}
+.jstep i svg{width:16px;height:16px;stroke-width:3}
+.jstep.done i{background:#5CC98A;border-color:#5CC98A;color:var(--navy)}
+.jstep.cur i{background:var(--sky);border-color:var(--sky);color:var(--navy)}
+.jstep.cur{color:var(--shell)}
+.jstep.open i{box-shadow:0 0 0 4px rgba(175,216,255,.25)}
+.jstep.open span{color:var(--shell);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.steppanel{padding:16px}
+.stephead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stephead h2{margin:0!important;font-size:21px!important;font-weight:700!important;flex:1}
+.stephead .stepno{flex-basis:100%;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.steplist{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.tline{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}
+.tline>span{display:flex;flex-direction:column}.tline .sub{font-size:13px}
+.tline i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(175,216,255,.35);display:flex;align-items:center;justify-content:center}
+.tline.ok i{background:#5CC98A;border-color:#5CC98A;color:var(--navy)}.tline i svg{width:13px;height:13px;stroke-width:3.5}
+.steppanel>.row{margin-bottom:12px}
+.steppanel .card{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.06);box-shadow:none}
+.nextstep{margin-top:6px;min-height:52px;font-size:16px}.nextstep svg{width:18px;height:18px}
+.linkbtn{display:block;border:0;background:none;color:var(--sky);font:600 14px var(--body);padding:10px 2px;margin:0 auto 4px;cursor:pointer;text-align:center}
+.fold{margin:4px 0 12px}.fold summary{cursor:pointer;color:var(--sky);font-weight:600;font-size:14px;padding:8px 2px;list-style:none}.fold summary::before{content:"+ "}.fold[open] summary::before{content:"– "}
+.fold .card{margin-top:8px}
+.donebar{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:16px;background:rgba(92,201,138,.16)}
+.donebar>svg{width:26px;height:26px;padding:4px;border-radius:50%;background:#5CC98A;color:var(--navy);stroke-width:3;flex:none}
+.donebar>span{display:flex;flex-direction:column}.donebar .sub{font-size:13px}
+.pill.stage{background:rgba(175,216,255,.14);color:var(--sky)}
+.pill.stage.s2,.pill.stage.s3{background:rgba(240,149,74,.18);color:#F5B27A}
+.pill.stage.s4,.pill.stage.s5{background:rgba(92,201,138,.18);color:#7FD8A4}
+.center{text-align:center}.sub a{color:var(--sky)}
+.irow{display:flex;gap:12px;padding:10px 0;border-top:.5px solid var(--sep)}.card h2+.irow{border-top:0}
+.irow>svg{width:18px;height:18px;flex:none;color:var(--sky);margin-top:2px}.irow>span{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:15px}
+.irow .ilabel{font-size:12px;color:var(--mute);font-weight:600}.irow a{color:var(--shell);text-decoration:none}.irow .pre{white-space:pre-line}
+.linkbtn.inl{display:inline;margin:0;padding:0;font-size:14px}
+.hsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:10px 0 2px}
+.msgrow{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:.5px solid var(--sep)}.card h2+.msgrow{border-top:0}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.warnbar{background:rgba(240,149,74,.16);border-color:rgba(240,149,74,.4);color:#F5B27A;font-weight:600}
+.tabs{grid-template-columns:repeat(5,1fr)!important}
+.tabs a.desk{display:none!important}
+.tdot{position:absolute;top:4px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#E06E5F}
+.morerow .mic{width:34px;height:34px;border-radius:10px;background:rgba(175,216,255,.12);color:var(--sky);display:flex;align-items:center;justify-content:center;flex:none;margin-right:2px}.morerow .mic svg{width:19px;height:19px}
+.morerow .pill{margin-right:6px}
+.group+.group{margin-top:14px}
+@media (min-width:1100px){.tabs a.desk{display:flex!important}.tabs a.phone{display:none!important}}
+.profile .prow,.jobhead .prow{border-top:0!important;padding-top:0}
+.qacts{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))!important;gap:6px!important}
+.steppanel input.t:disabled{background:transparent;border-color:transparent;padding-left:0;opacity:1;color:var(--shell)}
 </style>
 </head>
 <body>
@@ -816,6 +877,7 @@ const DB = (() => {
 })();
 
 const ICONS = {
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',
   chev: '<path d="M9 18l6-6-6-6"/>',
   cloud: '<path d="M17.5 19H7a5 5 0 1 1 1.3-9.8A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z"/>',
@@ -1294,7 +1356,7 @@ $('#pickMarketing').onchange = async e => {
 $('#pickChecklist').onchange = async e => {
   const files = [...e.target.files]; if (!files.length || !currentJob) return;
   for (const f of files) await addMedia(currentJob, 'checklist', f);
-  if (currentJob.status === 'Scheduled' || currentJob.status === 'Arrived') { currentJob.status = 'In progress'; await DB.put('jobs', currentJob); }
+  if (['Scheduled', 'On the way'].includes(currentJob.status)) { currentJob.status = 'Arrived'; await DB.put('jobs', currentJob); }
   e.target.value = ''; toast('Checklist saved'); render();
 };
 
@@ -1481,7 +1543,7 @@ async function renderClose(v, id) {
     <button class="btn block" id="c_all" style="margin-top:12px">Schedule all ready posts</button>
   </div>` : ''}
   <div id="c_drafts"></div>
-  ${Object.keys(job.drafts).length ? `<button class="btn alt block" id="c_done" style="margin-top:4px">${job.status === 'Done' ? 'Job closed' : 'Finish job'}</button>` : ''}`;
+  ${Object.keys(job.drafts).length ? `<button class="btn alt block" id="c_done" style="margin-top:4px">${stageIdx(job) >= 6 ? 'Job complete' : 'Mark job complete'}</button>` : ''}`;
 
   const saveFields = async () => {
     job.city = $('#c_city').value.trim(); job.highlights = $('#c_hl').value.trim();
@@ -1512,7 +1574,7 @@ async function renderClose(v, id) {
     try { build({ ...templateCaptions(job), ...(await Platform.ai(captionPrompt(job, picked))) }); }
     catch (err) { toast('Claude could not write captions right now. Using the templates.', 3500); build(templateCaptions(job)); }
   };
-  if ($('#c_done')) $('#c_done').onclick = async () => { job.status = 'Done'; await DB.put('jobs', job); toast('Job closed'); nav('#/'); };
+  if ($('#c_done')) $('#c_done').onclick = async () => { await setStage(job, 6); toast('Job complete'); nav('#/job/' + job.id); };
   if (Object.keys(job.drafts).length) renderDrafts(job, picked, hero);
 }
 async function confirmReplace() { return ask('Replace the current captions?'); }
@@ -1834,44 +1896,44 @@ async function docImage(job, kind) {
   return new File([blob], `clean-shell-${kind}-${slug(job.customer || 'job')}.png`, { type: 'image/png' });
 }
 
-function quoteCardHtml(job) {
+function quoteCardHtml(job, mode = 'full') {
   const t = jobTotal(job), st = billStatus(job), cat = Catalog.get(), size = job.size || 'M', rate = +(Settings.get().taxRate || 0);
-  const paid = st === 'paid';
-  return `<div class="card" id="quoteCard">
-    <h2>Quote &amp; invoice<span class="count">${billPill(job) || '<span class="pill">Draft</span>'}</span></h2>
-    ${paid || job.approval ? '' : `<div class="optbar">${(job.opts || [{ label: optLabelGuess(job.items) || 'Option 1' }]).map((o, i) => `<button class="${i === (job.optIdx || 0) ? 'on' : ''}" data-opt="${i}">${esc(o.label || 'Option ' + (i + 1))}${job.opts && job.opts.length > 1 ? ' · ' + money(i === (job.optIdx || 0) ? t.total : optTotal(job, o)) : ''}</button>`).join('')}<button data-optadd aria-label="Add option">${I('plus')}</button></div>
+  const paid = st === 'paid', P = mode !== 'quote', lock = paid || mode === 'pay';
+  return `<div class="card" id="quoteCard" data-mode="${mode}">
+    <h2>${mode === 'pay' ? 'Payment' : mode === 'quote' ? 'Services &amp; price' : 'Quote &amp; invoice'}<span class="count">${billPill(job) || '<span class="pill">Draft</span>'}</span></h2>
+    ${lock || job.approval ? '' : `<div class="optbar">${(job.opts || [{ label: optLabelGuess(job.items) || 'Option 1' }]).map((o, i) => `<button class="${i === (job.optIdx || 0) ? 'on' : ''}" data-opt="${i}">${esc(o.label || 'Option ' + (i + 1))}${job.opts && job.opts.length > 1 ? ' · ' + money(i === (job.optIdx || 0) ? t.total : optTotal(job, o)) : ''}</button>`).join('')}<button data-optadd aria-label="Add option">${I('plus')}</button></div>
     ${job.opts && job.opts.length > 1 ? `<div class="optlabel"><input class="t" id="q_olabel" value="${esc(job.opts[job.optIdx || 0].label)}" placeholder="Option name"><button class="x" id="q_odel" aria-label="Remove option">${I('x')}</button></div>` : ''}`}
-    <div class="sizes">${Object.entries(SIZES_V).map(([k, n]) => `<button class="${k === size ? 'on' : ''}" data-size="${k}" ${paid ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    ${lock ? '' : `<div class="sizes">${Object.entries(SIZES_V).map(([k, n]) => `<button class="${k === size ? 'on' : ''}" data-size="${k}" ${paid ? 'disabled' : ''}>${n}</button>`).join('')}</div>`}
     <div class="items">${(job.items || []).map((i, n) => `<div class="item">
-      <input class="t" data-iname="${n}" value="${esc(i.name)}" ${paid ? 'disabled' : ''}>
-      <input class="t money" data-iprice="${n}" inputmode="decimal" value="${i.price ?? ''}" placeholder="$" ${paid ? 'disabled' : ''}>
-      ${paid ? '' : `<button class="x" data-idel="${n}" aria-label="Remove">${I('x')}</button>`}</div>`).join('') || (paid ? '' : `<div class="item"><input class="t" id="q_qname" value="${esc(job.services || '')}" placeholder="What you're doing"><input class="t money" id="q_qprice" inputmode="decimal" value="${t.sub || ''}" placeholder="$ Price"></div>`)}</div>
-    ${paid ? '' : `<select class="t" id="q_add"><option value="">Add a service…</option>${cat.map(c => `<option value="${c.id}">${esc(c.name)}${c.prices && c.prices[size] != null ? ' · ' + money(c.prices[size]) : c.price != null ? ' · ' + money(c.price) : ''}</option>`).join('')}<option value="__custom">Custom item</option></select>`}
+      <input class="t" data-iname="${n}" value="${esc(i.name)}" ${lock ? 'disabled' : ''}>
+      <input class="t money" data-iprice="${n}" inputmode="decimal" value="${i.price ?? ''}" placeholder="$" ${lock ? 'disabled' : ''}>
+      ${lock ? '' : `<button class="x" data-idel="${n}" aria-label="Remove">${I('x')}</button>`}</div>`).join('') || (lock ? '' : `<div class="item"><input class="t" id="q_qname" value="${esc(job.services || '')}" placeholder="What you're doing"><input class="t money" id="q_qprice" inputmode="decimal" value="${t.sub || ''}" placeholder="$ Price"></div>`)}</div>
+    ${lock ? '' : `<select class="t" id="q_add"><option value="">Add a service…</option>${cat.map(c => `<option value="${c.id}">${esc(c.name)}${c.prices && c.prices[size] != null ? ' · ' + money(c.prices[size]) : c.price != null ? ' · ' + money(c.price) : ''}</option>`).join('')}<option value="__custom">Custom item</option></select>`}
     <div class="totals">
       <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
-      ${paid && !t.disc ? '' : `<div><span>Discount</span>${paid ? `<span>-${money(t.disc)}</span>` : `<input class="t money" id="q_disc" inputmode="decimal" value="${job.discount || ''}" placeholder="$0">`}</div>`}
+      ${lock && !t.disc ? '' : `<div><span>Discount</span>${lock ? `<span>-${money(t.disc)}</span>` : `<input class="t money" id="q_disc" inputmode="decimal" value="${job.discount || ''}" placeholder="$0">`}</div>`}
       ${rate ? `<div><span>Tax (${rate}%)</span><span>${money(t.tax)}</span></div>` : ''}
       <div class="grand"><span>Total</span><span>${money(t.total)}</span></div>
       ${depositPaid(job) ? `<div><span>Deposit paid${job.deposit.method ? ' · ' + esc(job.deposit.method) : ''}</span><span>-${money(depositPaid(job))}</span></div>${paid ? '' : `<div><span><b>Balance</b></span><span><b>${money(balanceDue(job))}</b></span></div>`}`
-        : !paid && t.total ? `<div><span>Deposit</span><input class="t money" id="q_dep" inputmode="decimal" value="${depositDue(job) || ''}" placeholder="$0"></div>` : ''}
+        : !lock && t.total ? `<div><span>Deposit</span><input class="t money" id="q_dep" inputmode="decimal" value="${depositDue(job) || ''}" placeholder="$0"></div>` : ''}
     </div>
     ${job.approval ? `<div class="signed">${job.approval.sig && /^data:image\/png/.test(job.approval.sig) ? `<img src="${job.approval.sig}" alt="Signature">` : ''}<span>${I('check')}Approved by ${esc(job.approval.name)} · ${fmtDate(job.approval.at)}${job.approval.via === 'in person' ? '' : ' · online'}</span></div>` : ''}
-    ${!paid && !job.approval ? `<div class="row" style="margin-top:12px">
+    ${!lock && !job.approval ? `<div class="row" style="margin-top:12px">
       <button class="btn" id="q_send" ${t.total ? '' : 'disabled'}>${job.quoteSentAt ? 'Resend quote' : 'Send quote'}</button>
       <button class="btn ghost" id="q_sign" ${t.total ? '' : 'disabled'}>Sign now</button>
     </div>` : ''}
-    <div class="row" style="margin-top:8px">
-      <button class="btn ghost" data-doc="quote" ${t.total ? '' : 'disabled'}>Quote image</button>
-      <button class="btn ghost" id="q_inv" ${t.total ? '' : 'disabled'}>Send invoice</button>
-    </div>
+    ${P ? `<div class="row" style="margin-top:8px">
+      ${mode === 'full' ? `<button class="btn ghost" data-doc="quote" ${t.total ? '' : 'disabled'}>Quote image</button>` : ''}
+      <button class="btn ghost" id="q_inv" ${t.total ? '' : 'disabled'}>${billStatus(job) === 'invoiced' ? 'Resend invoice' : 'Send invoice'}</button>
+    </div>` : ''}
     ${!paid && t.total && depositDue(job) && !depositPaid(job) ? `<button class="btn ghost block" id="q_deppaid" style="margin-top:8px">Deposit received</button>` : ''}
-    ${paid ? `<div class="paidrow"><span>${I('check')} Paid via ${esc(job.billing.method)} · ${fmtDate(job.billing.paidAt)}</span><button class="btn ghost" id="q_unpay" style="min-height:36px;padding:0 12px;font-size:13px">Undo</button></div>`
+    ${!P ? '' : paid ? `<div class="paidrow"><span>${I('check')} Paid via ${esc(job.billing.method)} · ${fmtDate(job.billing.paidAt)}</span><button class="btn ghost" id="q_unpay" style="min-height:36px;padding:0 12px;font-size:13px">Undo</button></div>`
       : `<div class="payrow"><select class="t" id="q_method">${PAY_METHODS.map(m => `<option>${m}</option>`).join('')}</select><button class="btn alt" id="q_paid" ${t.total ? '' : 'disabled'}>Mark paid</button></div>`}
   </div>`;
 }
 function bindQuote(v, job) {
   const save = async () => { syncOpt(job); job.services = (job.items || []).map(i => i.name).join(' + ') || job.services; await DB.put('jobs', job); };
-  const rerender = () => { const card = $('#quoteCard'); if (card) { card.outerHTML = quoteCardHtml(job); bindQuote(v, job); } };
+  const rerender = () => { const card = $('#quoteCard'); if (card) { card.outerHTML = quoteCardHtml(job, card.dataset.mode); bindQuote(v, job); } };
   v.querySelectorAll('[data-size]').forEach(b => b.onclick = async () => {
     job.size = b.dataset.size; const cat = Catalog.get();
     for (const i of job.items || []) { const c = cat.find(x => x.id === i.svc); if (c && c.prices && c.prices[job.size] != null) i.price = c.prices[job.size]; }
@@ -1908,9 +1970,9 @@ function bindQuote(v, job) {
   if ($('#q_inv')) $('#q_inv').onclick = async () => { if (Server.on()) { if (billStatus(job) !== 'paid') job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: Date.now() }; await save(); shareWithCustomer(job, 'invoice'); } else openDoc(job, 'invoice'); };
   if ($('#q_paid')) $('#q_paid').onclick = async () => {
     job.billing = { status: 'paid', method: $('#q_method').value, paidAt: Date.now(), amount: jobTotal(job).total };
-    await save(); toast('Marked paid'); rerender();
+    await save(); toast('Marked paid'); if (ROUTE.startsWith('#/job/')) render(); else rerender();
   };
-  if ($('#q_unpay')) $('#q_unpay').onclick = async () => { job.billing = { status: 'invoiced' }; await save(); rerender(); };
+  if ($('#q_unpay')) $('#q_unpay').onclick = async () => { job.billing = { status: 'invoiced' }; await save(); if (ROUTE.startsWith('#/job/')) render(); else rerender(); };
 }
 
 async function openDoc(job, kind) {
@@ -1925,17 +1987,29 @@ async function openDoc(job, kind) {
   add('Copy as text', 'ghost', () => Platform.copy(text));
   add('Save image', '', async () => { if (await Platform.saveImages([file])) toast('Saved'); });
   $('#viewer').classList.add('on');
-  const card = $('#quoteCard'); if (card && currentJob && currentJob.id === job.id) { card.outerHTML = quoteCardHtml(job); bindQuote($('#view'), job); }
+  const card = $('#quoteCard'); if (card && currentJob && currentJob.id === job.id) { card.outerHTML = quoteCardHtml(job, card.dataset.mode); bindQuote($('#view'), job); }
 }
 
+// Phone: 5 tabs, with the rest under More. Desktop sidebar lists everything.
+const MORE_TABS = ['money', 'scout', 'products', 'network'];
+const TAB_LIST = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['customers', 'users', 'Clients', '#/customers'], ['messages', 'chat', 'Messages', '#/messages'],
+  ['money', 'dollar', 'Money', '#/money', 'desk'], ['scout', 'radar', 'Scout', '#/scout', 'desk'], ['products', 'spray', 'Products', '#/products', 'desk'], ['network', 'network', 'Network', '#/network', 'desk'], ['more', 'more', 'More', '#/more', 'phone']];
+function renderMore(v) {
+  currentJob = null; setHeader('More', null); tabbar('more');
+  const n = Scout.newCount();
+  const item = (h, ic, name, sub, badge) => `<a class="lrow morerow" href="${h}"><span class="mic">${I(ic)}</span><span class="lmain"><b>${name}</b><span class="sub">${sub}</span></span>${badge ? `<span class="pill">${badge}</span>` : ''}<span class="chev">${I('chev')}</span></a>`;
+  v.innerHTML = `<div class="group">${item('#/money', 'dollar', 'Money', 'Income, unpaid jobs, expenses and mileage')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/todo', 'check', 'To-do list', 'Quick tasks for today and later')}</div>
+    <div class="group">${item('#/products', 'spray', 'Products', 'What you use and what to restock')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div>
+    <div class="group">${item('#/services', 'list', 'Services & prices', 'Your menu, sizes and tax')}${item('#/settings', 'gear', 'Settings', 'Drive, texting, online features, backup')}</div>`;
+}
 function tabbar(active) {
   const t = $('#tabs'); if (!t) return;
-  setTimeout(updateTextBadge, 0); setTimeout(updateJobsBadge, 0);
+  setTimeout(updateTextBadge, 0); setTimeout(updateJobsBadge, 0); setTimeout(() => { try { updateScoutBadge(); } catch {} }, 0);
   tabbar.last = active;
   const wide = matchMedia('(min-width:1100px)').matches;
   t.classList.toggle('hidden', !active && !wide);
   document.body.classList.toggle('has-tabs', wide && !t.classList.contains('hidden'));
-  t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active));
+  t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active || (b.dataset.tab === 'more' && MORE_TABS.includes(active))));
 }
 matchMedia('(min-width:1100px)').addEventListener?.('change', () => tabbar(tabbar.last));
 
@@ -2002,42 +2076,68 @@ async function renderCustomer(v, id) {
   const c = await DB.get('customers', id); if (!c) { nav('#/customers'); return; }
   const jobs = await DB.all('jobs'); const mine = custJobs(c, jobs); const due = nextDue(c, jobs);
   setHeader(c.name || 'Client', '#/customers'); tabbar(null);
+  const editing = renderCustomer.edit === id;
+  const todayK = dayKey(new Date());
+  const upcoming = mine.filter(j => stageIdx(j) < 6 && (!j.date || j.date >= todayK || stageIdx(j) >= 2)).sort((a, b) => jobDate(a) - jobDate(b));
+  const past = mine.filter(j => !upcoming.includes(j));
+  const visits = mine.filter(j => stageIdx(j) >= 4 || (j.date && j.date < todayK));
+  const lastVisit = visits.map(jobDate).filter(t => t <= Date.now() + DAY).sort((a, b) => b - a)[0];
   const spend = mine.filter(j => billStatus(j) === 'paid').reduce((a, j) => a + (j.billing.amount ?? jobTotal(j).total), 0);
-  const f = (k, label, type = 'text') => `<label class="f" for="cu_${k}">${label}</label><input class="t" id="cu_${k}" type="${type}" value="${esc(c[k])}">`;
-  const ph = digits(c.phone), first = (c.name || '').split(' ')[0] || 'client';
-  v.innerHTML = `<div class="card profile"><div class="prow"><span class="avatar lg">${esc(initials(c.name))}</span><span class="lmain"><b class="pname">${esc(c.name || 'Client')}</b><span class="sub">${[ph ? `<a href="tel:${ph}">${esc(fmtPhone(c.phone))}</a>` : '', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''].filter(Boolean).join(' · ') || 'No contact info yet'}</span></span>${tagPill(clientTag(c, mine))}</div>
-    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="#/msgs/${c.id}">${I('chat')}<span>Text</span></a>` : ''}${c.email ? `<a class="qa" href="mailto:${esc(c.email)}">${I('mail')}<span>Email</span></a>` : ''}${addrOf(c) ? `<button class="qa" id="cu_dir2">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/new/${c.id}">${I('plus')}<span>New job</span></a></div></div>
-  <div class="stats3"><div><b>${mine.length}</b><span>Visits</span></div><div><b>${money(spend)}</b><span>Lifetime</span></div><div><b>${mine[0] ? fmtDate(jobDate(mine[0])) : '–'}</b><span>Last visit</span></div></div>
-  ${addrOf(c) ? `<div class="card addrbar"><span class="pinic">${I('pin')}</span><span class="lmain"><button class="addr-link" id="cu_addr">${esc(addrOf(c))}</button>${c.referral ? `<span class="sub">Found you via ${esc(c.referral)}</span>` : ''}</span><button class="chip on" id="cu_dir">Directions</button></div>` : ''}
-  <div class="card" id="cu_tagcard"><h2>Status<span class="count">${tagPill(clientTag(c, mine))}</span></h2>
-    <select class="t" id="cu_tag"><option value="" ${CLIENT_TAGS[c.tag] ? '' : 'selected'}>Automatic (${esc(CLIENT_TAGS[autoTag(c, mine)].name)})</option>${Object.entries(CLIENT_TAGS).map(([k, t]) => `<option value="${k}" ${c.tag === k ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+  const owed = mine.filter(j => billStatus(j) === 'invoiced').reduce((a, j) => a + balanceDue(j), 0);
+  const vehicles = [...new Set([c.vehicle, ...mine.map(j => j.vehicle)].map(x => (x || '').trim()).filter(Boolean))];
+  const texts = [...(c.msgLog || []), ...mine.flatMap(j => j.msgLog || [])].filter(l => !l.skipped).sort((a, b) => b.at - a.at);
+  const M = Msgs.get();
+  const f = (k, label, type = 'text', ph = '') => `<label class="f" for="cu_${k}">${label}</label><input class="t" id="cu_${k}" type="${type}" placeholder="${ph}" value="${esc(c[k])}">`;
+  const ph = digits(c.phone);
+  const jobRow = j => `<a class="hist" href="#/job/${j.id}"><span><b>${j.date ? fmtDate(jobDate(j)) : 'No date'}${j.time && stageIdx(j) < 6 ? ' · ' + fmtTime(jobStart(j)) : ''}</b><span class="sub">${esc([j.vehicle, j.services].filter(Boolean).join(' · ') || 'Job')}</span></span>${stagePill(j)}</a>`;
+  const infoRow = (icon, label, val) => val ? `<div class="irow">${I(icon)}<span><span class="ilabel">${label}</span>${val}</span></div>` : '';
+  v.innerHTML = `<div class="card profile"><div class="prow"><span class="avatar lg">${esc(initials(c.name))}</span><span class="lmain"><b class="pname">${esc(c.name || 'Client')}</b><span class="sub">${c.createdAt ? 'Client since ' + new Date(c.createdAt).toLocaleDateString([], { month: 'short', year: 'numeric' }) : ''}</span></span>${tagPill(clientTag(c, mine))}</div>
+    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="#/msgs/${c.id}">${I('chat')}<span>Text</span></a>` : ''}${c.email ? `<a class="qa" href="mailto:${esc(c.email)}">${I('mail')}<span>Email</span></a>` : ''}${addrOf(c) ? `<button class="qa" id="cu_dir">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/new/${c.id}">${I('plus')}<span>New job</span></a></div></div>
+  <div class="stats3"><div><b>${visits.length}</b><span>Visits</span></div><div><b>${money(spend)}</b><span>Lifetime</span></div><div><b>${lastVisit ? fmtDate(lastVisit) : '–'}</b><span>Last visit</span></div></div>
+  ${owed ? `<div class="banner warnbar"><span style="flex:1">${money(owed)} unpaid</span></div>` : ''}
+  ${editing ? `<div class="card"><h2>Edit client info</h2>${f('name', 'Name')}<div class="two"><div>${f('phone', 'Phone', 'tel')}</div><div>${f('email', 'Email', 'email')}</div></div>${f('address', 'Address')}${f('city', 'City')}${f('vehicle', 'Main vehicle', 'text', 'e.g. 2021 Tahoe, black')}
+      <label class="f" for="cu_ref">How they found you</label>${referralSelectHtml('cu_ref', c.referral || '')}
+      <label class="f" for="cu_tag">Client status</label><select class="t" id="cu_tag"><option value="" ${CLIENT_TAGS[c.tag] ? '' : 'selected'}>Automatic (${esc(CLIENT_TAGS[autoTag(c, mine)].name)})</option>${Object.entries(CLIENT_TAGS).map(([k, t]) => `<option value="${k}" ${c.tag === k ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+      <label class="f" for="cu_notes">Notes</label><textarea class="t" id="cu_notes" placeholder="Gate code, prefers texts, dog named Max…">${esc(c.notes)}</textarea>
+      <button class="btn block" id="cu_done" style="margin-top:14px">Done</button>
+      <button class="btn danger block" id="cu_del" style="margin-top:10px">Delete client</button></div>`
+    : `<div class="card"><h2>Client info<span class="count"><button class="linkbtn inl" id="cu_edit">Edit</button></span></h2>
+      ${infoRow('phone', 'Phone', ph ? `<a href="tel:${ph}">${esc(fmtPhone(c.phone))}</a>` : '') + infoRow('mail', 'Email', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '') + infoRow('pin', 'Address', addrOf(c) ? `<button class="addr-link" id="cu_addr">${esc(addrOf(c))}</button>` : '') + infoRow('car', vehicles.length > 1 ? 'Vehicles' : 'Vehicle', vehicles.map(esc).join('<br>')) + infoRow('users', 'Found you via', esc(c.referral || '')) + infoRow('list', 'Notes', c.notes ? `<span class="pre">${esc(c.notes)}</span>` : '')
+        || '<div class="sub">No details yet. Tap Edit to add a phone, address and vehicle.</div>'}</div>`}
+  <div class="card"><h2>Jobs<span class="count"><a href="#/new/${c.id}">+ New job</a></span></h2>
+    ${upcoming.length ? `<div class="hsub">Coming up</div>${upcoming.map(jobRow).join('')}` : ''}
+    ${past.length ? `<div class="hsub">Past</div>${past.map(jobRow).join('')}` : ''}
+    ${mine.length ? '' : '<div class="sub">No jobs yet.</div>'}</div>
   ${memberCardHtml(c, jobs)}
-  <div class="card"><h2>Repeat reminder</h2>
-    ${due ? `<div class="sub">Next visit ${due < Date.now() ? 'was due' : 'due'} <b>${fmtDate(due)}</b></div>` : ''}
-    <select class="t" id="cu_int" style="margin-top:10px">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>
-    <div class="row" style="margin-top:10px"><button class="btn ghost" id="cu_copy">Copy reminder text</button><a class="btn" style="text-decoration:none" href="#/new/${c.id}">New job</a></div>
-    <button class="btn ghost block" id="cu_view" style="margin-top:8px">Client view</button>
-    <a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/msgs/${c.id}">Messages with ${esc((c.name || '').split(' ')[0] || 'client')}</a>
-  </div>
-  <div class="card"><h2>History<span class="count"><a href="#/new/${c.id}">+ Add job</a></span></h2>${mine.length ? mine.map(j => `<a class="hist" href="#/job/${j.id}"><span><b>${esc(j.vehicle || 'Vehicle')}</b><span class="sub">${fmtDate(jobDate(j))}${j.services ? ' · ' + esc(j.services) : ''}</span></span>${billPill(j)}</a>`).join('') : '<div class="sub">No visits yet.</div>'}</div>
-  <div class="card"><h2>Details</h2>${f('name', 'Name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('address', 'Address')}${f('city', 'City')}${f('vehicle', 'Vehicle')}
-    <label class="f" for="cu_ref">Referral source</label>${referralSelectHtml('cu_ref', c.referral || '')}
-    <label class="f" for="cu_notes">Notes</label><textarea class="t" id="cu_notes" placeholder="Gate code, prefers texts, dog named Max…">${esc(c.notes)}</textarea>
-    <button class="btn danger block" id="cu_del" style="margin-top:14px">Delete client</button></div>`;
-  $('#cu_tag').onchange = async e => { c.tag = e.target.value || null; await DB.put('customers', c); renderCustomer(v, id); };
-  if ($('#cu_dir2')) $('#cu_dir2').onclick = () => openDirections(addrOf(c));
-  $('#cu_del').onclick = async () => {
-    if (!(await confirmAsk(`Delete ${c.name || 'this client'}?${mine.length ? ` Their ${mine.length} job${mine.length === 1 ? '' : 's'} stay in your Jobs and Money history.` : ''}`))) return;
-    for (const j of mine) { j.customerId = 'removed'; await DB.put('jobs', j); }
-    await DB.del('customers', c.id); toast('Client deleted'); nav('#/customers');
-  };
-  for (const k of ['name', 'phone', 'email', 'address', 'city', 'vehicle', 'notes']) $('#cu_' + k).onchange = async e => { c[k] = e.target.value.trim(); await DB.put('customers', c); if (k === 'name') setHeader(c.name || 'Client', '#/customers'); };
-  addrAuto($('#cu_address'), $('#cu_city'));
-  bindReferral($('#cu_ref'), async val => { c.referral = val; await DB.put('customers', c); });
-  if ($('#cu_addr')) $('#cu_addr').onclick = $('#cu_dir').onclick = () => openDirections(addrOf(c));
+  <div class="card"><h2>Repeat reminder<span class="count">${due ? (due < Date.now() ? 'was due ' : 'due ') + fmtDate(due) : ''}</span></h2>
+    <div class="payrow"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>${c.interval ? '<button class="btn ghost" id="cu_copy">Copy text</button>' : ''}</div></div>
+  <div class="card"><h2>Messages<span class="count"><a href="#/msgs/${c.id}">See all</a></span></h2>
+    ${texts.length ? texts.slice(0, 3).map(l => `<div class="msgrow"><b>${esc(M[l.k] ? M[l.k].name : ((typeof FollowUps !== 'undefined' && FollowUps.find(l.k)) || {}).name || 'Text')}</b><span class="sub">${new Date(l.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>${l.text ? `<span class="sub clamp">${esc(l.text)}</span>` : ''}</div>`).join('') : '<div class="sub">No texts logged yet.</div>'}</div>
+  <button class="linkbtn" id="cu_view">See what ${esc((c.name || '').split(' ')[0] || 'the client')} sees (client view)</button>`;
+  if ($('#cu_dir')) $('#cu_dir').onclick = () => openDirections(addrOf(c));
+  if ($('#cu_addr')) $('#cu_addr').onclick = () => openDirections(addrOf(c));
+  if ($('#cu_edit')) $('#cu_edit').onclick = () => { renderCustomer.edit = id; renderCustomer(v, id); };
+  if (editing) {
+    $('#cu_done').onclick = () => { renderCustomer.edit = null; renderCustomer(v, id); };
+    $('#cu_tag').onchange = async e => { c.tag = e.target.value || null; await DB.put('customers', c); };
+    $('#cu_del').onclick = async () => {
+      if (!(await confirmAsk(`Delete ${c.name || 'this client'}?${mine.length ? ` Their ${mine.length} job${mine.length === 1 ? '' : 's'} stay in your Jobs and Money history.` : ''}`))) return;
+      for (const j of mine) { j.customerId = 'removed'; await DB.put('jobs', j); }
+      await DB.del('customers', c.id); renderCustomer.edit = null; toast('Client deleted'); nav('#/customers');
+    };
+    // The client record is the one place their info lives: changes flow to their open jobs too.
+    const JOBKEY = { name: 'customer', phone: 'phone', email: 'email', address: 'address', city: 'city' };
+    for (const k of ['name', 'phone', 'email', 'address', 'city', 'vehicle', 'notes']) $('#cu_' + k).onchange = async e => {
+      const old = c[k]; c[k] = e.target.value.trim(); await DB.put('customers', c);
+      if (JOBKEY[k]) for (const j of mine) if (stageIdx(j) < 6 && (!j[JOBKEY[k]] || j[JOBKEY[k]] === old)) { j[JOBKEY[k]] = c[k]; await DB.put('jobs', j); }
+      if (k === 'name') setHeader(c.name || 'Client', '#/customers');
+    };
+    addrAuto($('#cu_address'), $('#cu_city'));
+    bindReferral($('#cu_ref'), async val => { c.referral = val; await DB.put('customers', c); });
+  }
   bindMember(v, c, () => renderCustomer(v, id));
   $('#cu_int').onchange = async e => { c.interval = +e.target.value; await DB.put('customers', c); renderCustomer(v, id); };
-  $('#cu_copy').onclick = () => Platform.copy(reminderText(c, jobs));
+  if ($('#cu_copy')) $('#cu_copy').onclick = () => Platform.copy(reminderText(c, jobs));
   $('#cu_view').onclick = () => previewPortal(c, () => renderCustomer(v, id));
 }
 
@@ -2577,7 +2677,7 @@ function agendaCardHtml(j, compact) {
     <div class="ag-body">
       <a href="#/job/${j.id}" class="ag-title"><b>${esc(j.customer || 'Customer')}</b><span class="sub">${esc([j.vehicle, j.services].filter(Boolean).join(' · '))}</span></a>
       ${j.address || j.city ? `<div class="sub ag-addr"><button class="addr-link" data-dir="${j.id}">${esc(addrOf(j))}</button></div>` : ''}
-      <div class="meta"><span class="pill ${j.status === 'Done' ? 'done' : ''}">${esc(j.status)}</span>${t ? billPill(j) : ''}</div>
+      <div class="meta">${stagePill(j)}${t && stageIdx(j) < 4 ? billPill(j) : ''}</div>
       ${compact ? '' : `<div class="ag-actions">
         ${m ? `<button class="btn ghost" data-dir="${j.id}">Directions</button>` : ''}
         ${j.status !== 'Done' && j.phone ? `<button class="btn ghost" data-omw="${j.id}">On my way</button>` : ''}
@@ -4073,6 +4173,7 @@ async function render() {
   if (h === '#/customers') return renderCustomers(v);
   if (h.startsWith('#/customer/')) return renderCustomer(v, h.split('/')[2]);
   if (h === '#/money') return renderMoney(v);
+  if (h === '#/more') return renderMore(v);
   if (h === '#/services') return renderServices(v);
   if (h.startsWith('#/new/')) return renderEdit(v, null, h.split('/')[2]);
   if (h === '#/schedule') return renderSchedule(v);
@@ -4124,7 +4225,7 @@ async function renderList(v) {
   const row = j => {
     const mine = media.filter(m => m.jobId === j.id), photos = mine.filter(m => m.kind !== 'checklist').length;
     return `<a class="lrow" href="#/job/${j.id}"><span class="lmain"><b>${esc(j.customer || 'New customer')}</b><span class="sub">${esc([j.vehicle, j.services].filter(Boolean).join(' · ') || '—')}</span></span>
-      <span class="lside">${j.time ? `<span class="ltime">${fmtTime(jobStart(j))}</span>` : ''}<span class="ltags">${billPill(j) || `<span class="pill ${j.status === 'Done' ? 'done' : 'muted'}">${esc(j.status)}</span>`}${photos ? `<span class="lcount">${I('camera')}${photos}</span>` : ''}</span></span>
+      <span class="lside">${j.time ? `<span class="ltime">${fmtTime(jobStart(j))}</span>` : ''}<span class="ltags">${stagePill(j)}${photos ? `<span class="lcount">${I('camera')}${photos}</span>` : ''}</span></span>
       <span class="chev">${I('chev')}</span></a>`;
   };
   const custName = id => (jobs.find(j => j.id === id) || {}).customer || '';
@@ -4146,7 +4247,7 @@ async function renderList(v) {
 
 async function renderEdit(v, id, custId, bookDate) {
   const today = toLocalInput(new Date()).slice(0, 10);
-  const j = id ? await DB.get('jobs', id) : { id: uid(), createdAt: Date.now(), status: bookDate && bookDate > today ? 'Scheduled' : 'Arrived', date: bookDate || today, time: bookDate ? '09:00' : toLocalInput(new Date()).slice(11, 16), duration: 3, size: 'M' };
+  const j = id ? await DB.get('jobs', id) : { id: uid(), createdAt: Date.now(), status: 'Scheduled', stage: 'booked', date: bookDate || today, time: bookDate ? '09:00' : toLocalInput(new Date()).slice(11, 16), duration: 3, size: 'M' };
   const allJobs = await DB.all('jobs');
   if (!id && custId) { const c = await DB.get('customers', custId); if (c) { Object.assign(j, { customerId: c.id, customer: c.name, phone: c.phone, email: c.email, address: c.address, city: c.city, vehicle: c.vehicle || '', status: 'Scheduled' });
     const plan = c.membership && c.membership.active && Plans.get().find(p => p.id === c.membership.planId);
@@ -4154,31 +4255,38 @@ async function renderEdit(v, id, custId, bookDate) {
   const knownCustomers = await DB.all('customers');
   setHeader(id ? 'Edit job' : bookDate ? 'Book a job' : 'New job', id ? '#/job/' + id : bookDate ? '#/schedule' : custId ? '#/customer/' + custId : '#/');
   const f = (k, label, type = 'text', ph = '') => `<label class="f" for="f_${k}">${label}</label><input class="t" id="f_${k}" type="${type}" placeholder="${ph}" value="${esc(j[k])}">`;
-  v.innerHTML = `<div class="card">
-    ${f('customer', 'Customer name', 'text', 'e.g. Sarah Miller')}
+  v.innerHTML = `<div class="card"><h2>Client</h2>
+    ${f('customer', 'Name', 'text', 'Start typing to pick a saved client')}
     <datalist id="custList">${knownCustomers.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist>
-    ${f('phone', 'Phone', 'tel', '(555) 555-5555')}
-    ${f('email', 'Email', 'email', 'For invoices (optional)')}
+    <div class="two"><div>${f('phone', 'Phone', 'tel', '(555) 555-5555')}</div><div>${f('email', 'Email', 'email', 'Optional')}</div></div>
+    ${f('address', 'Address', 'text', 'Where the job is')}
+    ${f('city', 'City', 'text', 'e.g. Canton')}
+  </div>
+  <div class="card"><h2>Vehicle &amp; services</h2>
+    ${f('vehicle', 'Vehicle', 'text', 'e.g. 2021 Tahoe, black')}
+    ${f('services', 'Services', 'text', 'e.g. Full interior + Biosweep')}
+    <div class="sub" style="margin-top:6px">You set prices on the job's first step.</div>
+  </div>
+  <div class="card"><h2>When</h2>
     <div class="two"><div>${f('date', 'Date', 'date')}</div><div>${f('time', 'Start', 'time')}</div></div>
     <label class="f" for="f_duration">How long</label>
     <select class="t" id="f_duration">${DURATIONS.map(d => `<option value="${d}" ${(+j.duration || 3) === d ? 'selected' : ''}>${d} hour${d === 1 ? '' : 's'}</option>`).join('')}</select>
     <div class="sub warnline hidden" id="f_clash"></div>
-    ${f('vehicle', 'Vehicle', 'text', 'e.g. 2021 Tahoe, black')}
-    ${f('address', 'Address', 'text', 'Where the job is')}
-    ${f('services', 'Services', 'text', 'e.g. Full interior + Biosweep')}
-    ${f('city', 'City', 'text', 'e.g. Canton')}
-    <label class="f" for="f_status">Status</label>
-    <select class="t" id="f_status">${STATUSES.map(s => `<option ${s === j.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
-    <label class="f" for="f_notes">Notes</label><textarea class="t" id="f_notes" placeholder="Gate code, pet hair, customer requests…">${esc(j.notes)}</textarea>
+    <label class="f" for="f_notes">Job notes</label><textarea class="t" id="f_notes" placeholder="Pet hair, stains, customer requests…">${esc(j.notes)}</textarea>
   </div>
-  <button class="btn block" id="saveJob">${id ? 'Save' : 'Start job'}</button>
+  <button class="btn block" id="saveJob">${id ? 'Save' : 'Book job'}</button>
   ${id ? '<div style="height:10px"></div><button class="btn danger block" id="delJob">Delete job</button>' : ''}`;
   $('#f_customer').setAttribute('list', 'custList');
+  $('#f_customer').addEventListener('change', () => {
+    const c = knownCustomers.find(x => (x.name || '').trim().toLowerCase() === $('#f_customer').value.trim().toLowerCase()); if (!c) return;
+    j.customerId = c.id;
+    for (const k of ['phone', 'email', 'address', 'city', 'vehicle']) if (c[k] && !$('#f_' + k).value) $('#f_' + k).value = c[k];
+  });
   const clash = () => { const probe = { ...j, date: $('#f_date').value, time: $('#f_time').value, duration: +$('#f_duration').value, status: 'Scheduled' }; const o = overlaps(probe, allJobs); const msgs = []; const w = Work.get(); if (probe.date && !Work.isWorkDay(probe.date)) msgs.push('That\'s one of your days off'); else if (probe.time && (probe.time < w.start || toLocalInput(jobEnd(probe)).slice(11, 16) > w.end)) msgs.push('Outside your hours (' + fmtTime(new Date('2000-01-01T' + w.start)) + '–' + fmtTime(new Date('2000-01-01T' + w.end)) + ')'); if (o.length) msgs.push('Overlaps with ' + o.map(x => (x.customer || 'a job') + ' at ' + fmtTime(jobStart(x))).join(', ')); const el = $('#f_clash'); el.classList.toggle('hidden', !msgs.length); el.textContent = msgs.join(' · '); };
   ['f_date', 'f_time', 'f_duration'].forEach(id => $('#' + id).addEventListener('change', clash)); clash();
   addrAuto($('#f_address'), $('#f_city'));
   $('#saveJob').onclick = async () => {
-    for (const k of ['customer', 'phone', 'email', 'date', 'time', 'vehicle', 'address', 'city', 'services', 'status', 'notes']) j[k] = $('#f_' + k).value.trim();
+    for (const k of ['customer', 'phone', 'email', 'date', 'time', 'vehicle', 'address', 'city', 'services', 'notes']) j[k] = $('#f_' + k).value.trim();
     j.duration = +$('#f_duration').value;
     await DB.put('jobs', j);
     await linkCustomer(j);
@@ -4212,64 +4320,129 @@ function areaCard(area, list, all, cloud) {
   </div>`;
 }
 
+/* ---------- Job flow: every job runs through the same six steps ---------- */
+const STAGES = [
+  { k: 'booked', n: 'Booked', st: 'Scheduled', icon: 'calendar' },
+  { k: 'onway', n: 'On the way', st: 'On the way', icon: 'car' },
+  { k: 'checkin', n: 'Check in', st: 'Arrived', icon: 'list' },
+  { k: 'work', n: 'Detailing', st: 'In progress', icon: 'spray' },
+  { k: 'finish', n: 'Finish & pay', st: 'Done', icon: 'dollar' },
+  { k: 'close', n: 'Close out', st: 'Done', icon: 'star' },
+];
+const STATUS_IDX = { 'Scheduled': 0, 'On the way': 1, 'Arrived': 2, 'In progress': 3, 'Done': 4 };
+// 0-5 = the step the job is on, 6 = complete. Jobs saved before steps existed get theirs from status and payment.
+function stageIdx(j) {
+  if (j.stage === 'complete') return 6;
+  const s = j.stage ? STAGES.findIndex(x => x.k === j.stage) : -1;
+  let f = STATUS_IDX[j.status] ?? 0;
+  if (f === 4 && billStatus(j) === 'paid') f = j.stage ? 5 : 6; // old finished + paid jobs count as complete
+  return Math.max(s, f);
+}
+function stageName(j) { const i = stageIdx(j); return i >= 6 ? 'Complete' : STAGES[i].n; }
+async function setStage(job, i) {
+  job.stage = i >= 6 ? 'complete' : STAGES[i].k;
+  job.status = STAGES[Math.min(i, 5)].st;
+  if (i >= 6 && !job.closedAt) job.closedAt = Date.now();
+  await DB.put('jobs', job);
+}
+function stagePill(j) {
+  const i = stageIdx(j), unpaid = i >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
+  if (i >= 6) return unpaid ? `<span class="pill warn">Unpaid ${money(jobTotal(j).total)}</span>` : (billPill(j) || '<span class="pill done">Complete</span>');
+  if (unpaid && i === 5) return `<span class="pill warn">Unpaid ${money(jobTotal(j).total)}</span>`;
+  return `<span class="pill stage s${i}">${esc(STAGES[i].n)}</span>`;
+}
+const jobOpenStep = {};
+
+function stepperHtml(cur, open) {
+  return `<div class="jsteps" role="tablist">${STAGES.map((s, i) => `<button class="jstep ${i < cur ? 'done' : ''} ${i === cur ? 'cur' : ''} ${i === open ? 'open' : ''}" data-step="${i}" role="tab" aria-selected="${i === open}"><i>${i < cur ? I('check') : i + 1}</i><span>${esc(s.n)}</span></button>`).join('')}</div>`;
+}
+function clientMiniHtml(job, c) {
+  const ph = digits(job.phone || (c && c.phone)), name = (c && c.name) || job.customer || 'New client', addr = addrOf(c && addrOf(c) ? c : job);
+  const when = job.date ? new Date(job.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + (job.time ? ' · ' + fmtTime(jobStart(job)) + '–' + fmtTime(jobEnd(job)) : '') : 'No date set';
+  return `<div class="card jobhead">
+    <a class="prow" ${c ? `href="#/customer/${c.id}"` : ''}><span class="avatar">${esc(initials(name))}</span><span class="lmain"><b class="pname">${esc(name)}</b><span class="sub">${esc(job.vehicle || 'Vehicle not set')}</span></span>${c ? `<span class="chev">${I('chev')}</span>` : ''}</a>
+    <div class="jmeta"><span>${I('calendar')}${esc(when)}</span>${job.services ? `<span>${I('spray')}${esc(job.services)}</span>` : ''}${job.notes ? `<span class="jnote">${esc(job.notes)}</span>` : ''}</div>
+    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="#/msgs/${job.customerId || 'p' + ph}">${I('chat')}<span>Text</span></a>` : ''}${addr ? `<button class="qa" id="jobAddr">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/edit/${job.id}">${I('gear')}<span>Edit job</span></a></div>
+  </div>`;
+}
+function textBtn(k, label, primary) { return `<button class="btn ${primary ? '' : 'ghost'}" data-msg="${k}">${I('chat')}${esc(label)}</button>`; }
+function sentAt(job, k) { const l = (job.msgLog || []).filter(x => x.k === k && !x.skipped).pop(); return l ? new Date(l.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
+function todoLine(done, text, sub) { return `<div class="tline ${done ? 'ok' : ''}"><i>${done ? I('check') : ''}</i><span>${text}${sub ? `<span class="sub">${sub}</span>` : ''}</span></div>`; }
+
 async function renderJob(v, id) {
   const job = await DB.get('jobs', id);
   if (!job) { nav('#/'); return; }
   currentJob = job;
   setHeader(job.customer || 'Job', '#/');
+  const c = job.customerId ? await DB.get('customers', job.customerId) : null;
   const all = await DB.byJob(id);
   const checklists = all.filter(m => m.kind === 'checklist').sort((a, b) => a.n - b.n);
   const befores = all.filter(m => m.kind === 'before').sort((a, b) => a.n - b.n);
   const mkts = all.filter(m => m.kind === 'marketing').sort((a, b) => a.n - b.n);
   const cloud = m => m.driveId ? '<span class="cloud" title="In Drive">' + I('check') + '</span>' : '';
-  v.innerHTML = driveBannerHtml() + `
-  <div class="card">
-    <h2>${esc(job.vehicle || 'Vehicle')}<span class="count"><a href="#/edit/${job.id}" style="color:var(--royal)">Edit</a></span></h2>
-    <dl class="info">
-      ${job.services ? `<dt>Services</dt><dd>${esc(job.services)}</dd>` : ''}
-      ${job.price ? `<dt>Price</dt><dd>${esc(job.price)}</dd>` : ''}
-      ${job.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(job.phone)}">${esc(job.phone)}</a></dd>` : ''}
-      ${job.date ? `<dt>When</dt><dd>${new Date(job.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}${job.time ? ', ' + fmtTime(jobStart(job)) + '–' + fmtTime(jobEnd(job)) : ''}</dd>` : ''}
-      ${job.address || job.city ? `<dt>Address</dt><dd><button class="addr-link" id="jobAddr">${esc(addrOf(job))}</button></dd>` : ''}
-      ${job.notes ? `<dt>Notes</dt><dd>${esc(job.notes)}</dd>` : ''}
-    </dl>
-    <label class="f" for="jobStatus">Status</label>
-    <select class="t" id="jobStatus">${STATUSES.map(s => `<option ${s === job.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
-    <button class="btn ghost block" id="custView" style="margin-top:12px">Client view</button>
-  </div>
-
-  ${quoteCardHtml(job)}
-  ${jobCostsHtml(job, await DB.all('expenses'))}
-  ${msgCardHtml(job)}
-
-  <div class="card">
-    <h2>Signed checklist<span class="count">${checklists.length ? checklists.length + ' photo' + (checklists.length > 1 ? 's' : '') : 'Not yet'}</span></h2>
-    ${checklists.length ? `<div class="checklist-grid">${checklists.map(m => `<button class="thumb" data-check="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">SIGNED</span>${cloud(m)}</button>`).join('')}</div>` : ''}
-    <div class="row" style="margin-top:10px"><button class="btn ${checklists.length ? 'ghost' : ''}" id="addChecklist">${checklists.length ? 'Add page' : 'Photo the signed checklist'}</button>${checklists.length ? `<button class="btn" id="sendReport">${job.reportShared ? 'Resend report' : 'Condition report'}</button>` : ''}</div>
-  </div>
-
-  <div class="card">
-    <h2>Marketing photo<span class="count">${mkts.length ? mkts.length + ' photo' + (mkts.length > 1 ? 's' : '') : 'Optional'}</span></h2>
-    <div class="sub">A friendly shot for your story and Nextdoor post: you at work, or a selfie with the car behind you.</div>
-    ${mkts.length ? `<div class="checklist-grid">${mkts.map(m => `<button class="thumb" data-mkt="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">MARKETING</span>${cloud(m)}</button>`).join('')}</div>` : ''}
-    <button class="btn ghost block" id="addMarketing" style="margin-top:10px">${I('camera')}${mkts.length ? 'Add another' : 'Add marketing photo'}</button>
-  </div>
-
-  ${['interior', 'exterior'].map(area => areaCard(area, befores.filter(b => areaOf(b) === area), all, cloud)).join('')}
-  <div class="card">
-    <h2>Close out<span class="count">${pairsOf(all).length} pairs ready</span></h2>
-    <a class="btn alt block" style="margin-top:10px;text-decoration:none" href="#/close/${job.id}">${job.drafts ? 'Open post drafts' : 'Close out & build posts'}</a>
-  </div>`;
-  $('#jobStatus').onchange = async e => { job.status = e.target.value; await DB.put('jobs', job); };
-  if ($('#jobAddr')) $('#jobAddr').onclick = () => openDirections(addrOf(job));
-  bindQuote(v, job);
-  bindMsgs(v, job);
-  bindJobCosts(v, job);
-  $('#addChecklist').onclick = () => { const p = $('#pickChecklist'); p.value = ''; p.click(); };
-  $('#addMarketing').onclick = () => { const p = $('#pickMarketing'); p.value = ''; p.click(); };
-  v.querySelectorAll('[data-mkt]').forEach(b => b.onclick = () => Viewer.openSingle(job, mkts.find(x => x.id === b.dataset.mkt)));
+  const cur = stageIdx(job), open = jobOpenStep[id] ?? Math.min(cur, 5);
+  const t = jobTotal(job), paid = billStatus(job) === 'paid';
+  const missingAfters = befores.filter(b => !latestAfter(all, b.id)).length;
+  const exps = await DB.all('expenses');
+  const photoCards = () => ['interior', 'exterior'].map(area => areaCard(area, befores.filter(b => areaOf(b) === area), all, cloud)).join('');
+  const next = (label, alt) => open === cur && cur < 6 ? `<button class="btn ${alt ? 'alt' : ''} block nextstep" id="nextStep">${label}${I('chev')}</button>` : '';
+  const body = [
+    // 1. Booked
+    () => `<div class="steplist">${todoLine(t.total, 'Services and price set', t.total ? money(t.total) : 'Add them below')}${todoLine(job.approval || job.quoteSentAt, 'Quote sent or approved', job.approval ? 'Approved by ' + esc(job.approval.name) : job.quoteSentAt ? 'Sent' : 'Optional')}${todoLine(sentAt(job, 'confirm'), 'Booking confirmed with client', sentAt(job, 'confirm') || 'Optional')}</div>
+      ${quoteCardHtml(job, 'quote')}
+      <div class="row">${textBtn('confirm', 'Text booking confirmed')}</div>
+      ${next('Head out')}`,
+    // 2. On the way
+    () => `<div class="steplist">${todoLine(sentAt(job, 'omw'), 'Let the client know you\'re coming', sentAt(job, 'omw') ? 'Sent ' + sentAt(job, 'omw') : '')}</div>
+      <div class="row">${textBtn('omw', 'On my way', true)}${textBtn('late', 'Running late')}</div>
+      ${addrOf(job) ? `<button class="btn ghost block" id="stepDir" style="margin-top:8px">${I('nav')}Directions to ${esc(addrOf(job))}</button>` : ''}
+      ${next('I\'m here, check in')}`,
+    // 3. Check in
+    () => `<div class="steplist">${todoLine(checklists.length, 'Walk-around and signed checklist', checklists.length ? checklists.length + ' page' + (checklists.length > 1 ? 's' : '') : '')}${todoLine(befores.length, 'Before photos', befores.length ? befores.length + ' taken' : '')}</div>
+      <div class="row">${textBtn('here', 'Text "I\'m here"')}</div>
+      <div class="card sub-card"><h2>Signed checklist<span class="count">${checklists.length ? checklists.length + ' photo' + (checklists.length > 1 ? 's' : '') : 'Not yet'}</span></h2>
+        ${checklists.length ? `<div class="checklist-grid">${checklists.map(m => `<button class="thumb" data-check="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">SIGNED</span>${cloud(m)}</button>`).join('')}</div>` : ''}
+        <div class="row" style="margin-top:10px"><button class="btn ${checklists.length ? 'ghost' : ''}" id="addChecklist">${I('camera')}${checklists.length ? 'Add page' : 'Photo the checklist'}</button>${checklists.length ? `<button class="btn ghost" id="sendReport">${job.reportShared ? 'Resend report' : 'Send condition report'}</button>` : ''}</div></div>
+      ${photoCards()}
+      <button class="linkbtn" data-step="0">Client added something? Edit services and price</button>
+      ${next('Start detailing')}`,
+    // 4. Detailing
+    () => `<div class="steplist">${todoLine(befores.length && !missingAfters, 'After photo for every before', befores.length ? (missingAfters ? missingAfters + ' still missing' : 'All matched') : 'No befores taken')}</div>
+      ${photoCards()}
+      <details class="fold"><summary>Costs &amp; miles for this job</summary>${jobCostsHtml(job, exps)}</details>
+      ${next('Done detailing, final walk-through')}`,
+    // 5. Finish & pay
+    () => `<div class="steplist">${todoLine(sentAt(job, 'done'), 'Tell the client it\'s ready', sentAt(job, 'done') ? 'Sent ' + sentAt(job, 'done') : '')}${todoLine(paid, 'Get paid', paid ? 'Paid via ' + esc(job.billing.method) : t.total ? money(balanceDue(job)) + ' due' : 'No price set')}</div>
+      <div class="row">${textBtn('done', 'Text "Finished + pay"', !paid)}</div>
+      ${quoteCardHtml(job, 'pay')}
+      ${open === cur && cur === 4 ? (paid ? next('Close out the job', true) : `<button class="linkbtn" id="payLater">They'll pay later, close out anyway</button>`) : ''}`,
+    // 6. Close out
+    () => `<div class="steplist">${todoLine(sentAt(job, 'review'), 'Ask for a Google review', sentAt(job, 'review') ? 'Sent ' + sentAt(job, 'review') : '')}${todoLine(c && (c.interval || (c.membership && c.membership.active)), 'Next visit set', c && c.interval ? 'Every ' + c.interval + ' weeks' : c && c.membership && c.membership.active ? 'Member' : '')}${todoLine(job.drafts && Object.keys(job.drafts).length, 'Posts and website gallery', job.drafts && Object.keys(job.drafts).length ? 'Drafted' : 'Optional')}</div>
+      <div class="row">${textBtn('review', 'Ask for a review', true)}</div>
+      ${c ? `<div class="card sub-card"><h2>Next visit</h2><div class="row"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Remind me every ' + w + ' weeks' : 'No repeat reminder'}</option>`).join('')}</select></div><a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/new/${c.id}">${I('plus')}Book the next visit now</a></div>` : ''}
+      <div class="card sub-card"><h2>Marketing<span class="count">${pairsOf(all).length} before/after pairs</span></h2>
+        ${mkts.length ? `<div class="checklist-grid">${mkts.map(m => `<button class="thumb" data-mkt="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">MARKETING</span>${cloud(m)}</button>`).join('')}</div>` : '<div class="sub">Optional: a shot of you at work or a selfie with the car, for stories and Nextdoor.</div>'}
+        <div class="row" style="margin-top:10px"><button class="btn ghost" id="addMarketing">${I('camera')}${mkts.length ? 'Add photo' : 'Marketing photo'}</button><a class="btn" style="text-decoration:none" href="#/close/${job.id}">${job.drafts ? 'Open posts' : 'Build posts'}</a></div></div>
+      ${open === cur && cur === 5 ? `<button class="btn alt block nextstep" id="nextStep">${I('check')}Mark job complete</button>` : ''}`,
+  ];
+  v.innerHTML = driveBannerHtml() + clientMiniHtml(job, c)
+    + (cur >= 6 ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}${paid ? ' · paid ' + money(job.billing.amount ?? t.total) : t.total ? ' · ' + money(t.total) + ' unpaid' : ''}</span></span></div>` : '')
+    + stepperHtml(cur, open)
+    + `<div class="card steppanel"><div class="stephead"><span class="stepno">Step ${open + 1} of 6</span><h2>${esc(STAGES[open].n)}</h2>${open < cur ? '<span class="pill done">Done</span>' : open === cur ? '<span class="pill">Now</span>' : '<span class="pill muted">Up next</span>'}</div>${body[open]()}</div>`
+    + (job.msgLog && job.msgLog.length ? `<div class="sub center" style="margin:4px 0 12px">${job.msgLog.filter(l => !l.skipped).length} text${job.msgLog.length === 1 ? '' : 's'} sent for this job · <a href="#/msgs/${job.customerId || 'p' + digits(job.phone)}">see all</a></div>` : '');
+  v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { jobOpenStep[id] = +b.dataset.step; renderJob(v, id); });
+  if ($('#nextStep')) $('#nextStep').onclick = async () => { await setStage(job, cur + 1); delete jobOpenStep[id]; if (cur + 1 >= 6) { toast('Job complete'); } renderJob(v, id); window.scrollTo(0, 0); };
+  if ($('#payLater')) $('#payLater').onclick = async () => { if (t.total && billStatus(job) !== 'invoiced') job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: job.billing && job.billing.sentAt || Date.now() }; await setStage(job, 5); delete jobOpenStep[id]; toast('Kept on your Unpaid list'); renderJob(v, id); };
+  if ($('#jobAddr')) $('#jobAddr').onclick = () => openDirections(addrOf(c && addrOf(c) ? c : job));
+  if ($('#stepDir')) $('#stepDir').onclick = () => openDirections(addrOf(job));
+  v.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => openComposer(job, b.dataset.msg, null, null, { onLog: () => renderJob(v, id) }));
+  if ($('#quoteCard')) bindQuote(v, job);
+  if ($('#addChecklist')) $('#addChecklist').onclick = () => { const p = $('#pickChecklist'); p.value = ''; p.click(); };
+  if ($('#addMarketing')) $('#addMarketing').onclick = () => { const p = $('#pickMarketing'); p.value = ''; p.click(); };
   if ($('#sendReport')) $('#sendReport').onclick = () => reportSheet(job);
-  if ($('#custView')) $('#custView').onclick = async () => { const c = job.customerId ? await DB.get('customers', job.customerId) : await linkCustomer(job); if (c) previewPortal(c, () => render()); };
+  if ($('#cu_int') && c) $('#cu_int').onchange = async e => { c.interval = +e.target.value; await DB.put('customers', c); renderJob(v, id); };
+  if ($('#costCard')) bindJobCosts(v, job);
+  v.querySelectorAll('[data-mkt]').forEach(b => b.onclick = () => Viewer.openSingle(job, mkts.find(x => x.id === b.dataset.mkt)));
   v.querySelectorAll('[data-shoot]').forEach(b => b.onclick = () => takeBefores(job, b.dataset.mode, b.dataset.shoot));
   v.querySelectorAll('[data-upload]').forEach(b => b.onclick = () => { currentArea = b.dataset.upload; const p = $('#pickBefore'); p.value = ''; p.click(); });
   v.querySelectorAll('[data-shot]').forEach(b => b.onclick = () => Viewer.openShot(job, befores.find(x => x.id === b.dataset.shot)));
@@ -4348,6 +4521,8 @@ const Scout = {
   newCount() { return this.items.filter(i => i.status === 'new').length; },
 };
 function updateScoutBadge() {
+  const m = document.querySelector('#tabs [data-tab="more"]');
+  if (m) { let d = m.querySelector('.tdot'); if (Scout.newCount() && !d) { d = document.createElement('span'); d.className = 'tdot'; m.appendChild(d); } else if (!Scout.newCount() && d) d.remove(); }
   const a = document.querySelector('#tabs [data-tab="scout"]'); if (!a) return;
   let b = a.querySelector('.tbadge'); const n = Scout.newCount();
   if (!n) { if (b) b.remove(); return; }
@@ -4881,7 +5056,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-16.1';
+const APP_VERSION = '2026-12-18.2';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
@@ -4902,7 +5077,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 /* ---------- boot ---------- */
 setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2500);
 setTimeout(pollTexts, 1500);
-$('#tabs').innerHTML = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['messages', 'chat', 'Messages', '#/messages'], ['scout', 'radar', 'Scout', '#/scout'], ['customers', 'users', 'Clients', '#/customers'], ['products', 'spray', 'Products', '#/products'], ['network', 'network', 'Network', '#/network'], ['money', 'dollar', 'Money', '#/money']].map(([k, ic, n, h]) => `<a href="${h}" data-tab="${k}">${I(ic)}<span>${n}</span></a>`).join('');
+$('#tabs').innerHTML = TAB_LIST.map(([k, ic, n, h, cls]) => `<a href="${h}" data-tab="${k}" class="${cls || ''}">${I(ic)}<span>${n}</span></a>`).join('');
 $('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
 if (/^#\/scout(\/setup)?$/.test(location.hash)) { ROUTE = location.hash; history.replaceState(null, '', location.pathname); } // opened from a notification
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.nav) nav(e.data.nav); });
