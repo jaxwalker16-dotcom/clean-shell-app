@@ -274,6 +274,10 @@ main{padding-bottom:calc(var(--safe-b) + 150px)}
 .bubble span{display:block;font-size:10.5px;opacity:.6;margin-top:3px;text-align:right}
 .bubble.in{align-self:flex-start;background:var(--card);border:1px solid rgba(255,255,255,.07);border-bottom-left-radius:6px}
 .bubble.out{align-self:flex-end;background:var(--sky);color:var(--navy);border-bottom-right-radius:6px}
+.mt-item{align-items:flex-start}.mt-main{min-width:0;flex:1}.mt-prev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}.mt-n{font-size:11.5px;color:var(--sky);font-weight:600}
+.mt-head{align-self:center;font-size:13px;color:var(--mute);margin:2px 0 6px;text-align:center}.mt-head a{color:var(--sky)}
+.mt-tag{display:block;font-style:normal;font-size:11px;font-weight:700;opacity:.7;margin-bottom:3px}
+.mt-log{align-self:center;display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mute);margin:4px 0}.mt-log svg{width:13px;height:13px;color:#8FD1AB}
 .daysep{align-self:center;font-size:12px;color:var(--mute);margin:10px 0 4px}
 .composer{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 12px calc(var(--safe-b) + 10px);background:rgba(7,28,47,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.07)}
 .composer .msgbtns{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
@@ -2001,7 +2005,7 @@ async function renderCustomer(v, id) {
   const f = (k, label, type = 'text') => `<label class="f" for="cu_${k}">${label}</label><input class="t" id="cu_${k}" type="${type}" value="${esc(c[k])}">`;
   const ph = digits(c.phone), first = (c.name || '').split(' ')[0] || 'client';
   v.innerHTML = `<div class="card profile"><div class="prow"><span class="avatar lg">${esc(initials(c.name))}</span><span class="lmain"><b class="pname">${esc(c.name || 'Client')}</b><span class="sub">${[ph ? `<a href="tel:${ph}">${esc(fmtPhone(c.phone))}</a>` : '', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''].filter(Boolean).join(' · ') || 'No contact info yet'}</span></span>${tagPill(clientTag(c, mine))}</div>
-    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="${Sms.on() && ph.length === 10 ? '#/chat/' + ph : 'sms:' + ph}">${I('chat')}<span>Text</span></a>` : ''}${c.email ? `<a class="qa" href="mailto:${esc(c.email)}">${I('mail')}<span>Email</span></a>` : ''}${addrOf(c) ? `<button class="qa" id="cu_dir2">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/new/${c.id}">${I('plus')}<span>New job</span></a></div></div>
+    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="#/msgs/${c.id}">${I('chat')}<span>Text</span></a>` : ''}${c.email ? `<a class="qa" href="mailto:${esc(c.email)}">${I('mail')}<span>Email</span></a>` : ''}${addrOf(c) ? `<button class="qa" id="cu_dir2">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/new/${c.id}">${I('plus')}<span>New job</span></a></div></div>
   <div class="stats3"><div><b>${mine.length}</b><span>Visits</span></div><div><b>${money(spend)}</b><span>Lifetime</span></div><div><b>${mine[0] ? fmtDate(jobDate(mine[0])) : '–'}</b><span>Last visit</span></div></div>
   ${addrOf(c) ? `<div class="card addrbar"><span class="pinic">${I('pin')}</span><span class="lmain"><button class="addr-link" id="cu_addr">${esc(addrOf(c))}</button>${c.referral ? `<span class="sub">Found you via ${esc(c.referral)}</span>` : ''}</span><button class="chip on" id="cu_dir">Directions</button></div>` : ''}
   <div class="card" id="cu_tagcard"><h2>Status<span class="count">${tagPill(clientTag(c, mine))}</span></h2>
@@ -2012,7 +2016,7 @@ async function renderCustomer(v, id) {
     <select class="t" id="cu_int" style="margin-top:10px">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="cu_copy">Copy reminder text</button><a class="btn" style="text-decoration:none" href="#/new/${c.id}">New job</a></div>
     <button class="btn ghost block" id="cu_view" style="margin-top:8px">Client view</button>
-    ${Sms.on() && digits(c.phone).length === 10 ? `<a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/chat/${digits(c.phone)}">Text ${esc((c.name || '').split(' ')[0] || 'customer')}</a>` : ''}
+    <a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/msgs/${c.id}">Messages with ${esc((c.name || '').split(' ')[0] || 'client')}</a>
   </div>
   <div class="card"><h2>History<span class="count"><a href="#/new/${c.id}">+ Add job</a></span></h2>${mine.length ? mine.map(j => `<a class="hist" href="#/job/${j.id}"><span><b>${esc(j.vehicle || 'Vehicle')}</b><span class="sub">${fmtDate(jobDate(j))}${j.services ? ' · ' + esc(j.services) : ''}</span></span>${billPill(j)}</a>`).join('') : '<div class="sub">No visits yet.</div>'}</div>
   <div class="card"><h2>Details</h2>${f('name', 'Name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('address', 'Address')}${f('city', 'City')}${f('vehicle', 'Vehicle')}
@@ -2222,14 +2226,13 @@ function msgCardHtml(job) {
     <h2>Messages<span class="count">${job.phone ? esc(job.phone) : 'No phone yet'}</span></h2>
     <div class="msgbtns scrollx">${Object.entries(M).filter(([k]) => !AUTO_ONLY.includes(k)).map(([k, m]) => `<button class="chip" data-msg="${k}">${esc(m.name)}</button>`).join('')}</div>
     ${log.length ? `<div class="msglog">${log.slice(0, 6).map(l => `<div><span>${I('check')}${esc(M[l.k] ? M[l.k].name : ((FollowUps.find(l.k) || {}).name || 'Follow-up'))}</span><span class="sub">${new Date(l.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span></div>`).join('')}</div>` : ''}
-    ${Sms.on() && digits(job.phone).length === 10 ? `<a class="btn ghost block" style="text-decoration:none;margin-top:12px" href="#/chat/${digits(job.phone)}">Open conversation</a>`
-      : ''}
+    ${job.customerId || digits(job.phone).length === 10 ? `<a class="btn ghost block" style="text-decoration:none;margin-top:12px" href="#/msgs/${job.customerId || 'p' + digits(job.phone)}">All messages with ${esc(((job.customer || '').trim().split(/\s+/)[0]) || 'this client')}</a>` : ''}
   </div>`;
 }
 function bindMsgs(v, job) {
   v.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => openComposer(job, b.dataset.msg));
 }
-function openComposer(job, k, bodyOverride, link) {
+function openComposer(job, k, bodyOverride, link, opts = {}) {
   const M = Msgs.get(), fr = typeof FollowUps !== 'undefined' && !M[k] ? FollowUps.find(k) : null, m = M[k] || { name: fr ? fr.name : 'Message', text: fr ? fr.text : '' }, needsEta = k === 'omw' || k === 'late';
   if (link) { job.portalLink = link; if (job.id) DB.put('jobs', job); }
   let eta = Settings.get().lastEta || '20 min';
@@ -2253,16 +2256,27 @@ function openComposer(job, k, bodyOverride, link) {
   };
   const close = () => { sheet.classList.remove('on'); sheet.innerHTML = ''; };
   const logIt = async () => {
-    job.msgLog = [...(job.msgLog || []), { k, at: Date.now(), date: job.date }];
+    const entry = { k, at: Date.now(), date: job.date, text: ($('#sh_text') || {}).value || '' };
+    if (!job.id) { await logToCustomer(job, entry); if (opts.onLog) opts.onLog(); return; }
+    job.msgLog = [...(job.msgLog || []), entry];
     if (k === 'omw' && (job.status === 'Scheduled')) job.status = 'On the way';
     if (k === 'here' && ['Scheduled', 'On the way'].includes(job.status)) job.status = 'Arrived';
     if (k === 'done' && billStatus(job) !== 'paid' && jobTotal(job).total) job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: Date.now() };
     if (job.id) await DB.put('jobs', job);
     const c = $('#msgCard'); if (c) { c.outerHTML = msgCardHtml(job); bindMsgs($('#view'), job); }
     const st = $('#jobStatus'); if (st) st.value = job.status;
+    if (opts.onLog) opts.onLog();
   };
   sheet.onclick = e => { if (e.target === sheet) close(); };
   draw(); sheet.classList.add('on');
+}
+// A text sent to a client with no saved job is kept on the client record.
+async function logToCustomer(job, entry) {
+  const cs = await DB.all('customers'), d = digits(job.phone);
+  const c = cs.find(x => x.id === job.customerId) || (d.length === 10 && cs.find(x => digits(x.phone) === d));
+  if (!c) return;
+  c.msgLog = [...(c.msgLog || []), entry];
+  await DB.put('customers', c);
 }
 function msgSettingsHtml() {
   const s = Settings.get(), M = Msgs.get();
@@ -2318,7 +2332,7 @@ function inboxHtml(custs) {
   const list = Object.entries(Sms.cache).sort((a, b) => b[1].lastAt - a[1].lastAt).slice(0, 6);
   return `<div class="card"><h2>Texts<span class="count">${Sms.number ? esc(Sms.number) : ''}</span></h2>${list.length ? list.map(([d, t]) => {
     const c = custs.find(x => digits(x.phone) === d), unread = t.lastInAt > (r[d] || 0);
-    return `<a class="hist" href="#/chat/${d}"><span><b>${unread ? '<i class="dot"></i>' : ''}${esc(c ? c.name : t.phone)}</b><span class="sub">${t.lastDir === 'out' ? 'You: ' : ''}${esc(t.last)}</span></span><span class="sub">${fmtDate(t.lastAt)}</span></a>`;
+    return `<a class="hist" href="#/msgs/${c ? c.id : 'p' + d}"><span><b>${unread ? '<i class="dot"></i>' : ''}${esc(c ? c.name : t.phone)}</b><span class="sub">${t.lastDir === 'out' ? 'You: ' : ''}${esc(t.last)}</span></span><span class="sub">${fmtDate(t.lastAt)}</span></a>`;
   }).join('') : '<div class="sub">No texts yet. Messages you send from a job show up here, and so do replies.</div>'}</div>`;
 }
 
@@ -2327,7 +2341,7 @@ async function renderChat(v, d) {
   clearInterval(chatTimer);
   const c = await customerByPhone(d);
   const jobs = c ? custJobs(c, await DB.all('jobs')) : [];
-  const job = jobs[0] || { customer: c && c.name, phone: d, vehicle: '' };
+  const job = jobs[0] || { customer: c && c.name, customerId: c && c.id, phone: d, vehicle: '' };
   setHeader(c ? c.name : '+1 ' + d, c ? '#/customer/' + c.id : '#/customers');
   v.innerHTML = `<div class="chat" id="chatList"><div class="sub" style="text-align:center;padding:20px">Loading…</div></div>
     <div class="composer">
@@ -2348,14 +2362,19 @@ async function renderChat(v, d) {
   chatTimer = setInterval(() => { if (!document.hidden && ROUTE_IS('#/chat/' + d)) load(); else if (!ROUTE_IS('#/chat/' + d)) clearInterval(chatTimer); }, 6000);
   const ta = $('#chatText');
   ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; };
-  v.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { ta.value = fillMsg(Msgs.get()[b.dataset.tpl].text, job, Settings.get().lastEta); ta.oninput(); ta.focus(); });
+  let tplKey = null;
+  v.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { tplKey = b.dataset.tpl; ta.value = fillMsg(Msgs.get()[b.dataset.tpl].text, job, Settings.get().lastEta); ta.oninput(); ta.focus(); });
   $('#chatSend').onclick = async () => {
     const body = ta.value.trim(); if (!body) return;
     const btn = $('#chatSend'); btn.disabled = true;
-    try { await Sms.send(d, body); ta.value = ''; ta.oninput(); await load(); }
+    try { await Sms.send(d, body); await logSend(job, tplKey || 'custom', body); tplKey = null; ta.value = ''; ta.oninput(); await load(); }
     catch (e) { toast(e.message, 4000); }
     btn.disabled = false;
   };
+}
+async function logSend(job, k, text) {
+  const entry = { k, at: Date.now(), date: job.date, text, sms: true };
+  if (job.id) { job.msgLog = [...(job.msgLog || []), entry]; await DB.put('jobs', job); } else await logToCustomer(job, entry);
 }
 function ROUTE_IS(h) { return (typeof ROUTE !== 'undefined' ? ROUTE : location.hash) === h; }
 
@@ -2784,26 +2803,106 @@ async function renderExpenses(v) {
   };
 }
 
-/* Messages tab */
-function msgActivity(jobs) {
-  const M = Msgs.get(), out = [];
-  for (const j of jobs) for (const l of j.msgLog || []) out.push({ j, l, name: M[l.k] ? M[l.k].name : ((FollowUps.find(l.k) || {}).name || 'Follow-up') });
-  return out.sort((a, b) => b.l.at - a.l.at);
+/* Messages tab: one block per client, holding every text sent through the CRM */
+function msgName(M, k) { return M[k] ? M[k].name : ((FollowUps.find(k) || {}).name || 'Follow-up'); }
+function msgWhen(t) { return new Date(t).toDateString() === new Date().toDateString() ? new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : fmtDate(t); }
+// Groups every logged send (on jobs and on client records) and every business-number thread by client.
+function msgGroups(cs, jobs, threads) {
+  const M = Msgs.get(), g = new Map();
+  const byPhone = d => d.length === 10 ? cs.find(c => digits(c.phone) === d) : null;
+  const group = (c, d, name) => {
+    const key = c ? c.id : d.length === 10 ? 'p' + d : 'n' + String(name || 'customer').toLowerCase().trim();
+    if (!g.has(key)) g.set(key, { key, cust: c || null, name: c ? c.name : name || (d ? '+1 ' + d : 'Customer'), phone: c ? c.phone : d, jobs: [], log: [], thread: null });
+    return g.get(key);
+  };
+  for (const c of cs) if ((c.msgLog || []).some(l => !l.skipped)) { const x = group(c, digits(c.phone)); for (const l of c.msgLog) if (!l.skipped) x.log.push({ ...l, name: msgName(M, l.k) }); }
+  for (const j of jobs) {
+    if (!(j.msgLog || []).some(l => !l.skipped)) continue;
+    const d = digits(j.phone), c = cs.find(x => x.id === j.customerId) || byPhone(d);
+    const x = group(c, d, j.customer); x.jobs.push(j);
+    for (const l of j.msgLog) if (!l.skipped) x.log.push({ ...l, name: msgName(M, l.k), jobId: j.id, vehicle: j.vehicle });
+  }
+  for (const [d, t] of Object.entries(threads || {})) group(byPhone(d), d, t.phone).thread = t;
+  for (const x of g.values()) {
+    x.log.sort((a, b) => a.at - b.at); x.lastLog = x.log[x.log.length - 1];
+    x.lastAt = Math.max(x.lastLog ? x.lastLog.at : 0, x.thread ? x.thread.lastAt || 0 : 0);
+  }
+  return [...g.values()].sort((a, b) => b.lastAt - a.lastAt);
 }
 async function renderMessages(v) {
   currentJob = null; setHeader('Messages', null); tabbar('messages');
   const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
   if (Sms.on()) { try { await Sms.threads(); } catch {} updateTextBadge(); }
-  const act = msgActivity(jobs).slice(0, 25);
-  const r = Sms.readMap();
-  const threads = Object.entries(Sms.cache).sort((a, b) => b[1].lastAt - a[1].lastAt);
-  v.innerHTML = `${Sms.on() ? `<div class="card"><h2>Conversations<span class="count">${Sms.number ? esc(Sms.number) : ''}</span></h2>${threads.length ? threads.map(([d, t]) => {
-      const c = cs.find(x => digits(x.phone) === d), unread = t.lastInAt > (r[d] || 0);
-      return `<a class="hist" href="#/chat/${d}"><span><b>${unread ? '<i class="dot"></i>' : ''}${esc(c ? c.name : t.phone)}</b><span class="sub">${t.lastDir === 'out' ? 'You: ' : ''}${esc(t.last)}</span></span><span class="sub">${fmtDate(t.lastAt)}</span></a>`;
-    }).join('') : '<div class="sub">No conversations yet.</div>'}</div>`
-    : ''}
-  <div class="card"><h2>Recent sends</h2>${act.length ? act.map(({ j, l, name }) => `<a class="hist" href="#/job/${j.id}"><span><b>${esc(j.customer || 'Customer')}</b><span class="sub">${esc(name)} · ${esc(j.vehicle || '')}</span></span><span class="sub">${new Date(l.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></a>`).join('') : '<div class="sub">No messages yet.</div>'}</div>`;
+  const r = Sms.readMap(), groups = msgGroups(cs, jobs, Sms.on() ? Sms.cache : null);
+  v.innerHTML = `<div class="card"><h2>Clients<span class="count">${Sms.on() && Sms.number ? esc(Sms.number) : ''}</span></h2>${groups.length ? groups.map(x => {
+    const t = x.thread, l = x.lastLog, unread = t && t.lastInAt > (r[digits(x.phone)] || 0), n = x.log.length;
+    const fromThread = t && (!l || (t.lastAt || 0) > l.at + 1000);
+    const preview = fromThread ? (t.lastDir === 'out' ? 'You: ' : '') + (t.last || '') : l.name + (l.text ? ': ' + l.text : '');
+    return `<a class="hist mt-item" href="#/msgs/${encodeURIComponent(x.key)}"><span class="mt-main"><b>${unread ? '<i class="dot"></i>' : ''}${esc(x.name || 'Customer')}</b><span class="sub mt-prev">${esc(preview)}</span></span><span class="mt-side"><span class="sub">${msgWhen(x.lastAt)}</span>${n ? `<span class="mt-n">${n} sent</span>` : ''}</span></a>`;
+  }).join('') : '<div class="sub">Nothing sent yet. Every saved text you send from a job shows up here, one block per client.</div>'}</div>`;
   headerAdd(() => pickCustomerSheet(cs, jobs), 'New message');
+}
+// One client's full history: every saved text you tapped and sent, plus replies when business texting is on.
+async function renderMsgThread(v, key) {
+  clearInterval(chatTimer);
+  const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
+  const c = cs.find(y => y.id === key) || null;
+  const x = msgGroups(cs, jobs, Sms.on() ? Sms.cache : null).find(g => g.key === key)
+    || { key, cust: c, name: c ? c.name : key[0] === 'p' ? '+1 ' + key.slice(1) : 'Client', phone: c ? c.phone : key[0] === 'p' ? key.slice(1) : '', jobs: [], log: [] };
+  const d = digits(x.phone), canSms = Sms.on() && d.length === 10;
+  const cjobs = c ? custJobs(c, jobs) : x.jobs.slice().sort((a, b) => jobDate(b) - jobDate(a));
+  const job = cjobs[0] || { customer: x.name, customerId: c ? c.id : undefined, phone: x.phone, vehicle: '' };
+  const first = esc(((x.name || '').trim().split(/\s+/)[0]) || 'client');
+  setHeader(x.name || 'Client', '#/messages');
+  v.innerHTML = `<div class="chat" id="chatList"><div class="sub" style="text-align:center;padding:20px">Loading…</div></div>
+    <div class="composer">
+      <div class="msgbtns scrollx" style="margin:0 0 8px">${Object.entries(Msgs.get()).filter(([k]) => !AUTO_ONLY.includes(k)).map(([k, m]) => `<button class="chip" data-tpl="${k}">${esc(m.name)}</button>`).join('')}</div>
+      ${canSms ? `<div class="compose-row"><textarea class="t" id="chatText" rows="1" placeholder="Text ${first}"></textarea><button class="btn" id="chatSend" aria-label="Send">Send</button></div>` : ''}
+    </div>`;
+  const list = $('#chatList');
+  const tag = l => `${l.auto ? 'Auto · ' : ''}${esc(l.name)}${l.vehicle ? ' · ' + esc(l.vehicle) : ''}`;
+  const draw = (log, msgs) => {
+    const used = new Set(), items = [];
+    for (const m of msgs) {
+      let l = null;
+      if (m.dir === 'out') { const i = log.findIndex((e, n) => !used.has(n) && e.text && e.text.trim() === String(m.body || '').trim() && Math.abs(e.at - m.at) < 300000); if (i >= 0) { used.add(i); l = log[i]; } }
+      items.push({ at: m.at, m, l });
+    }
+    log.forEach((l, n) => { if (!used.has(n)) items.push({ at: l.at, l }); });
+    items.sort((a, b) => a.at - b.at);
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+    const head = `<div class="mt-head">${c ? `<a href="#/customer/${c.id}">Client page</a>` : ''}${c && x.phone ? ' · ' : ''}${x.phone ? esc(x.phone) : ''}${x.log.length ? ` · ${x.log.length} sent through the CRM` : ''}</div>`;
+    list.innerHTML = head + (items.length ? items.map((it, i) => {
+      const day = new Date(it.at).toDateString(), prev = i && new Date(items[i - 1].at).toDateString();
+      const sep = day !== prev ? `<div class="daysep">${new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</div>` : '';
+      const time = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const body = it.m ? it.m.body : it.l.text;
+      if (!body) return `${sep}<div class="mt-log">${I('check')}Sent “${tag(it.l)}” · ${time}</div>`;
+      const dir = it.m ? it.m.dir : 'out';
+      return `${sep}<div class="bubble ${dir}">${it.l ? `<em class="mt-tag">${tag(it.l)}</em>` : ''}${esc(body).replace(/\n/g, '<br>')}<span>${time}</span></div>`;
+    }).join('') : `<div class="sub" style="text-align:center;padding:20px">Nothing sent to ${first} yet. Tap a saved text below.</div>`);
+    if (atBottom || !draw.once) { list.scrollTop = list.scrollHeight; window.scrollTo(0, document.body.scrollHeight); draw.once = true; }
+  };
+  const load = async () => {
+    let msgs = [];
+    if (canSms) { try { msgs = (await Sms.thread(d)).messages || []; Sms.markRead(d); } catch (e) { toast(e.message, 3000); } }
+    const g = msgGroups(await DB.all('customers'), await DB.all('jobs'), null).find(y => y.key === key);
+    draw(g ? g.log : [], msgs);
+  };
+  await load();
+  if (canSms) chatTimer = setInterval(() => { if (!document.hidden && ROUTE_IS('#/msgs/' + key)) load(); else if (!ROUTE_IS('#/msgs/' + key)) clearInterval(chatTimer); }, 6000);
+  if (!canSms) { v.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => openComposer(job, b.dataset.tpl, null, null, { onLog: load })); return; }
+  const ta = $('#chatText');
+  let tplKey = null;
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; };
+  v.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { tplKey = b.dataset.tpl; ta.value = fillMsg(Msgs.get()[tplKey].text, job, Settings.get().lastEta); ta.oninput(); ta.focus(); });
+  $('#chatSend').onclick = async () => {
+    const body = ta.value.trim(); if (!body) return;
+    const btn = $('#chatSend'); btn.disabled = true;
+    try { await Sms.send(d, body); await logSend(job, tplKey || 'custom', body); tplKey = null; ta.value = ''; ta.oninput(); await load(); }
+    catch (e) { toast(e.message, 4000); }
+    btn.disabled = false;
+  };
 }
 function pickCustomerSheet(cs, jobs) {
   const sheet = $('#sheet');
@@ -2812,9 +2911,7 @@ function pickCustomerSheet(cs, jobs) {
     sheet.querySelector('#pk_list').innerHTML = list.map(c => `<button class="hist exrow" data-pick="${c.id}"><span><b>${esc(c.name || 'Customer')}</b><span class="sub">${esc(c.phone || 'No phone')}</span></span>${I('chev')}</button>`).join('') || '<div class="sub" style="padding:10px 0">No matches. Customers are added when you start a job.</div>';
     sheet.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
       const c = cs.find(x => x.id === b.dataset.pick); sheet.classList.remove('on');
-      if (Sms.on() && digits(c.phone).length === 10) { nav('#/chat/' + digits(c.phone)); return; }
-      const j = custJobs(c, jobs)[0] || { customer: c.name, phone: c.phone, vehicle: '' };
-      openComposer(j, 'custom');
+      nav('#/msgs/' + c.id);
     });
   };
   sheet.innerHTML = `<div class="sheet-box"><div class="sheet-head"><b>New message</b><button class="x" id="pk_x" aria-label="Close">${I('x')}</button></div>
@@ -3971,6 +4068,7 @@ async function render() {
   document.querySelectorAll('.fab').forEach(f => f.remove());
   tabbar(null); headerAdd(null);
   if (h.startsWith('#/chat/')) return renderChat(v, h.split('/')[2]);
+  if (h.startsWith('#/msgs/')) return renderMsgThread(v, decodeURIComponent(h.split('/')[2]));
   if (h === '#/customers') return renderCustomers(v);
   if (h.startsWith('#/customer/')) return renderCustomer(v, h.split('/')[2]);
   if (h === '#/money') return renderMoney(v);
