@@ -2582,9 +2582,15 @@ function addrAuto(inp, cityInp) {
 }
 
 // Referral sources (editable list)
-const DEFAULT_REFERRALS = ['Google', 'Instagram', 'Facebook', 'TikTok', 'Nextdoor', 'Cherokee Connect', 'Friend or family', 'Repeat client', 'Saw the truck', 'Website', 'Online booking', 'Dealership', 'Other'];
+const DEFAULT_REFERRALS = ['Google', 'Instagram', 'Facebook', 'TikTok', 'Nextdoor', 'Cherokee Connect', 'PowerCore', 'Friend or family', 'Repeat client', 'Saw the truck', 'Website', 'Online booking', 'Dealership', 'Other'];
 const Referrals = {
-  get() { const r = Settings.get().referrals; return Array.isArray(r) ? r : DEFAULT_REFERRALS.slice(); },
+  get() {
+    const st = Settings.get(), r = st.referrals;
+    if (!Array.isArray(r)) return DEFAULT_REFERRALS.slice();
+    // One-time: add PowerCore (Jax's networking group) to a list he already customized.
+    if (!st.addedPowerCore) { const out = r.includes('PowerCore') ? r : [...r.slice(0, r.indexOf('Cherokee Connect') + 1 || r.length), 'PowerCore', ...r.slice(r.indexOf('Cherokee Connect') + 1 || r.length)]; Settings.set({ referrals: out, addedPowerCore: true }); return out; }
+    return r;
+  },
   set(r) { Settings.set({ referrals: r.map(x => String(x).trim()).filter(Boolean) }); },
 };
 function referralOptions(val) {
