@@ -764,7 +764,7 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .morerow .mic{width:34px;height:34px;border-radius:10px;background:rgba(175,216,255,.12);color:var(--sky);display:flex;align-items:center;justify-content:center;flex:none;margin-right:2px}.morerow .mic svg{width:19px;height:19px}
 .morerow .pill{margin-right:6px}
 .group+.group{margin-top:14px}
-@media (min-width:1100px){.tabs a.desk{display:flex!important}.tabs a.phone{display:none!important}}
+/* Desktop sidebar uses the same 5 tabs as the phone */
 .profile .prow,.jobhead .prow{border-top:0!important;padding-top:0}
 .qacts{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))!important;gap:6px!important}
 .steppanel input.t:disabled{background:transparent;border-color:transparent;padding-left:0;opacity:1;color:var(--shell)}
@@ -5098,7 +5098,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-19.2';
+const APP_VERSION = '2026-12-19.3';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
