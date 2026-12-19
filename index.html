@@ -1850,7 +1850,9 @@ async function linkCustomer(job) {
 }
 async function ensureCustomers() { for (const j of await DB.all('jobs')) if (!j.customerId && (j.customer || j.phone)) await linkCustomer(j); }
 function custJobs(c, jobs) { return jobs.filter(j => j.customerId === c.id).sort((a, b) => jobDate(b) - jobDate(a)); }
-function nextDue(c, jobs) { if (!c.interval) return null; const mine = custJobs(c, jobs); return mine.length ? jobDate(mine[0]) + c.interval * 7 * DAY : null; }
+// A repeat reminder counts from the client's latest job, or from the day the reminder was turned on if that's later
+// (so turning on "every 13 weeks" for someone last seen in the spring isn't due right away).
+function nextDue(c, jobs) { if (!c.interval) return null; const mine = custJobs(c, jobs), base = Math.max(mine.length ? jobDate(mine[0]) : 0, +c.intervalSince || 0); return base ? base + c.interval * 7 * DAY : null; }
 function reminderText(c, jobs) {
   const last = custJobs(c, jobs)[0], first = (c.name || '').split(' ')[0] || 'there', b = Biz.get();
   const wk = last ? Math.max(1, Math.round((Date.now() - jobDate(last)) / (7 * DAY))) : null;
@@ -2141,7 +2143,7 @@ async function renderCustomer(v, id) {
     bindReferral($('#cu_ref'), async val => { c.referral = val; await DB.put('customers', c); });
   }
   bindMember(v, c, () => renderCustomer(v, id));
-  $('#cu_int').onchange = async e => { c.interval = +e.target.value; await DB.put('customers', c); renderCustomer(v, id); };
+  $('#cu_int').onchange = async e => { c.interval = +e.target.value; c.intervalSince = c.interval ? Date.now() : null; await DB.put('customers', c); renderCustomer(v, id); };
   if ($('#cu_copy')) $('#cu_copy').onclick = () => Platform.copy(reminderText(c, jobs));
   $('#cu_view').onclick = () => previewPortal(c, () => renderCustomer(v, id));
 }
@@ -4456,7 +4458,7 @@ async function renderJob(v, id) {
   if ($('#addChecklist')) $('#addChecklist').onclick = () => { const p = $('#pickChecklist'); p.value = ''; p.click(); };
   if ($('#addMarketing')) $('#addMarketing').onclick = () => { const p = $('#pickMarketing'); p.value = ''; p.click(); };
   if ($('#sendReport')) $('#sendReport').onclick = () => reportSheet(job);
-  if ($('#cu_int') && c) $('#cu_int').onchange = async e => { c.interval = +e.target.value; await DB.put('customers', c); renderJob(v, id); };
+  if ($('#cu_int') && c) $('#cu_int').onchange = async e => { c.interval = +e.target.value; c.intervalSince = c.interval ? Date.now() : null; await DB.put('customers', c); renderJob(v, id); };
   if ($('#costCard')) bindJobCosts(v, job);
   v.querySelectorAll('[data-mkt]').forEach(b => b.onclick = () => Viewer.openSingle(job, mkts.find(x => x.id === b.dataset.mkt)));
   v.querySelectorAll('[data-shoot]').forEach(b => b.onclick = () => takeBefores(job, b.dataset.mode, b.dataset.shoot));
