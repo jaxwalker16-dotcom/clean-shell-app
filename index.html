@@ -770,6 +770,8 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .profile .prow,.jobhead .prow{border-top:0!important;padding-top:0}
 .qacts{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))!important;gap:6px!important}
 .steppanel input.t:disabled{background:transparent;border-color:transparent;padding-left:0;opacity:1;color:var(--shell)}
+.jsvc{display:flex;align-items:flex-start;gap:8px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.jsvc span{flex:1}.jsvc b{color:var(--sky);font-weight:600;font-size:13px}
 </style>
 </head>
 <body>
@@ -925,6 +927,9 @@ const Settings = {
   get() { try { return JSON.parse(localStorage.getItem('cs_settings') || '{}'); } catch { return {}; } },
   set(patch) { const s = { ...this.get(), ...patch }; try { localStorage.setItem('cs_settings', JSON.stringify(s)); } catch {} return s; },
 };
+// Jax's Google review link (Dec 2026). Set once on each device; it can still be changed under Messages settings.
+const REVIEW_LINK = 'https://share.google/V5wOaLSje4sK4fFeB';
+if (!Settings.get().reviewLinkDec2026) Settings.set({ reviewLink: REVIEW_LINK, reviewLinkDec2026: true });
 
 /* ---------- media helpers ---------- */
 function videoPoster(blob) {
@@ -1898,7 +1903,7 @@ async function docImage(job, kind) {
 
 function quoteCardHtml(job, mode = 'full') {
   const t = jobTotal(job), st = billStatus(job), cat = Catalog.get(), size = job.size || 'M', rate = +(Settings.get().taxRate || 0);
-  const paid = st === 'paid', P = mode !== 'quote', lock = paid || mode === 'pay';
+  const paid = st === 'paid', P = mode !== 'quote', lock = paid;
   return `<div class="card" id="quoteCard" data-mode="${mode}">
     <h2>${mode === 'pay' ? 'Payment' : mode === 'quote' ? 'Services &amp; price' : 'Quote &amp; invoice'}<span class="count">${billPill(job) || '<span class="pill">Draft</span>'}</span></h2>
     ${lock || job.approval ? '' : `<div class="optbar">${(job.opts || [{ label: optLabelGuess(job.items) || 'Option 1' }]).map((o, i) => `<button class="${i === (job.optIdx || 0) ? 'on' : ''}" data-opt="${i}">${esc(o.label || 'Option ' + (i + 1))}${job.opts && job.opts.length > 1 ? ' · ' + money(i === (job.optIdx || 0) ? t.total : optTotal(job, o)) : ''}</button>`).join('')}<button data-optadd aria-label="Add option">${I('plus')}</button></div>
@@ -1918,7 +1923,7 @@ function quoteCardHtml(job, mode = 'full') {
         : !lock && t.total ? `<div><span>Deposit</span><input class="t money" id="q_dep" inputmode="decimal" value="${depositDue(job) || ''}" placeholder="$0"></div>` : ''}
     </div>
     ${job.approval ? `<div class="signed">${job.approval.sig && /^data:image\/png/.test(job.approval.sig) ? `<img src="${job.approval.sig}" alt="Signature">` : ''}<span>${I('check')}Approved by ${esc(job.approval.name)} · ${fmtDate(job.approval.at)}${job.approval.via === 'in person' ? '' : ' · online'}</span></div>` : ''}
-    ${!lock && !job.approval ? `<div class="row" style="margin-top:12px">
+    ${!lock && !job.approval && mode !== 'pay' ? `<div class="row" style="margin-top:12px">
       <button class="btn" id="q_send" ${t.total ? '' : 'disabled'}>${job.quoteSentAt ? 'Resend quote' : 'Send quote'}</button>
       <button class="btn ghost" id="q_sign" ${t.total ? '' : 'disabled'}>Sign now</button>
     </div>` : ''}
@@ -2311,7 +2316,7 @@ function fillMsg(tpl, job, eta, link) {
     .replace(/\{eta\}/g, eta || '20 min')
     .replace(/\{total\}/g, money(t.total))
     .replace(/\{paylink\}/g, s.payLink ? ' You can pay here: ' + s.payLink : '')
-    .replace(/\{review\}/g, s.reviewLink || '(add your Google review link in Messages settings)');
+    .replace(/\{review\}/g, s.reviewLink || REVIEW_LINK);
 }
 // Opening the Messages app works in the installed app; the demo only copies.
 Platform.sms = (phone, body) => {
@@ -3799,7 +3804,7 @@ async function buildPortalDoc(c, imageUrl) {
     if (d.quote || d.invoice || d.report) out.push(d);
   }
   return {
-    business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link, payLink: s.payLink || '', reviewLink: s.reviewLink || '' },
+    business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link, payLink: s.payLink || '', reviewLink: s.reviewLink || REVIEW_LINK },
     customer: { name: c.name, first: (c.name || '').split(/\s+/)[0] },
     jobs: out,
     membership: plan ? { plan: plan.name + (c.membership.option ? ' · ' + c.membership.option : ''), price: c.membership.price ?? plan.price, interval: plan.weeks, includes: plan.includes, next: (() => { const n = nextDue(c, jobs); return n ? dayKey(new Date(n)) : null; })() } : null,
@@ -4367,7 +4372,7 @@ function clientMiniHtml(job, c) {
   const when = job.date ? new Date(job.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + (job.time ? ' · ' + fmtTime(jobStart(job)) + '–' + fmtTime(jobEnd(job)) : '') : 'No date set';
   return `<div class="card jobhead">
     <a class="prow" ${c ? `href="#/customer/${c.id}"` : ''}><span class="avatar">${esc(initials(name))}</span><span class="lmain"><b class="pname">${esc(name)}</b><span class="sub">${esc(job.vehicle || 'Vehicle not set')}</span></span>${c ? `<span class="chev">${I('chev')}</span>` : ''}</a>
-    <div class="jmeta"><span>${I('calendar')}${esc(when)}</span>${job.services ? `<span>${I('spray')}${esc(job.services)}</span>` : ''}${job.notes ? `<span class="jnote">${esc(job.notes)}</span>` : ''}</div>
+    <div class="jmeta"><span>${I('calendar')}${esc(when)}</span><button class="jsvc" id="jobSvc">${I('spray')}<span>${esc(job.services || 'Add services')}${jobTotal(job).total ? ' · ' + money(jobTotal(job).total) : ''}</span><b>Edit</b></button>${job.notes ? `<span class="jnote">${esc(job.notes)}</span>` : ''}</div>
     <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="#/msgs/${job.customerId || 'p' + ph}">${I('chat')}<span>Text</span></a>` : ''}${addr ? `<button class="qa" id="jobAddr">${I('pin')}<span>Directions</span></button>` : ''}<a class="qa" href="#/edit/${job.id}">${I('gear')}<span>Edit job</span></a></div>
   </div>`;
 }
@@ -4391,6 +4396,9 @@ async function renderJob(v, id) {
   const missingAfters = befores.filter(b => !latestAfter(all, b.id)).length;
   const exps = await DB.all('expenses');
   const photoCards = () => ['interior', 'exterior'].map(area => areaCard(area, befores.filter(b => areaOf(b) === area), all, cloud)).join('');
+  const marketingCard = withPosts => `<div class="card sub-card"><h2>Marketing photo<span class="count">${mkts.length ? mkts.length + ' photo' + (mkts.length > 1 ? 's' : '') : 'Optional'}</span></h2>
+        ${mkts.length ? `<div class="checklist-grid">${mkts.map(m => `<button class="thumb" data-mkt="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">MARKETING</span>${cloud(m)}</button>`).join('')}</div>` : '<div class="sub">A shot of you at work or a selfie with the car, for stories and Nextdoor.</div>'}
+        <div class="row" style="margin-top:10px"><button class="btn ghost" id="addMarketing">${I('camera')}${mkts.length ? 'Add photo' : 'Marketing photo'}</button>${withPosts ? `<a class="btn" style="text-decoration:none" href="#/close/${job.id}">${job.drafts ? 'Open posts' : 'Build posts'}</a>` : ''}</div></div>`;
   const next = (label, alt) => open === cur && cur < 6 ? `<button class="btn ${alt ? 'alt' : ''} block nextstep" id="nextStep">${label}${I('chev')}</button>` : '';
   const body = [
     // 1. Booked
@@ -4410,11 +4418,14 @@ async function renderJob(v, id) {
         ${checklists.length ? `<div class="checklist-grid">${checklists.map(m => `<button class="thumb" data-check="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">SIGNED</span>${cloud(m)}</button>`).join('')}</div>` : ''}
         <div class="row" style="margin-top:10px"><button class="btn ${checklists.length ? 'ghost' : ''}" id="addChecklist">${I('camera')}${checklists.length ? 'Add page' : 'Photo the checklist'}</button>${checklists.length ? `<button class="btn ghost" id="sendReport">${job.reportShared ? 'Resend report' : 'Send condition report'}</button>` : ''}</div></div>
       ${photoCards()}
-      <button class="linkbtn" data-step="0">Client added something? Edit services and price</button>
+      ${marketingCard(false)}
+      ${quoteCardHtml(job, 'quote')}
       ${next('Start detailing')}`,
     // 4. Detailing
     () => `<div class="steplist">${todoLine(befores.length && !missingAfters, 'After photo for every before', befores.length ? (missingAfters ? missingAfters + ' still missing' : 'All matched') : 'No befores taken')}</div>
       ${photoCards()}
+      ${marketingCard(false)}
+      ${quoteCardHtml(job, 'quote')}
       <details class="fold"><summary>Costs &amp; miles for this job</summary>${jobCostsHtml(job, exps)}</details>
       ${next('Done detailing, final walk-through')}`,
     // 5. Finish & pay
@@ -4426,9 +4437,7 @@ async function renderJob(v, id) {
     () => `<div class="steplist">${todoLine(sentAt(job, 'review'), 'Ask for a Google review', sentAt(job, 'review') ? 'Sent ' + sentAt(job, 'review') : '')}${todoLine(c && (c.interval || (c.membership && c.membership.active)), 'Next visit set', c && c.interval ? 'Every ' + c.interval + ' weeks' : c && c.membership && c.membership.active ? 'Member' : '')}${todoLine(job.drafts && Object.keys(job.drafts).length, 'Posts and website gallery', job.drafts && Object.keys(job.drafts).length ? 'Drafted' : 'Optional')}</div>
       <div class="row">${textBtn('review', 'Ask for a review', true)}</div>
       ${c ? `<div class="card sub-card"><h2>Next visit</h2><div class="row"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Remind me every ' + w + ' weeks' : 'No repeat reminder'}</option>`).join('')}</select></div><a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/new/${c.id}">${I('plus')}Book the next visit now</a></div>` : ''}
-      <div class="card sub-card"><h2>Marketing<span class="count">${pairsOf(all).length} before/after pairs</span></h2>
-        ${mkts.length ? `<div class="checklist-grid">${mkts.map(m => `<button class="thumb" data-mkt="${m.id}" style="background-image:url(${blobUrl(m.id, m.blob)})"><span class="tag">MARKETING</span>${cloud(m)}</button>`).join('')}</div>` : '<div class="sub">Optional: a shot of you at work or a selfie with the car, for stories and Nextdoor.</div>'}
-        <div class="row" style="margin-top:10px"><button class="btn ghost" id="addMarketing">${I('camera')}${mkts.length ? 'Add photo' : 'Marketing photo'}</button><a class="btn" style="text-decoration:none" href="#/close/${job.id}">${job.drafts ? 'Open posts' : 'Build posts'}</a></div></div>
+      ${marketingCard(true)}
       ${open === cur && cur === 5 ? `<button class="btn alt block nextstep" id="nextStep">${I('check')}Mark job complete</button>` : ''}`,
   ];
   v.innerHTML = driveBannerHtml() + clientMiniHtml(job, c)
@@ -4440,6 +4449,7 @@ async function renderJob(v, id) {
   if ($('#nextStep')) $('#nextStep').onclick = async () => { await setStage(job, cur + 1); delete jobOpenStep[id]; if (cur + 1 >= 6) { toast('Job complete'); } renderJob(v, id); window.scrollTo(0, 0); };
   if ($('#payLater')) $('#payLater').onclick = async () => { if (t.total && billStatus(job) !== 'invoiced') job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: job.billing && job.billing.sentAt || Date.now() }; await setStage(job, 5); delete jobOpenStep[id]; toast('Kept on your Unpaid list'); renderJob(v, id); };
   if ($('#jobAddr')) $('#jobAddr').onclick = () => openDirections(addrOf(c && addrOf(c) ? c : job));
+  $('#jobSvc').onclick = () => { const q = $('#quoteCard'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); else { jobOpenStep[id] = 0; renderJob(v, id).then(() => $('#quoteCard') && $('#quoteCard').scrollIntoView({ block: 'start' })); } };
   if ($('#stepDir')) $('#stepDir').onclick = () => openDirections(addrOf(job));
   v.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => openComposer(job, b.dataset.msg, null, null, { onLog: () => renderJob(v, id) }));
   if ($('#quoteCard')) bindQuote(v, job);
@@ -5062,7 +5072,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-18.2';
+const APP_VERSION = '2026-12-19.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
