@@ -1005,7 +1005,7 @@ const Drive = {
         if (!j.notConfigured) { toast(j.error || 'Couldn\'t start the Google sign-in', 4000); return; }
       } catch { if (!navigator.onLine) { toast('Connect to the internet to sign in to Google'); return; } }
     }
-    if (!s.clientId) { toast(s.smsKey ? 'Google sign-in isn\'t set up on the server yet (see SETUP-DRIVE.md)' : 'Add your app key under Online features first', 4500); nav('#/settings'); return; }
+    if (!s.clientId) { toast(s.smsKey ? 'Google sign-in isn\'t set up on the server yet (see SETUP-DRIVE.md)' : 'Add your app key under Online features first', 4500); nav('#/services'); return; }
     try { localStorage.setItem('cs_return', ROUTE || '#/'); } catch {}
     const p = new URLSearchParams({
       client_id: s.clientId,
@@ -1715,7 +1715,7 @@ async function renderDrafts(job, picked, hero) {
   });
   if (box.querySelector('[data-web]')) box.querySelector('[data-web]').onclick = async e => {
     const btn = e.currentTarget;
-    if (!Server.on()) { toast('Add your app key under Online features first', 4000); nav('#/settings'); return; }
+    if (!Server.on()) { toast('Add your app key under Online features first', 4000); nav('#/services'); return; }
     const text = ((box.querySelector('[data-cap="website"]') || {}).value || '').trim();
     btn.disabled = true; btn.textContent = 'Getting photos ready…';
     try {
@@ -2005,7 +2005,7 @@ function renderMore(v) {
   const item = (h, ic, name, sub, badge) => `<a class="lrow morerow" href="${h}"><span class="mic">${I(ic)}</span><span class="lmain"><b>${name}</b><span class="sub">${sub}</span></span>${badge ? `<span class="pill">${badge}</span>` : ''}<span class="chev">${I('chev')}</span></a>`;
   v.innerHTML = `<div class="group">${item('#/money', 'dollar', 'Money', 'Income, unpaid jobs, expenses and mileage')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/todo', 'check', 'To-do list', 'Quick tasks for today and later')}</div>
     <div class="group">${item('#/products', 'spray', 'Products', 'What you use and what to restock')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div>
-    <div class="group">${item('#/services', 'list', 'Services & prices', 'Your menu, sizes and tax')}${item('#/settings', 'gear', 'Settings', 'Drive, texting, online features, backup')}</div>`;
+    <div class="group">${item('#/services', 'list', 'Services, prices & app key', 'Your menu, tax, messages and Online features (app key)')}${item('#/settings', 'gear', 'Drive & app', 'Google Drive photo backup and updates')}</div>`;
 }
 function tabbar(active) {
   const t = $('#tabs'); if (!t) return;
