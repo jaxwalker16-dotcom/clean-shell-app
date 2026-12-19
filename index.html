@@ -619,8 +619,6 @@ header.top:not(.large) h1{left:72px;right:72px}
 .tabs{padding-left:2px!important;padding-right:2px!important}
 /* Room for Netlify's "Powered by Netlify" badge in the bottom-right corner (free plan can't hide it). Other hosts have no badge. */
 :root{--nb:0px}
-:root.on-netlify{--nb:54px}
-@media (pointer:coarse){:root.on-netlify{--nb:max(14px,calc(50px - var(--safe-b)))}} /* phones: the home-indicator inset already makes room */
 .tabs{padding-bottom:calc(var(--safe-b) + 6px + var(--nb))!important}
 main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .tabs:not(.hidden)~.fab,body:has(.tabs:not(.hidden)) .fab{bottom:calc(var(--safe-b) + 82px + var(--nb))!important}
@@ -772,6 +770,9 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .steppanel input.t:disabled{background:transparent;border-color:transparent;padding-left:0;opacity:1;color:var(--shell)}
 .jsvc{display:flex;align-items:flex-start;gap:8px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
 .jsvc span{flex:1}.jsvc b{color:var(--sky);font-weight:600;font-size:13px}
+.pastlink{margin:6px 0 14px;border-radius:14px;background:var(--card)}
+.barnote{font-size:12px;margin:-4px 0 8px 46px}
+.setupfold>summary{padding:12px 4px}
 </style>
 </head>
 <body>
@@ -915,7 +916,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-if (/\.netlify\.app$/.test(location.hostname)) document.documentElement.classList.add('on-netlify');
+
 function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
 
 const urlCache = new Map();
@@ -1999,11 +2000,20 @@ async function openDoc(job, kind) {
 const MORE_TABS = ['money', 'scout', 'products', 'network'];
 const TAB_LIST = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['customers', 'users', 'Clients', '#/customers'], ['messages', 'chat', 'Messages', '#/messages'],
   ['money', 'dollar', 'Money', '#/money', 'desk'], ['scout', 'radar', 'Scout', '#/scout', 'desk'], ['products', 'spray', 'Products', '#/products', 'desk'], ['network', 'network', 'Network', '#/network', 'desk'], ['more', 'more', 'More', '#/more', 'phone']];
+async function renderPast(v) {
+  currentJob = null; setHeader('Past jobs', '#/'); tabbar(null);
+  const jobs = await DB.all('jobs'), { past } = splitJobList(jobs, dayKey(new Date()));
+  const open = past.filter(j => stageIdx(j) < 6);
+  const row = j => `<a class="lrow" href="#/job/${j.id}"><span class="lmain"><b>${esc(j.customer || 'Customer')}</b><span class="sub">${fmtDate(jobDate(j))} · ${esc([j.vehicle, j.services].filter(Boolean).join(' · ') || 'Job')}</span></span><span class="lside">${stagePill(j)}</span><span class="chev">${I('chev')}</span></a>`;
+  v.innerHTML = past.length ? (open.length ? `<div class="section-h">Not closed out yet</div><div class="group">${open.map(row).join('')}</div>` : '')
+    + `<div class="section-h">${open.length ? 'All past jobs' : 'Newest first'}</div><div class="group">${past.map(row).join('')}</div>`
+    : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No past jobs yet</b></p></div>`;
+}
 function renderMore(v) {
   currentJob = null; setHeader('More', null); tabbar('more');
   const n = Scout.newCount();
   const item = (h, ic, name, sub, badge) => `<a class="lrow morerow" href="${h}"><span class="mic">${I(ic)}</span><span class="lmain"><b>${name}</b><span class="sub">${sub}</span></span>${badge ? `<span class="pill">${badge}</span>` : ''}<span class="chev">${I('chev')}</span></a>`;
-  v.innerHTML = `<div class="group">${item('#/money', 'dollar', 'Money', 'Income, unpaid jobs, expenses and mileage')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/todo', 'check', 'To-do list', 'Quick tasks for today and later')}</div>
+  v.innerHTML = `<div class="group">${item('#/money', 'dollar', 'Money', 'Income, projected income, unpaid jobs, expenses')}${item('#/past', 'list', 'Past jobs', 'Every job before today')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/todo', 'check', 'To-do list', 'Quick tasks for today and later')}</div>
     <div class="group">${item('#/products', 'spray', 'Products', 'What you use and what to restock')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div>
     <div class="group">${item('#/services', 'list', 'Services, prices & app key', 'Your menu, tax, messages and Online features (app key)')}${item('#/settings', 'gear', 'Drive & app', 'Google Drive photo backup and updates')}</div>`;
 }
@@ -2146,6 +2156,15 @@ async function renderCustomer(v, id) {
   $('#cu_view').onclick = () => previewPortal(c, () => renderCustomer(v, id));
 }
 
+// Money on the books: unpaid jobs dated today or later, this month plus the next five.
+function projectedIncome(jobs, now = new Date()) {
+  const todayK = dayKey(now);
+  return [...Array(6)].map((_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const list = jobs.filter(j => j.date && j.date >= todayK && j.date.slice(0, 7) === key && billStatus(j) !== 'paid' && j.stage !== 'complete');
+    return { label: d.toLocaleDateString([], { month: 'short' }), key, count: list.length, noPrice: list.filter(j => !jobTotal(j).total).length, sum: list.reduce((a, j) => a + jobTotal(j).total, 0) };
+  });
+}
 async function renderMoney(v) {
   currentJob = null; setHeader('Money', null); tabbar('money');
   const jobs = await DB.all('jobs');
@@ -2160,6 +2179,7 @@ async function renderMoney(v) {
   const max = Math.max(1, ...months.map(m => m.sum));
   const svc = {}; for (const p of paid) for (const i of p.j.items || []) { const n = i.name.replace(/ \((Small|Medium|Large)\)$/, ''); svc[n] = (svc[n] || 0) + (+i.price || 0) * (+i.qty || 1); }
   const top = Object.entries(svc).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const ahead = projectedIncome(jobs, now), aheadSum = ahead.reduce((a, m) => a + m.sum, 0), aMax = Math.max(1, ...ahead.map(m => m.sum));
   v.innerHTML = `<div class="kpis">
     <div class="kpi big"><span>${now.toLocaleDateString([], { month: 'long' })} so far</span><b>${money(monthSum)}</b><small>${month.length} paid job${month.length === 1 ? '' : 's'}${month.length ? ' · avg ' + money(monthSum / month.length) : ''}</small></div>
     <div class="kpi"><span>Unpaid</span><b>${money(unpaidSum)}</b><small>${unpaid.length} job${unpaid.length === 1 ? '' : 's'}</small></div>
@@ -2168,6 +2188,9 @@ async function renderMoney(v) {
     <div class="kpi"><span>Members</span><b>${members.length}</b><small>${money(members.reduce((a, c) => a + monthlyValue(c.membership.price ?? (Plans.get().find(p => p.id === c.membership.planId) || {}).price, (Plans.get().find(p => p.id === c.membership.planId) || {}).weeks), 0))}/mo recurring</small></div>
     <div class="kpi"><span>All time</span><b>${money(paid.reduce((a, p) => a + p.amt, 0))}</b><small>${paid.length} paid</small></div>
   </div>
+  <div class="card"><h2>On the books<span class="count">${money(aheadSum)} next 6 months</span></h2>
+    <div class="sub" style="margin-bottom:10px">Scheduled jobs from today on that aren't paid yet, by month.</div>
+    <div class="bars">${ahead.map(m => `<div class="bar"><span>${m.label}</span><i style="width:${(m.sum / aMax * 100).toFixed(1)}%"></i><b>${m.sum ? money(m.sum) : ''}</b></div><div class="sub barnote">${m.count ? m.count + ' job' + (m.count === 1 ? '' : 's') + (m.noPrice ? ' · ' + m.noPrice + ' with no price yet' : '') : 'Nothing booked'}</div>`).join('')}</div></div>
   <a class="btn ghost block" style="text-decoration:none;margin-bottom:14px" href="#/expenses">${I('dollar')}Expenses &amp; mileage</a>
   <div class="card"><h2>Last 6 months</h2><div class="bars">${months.map(m => `<div class="bar"><span>${m.label}</span><i style="width:${(m.sum / max * 100).toFixed(1)}%"></i><b>${m.sum ? money(m.sum) : ''}</b></div>`).join('')}</div></div>
   <div class="card"><h2>Waiting on payment<span class="count">${money(unpaidSum)}</span></h2>${unpaid.length ? unpaid.map(j => `<a class="hist" href="#/job/${j.id}"><span><b>${esc(j.customer || 'Customer')}</b><span class="sub">${esc(j.vehicle || '')} · ${fmtDate(jobDate(j))}</span></span><span class="pill warn">${money(jobTotal(j).total)}</span></a>`).join('') : '<div class="sub">Nothing outstanding.</div>'}</div>
@@ -2242,17 +2265,20 @@ function renderServices(v) {
     <label class="f" for="sv_map">Directions open in</label><select class="t" id="sv_map"><option value="">Ask every time</option>${Object.entries(MAP_APPS).map(([k, m]) => `<option value="${k}" ${s.mapApp === k ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
     <div class="two"><div><label class="f" for="sv_ws">Workday starts</label><input class="t" id="sv_ws" type="time" value="${esc(workHours().start)}"></div><div><label class="f" for="sv_we">Workday ends</label><input class="t" id="sv_we" type="time" value="${esc(workHours().end)}"></div></div>
     <button class="btn ghost block" id="sv_ref" style="margin-top:12px">Edit referral sources</button>
-    <button class="btn ghost block" id="sv_jobber" style="margin-top:8px">Load Jobber clients</button><button class="btn ghost block" id="sv_import" style="margin-top:8px">Import clients from file</button><input type="file" id="sv_importfile" accept=".json,application/json" hidden></div>
+    <input type="file" id="sv_importfile" accept=".json,application/json" hidden></div>
   <div class="card"><h2>Services<span class="count">Small · Medium · Large</span></h2>
     ${cat.map((c, n) => `<div class="svc"><div class="svc-top"><input class="t" data-sn="${n}" value="${esc(c.name)}"><button class="x" data-sdel="${n}" aria-label="Remove">${I('x')}</button></div>
       <div class="svc-prices">${['S', 'M', 'L'].map(k => `<input class="t money" data-sp="${n}" data-k="${k}" inputmode="decimal" placeholder="${k}" value="${c.prices && c.prices[k] != null ? c.prices[k] : ''}">`).join('')}<input class="t money" data-sp="${n}" data-k="one" inputmode="decimal" placeholder="One price" value="${c.price != null ? c.price : ''}"></div></div>`).join('')}
     <button class="btn ghost block" id="sv_add" style="margin-top:12px">${I('plus')}Add a service</button></div>
   ${msgSettingsHtml()}
-  ${onlineSettingsHtml()}
   ${smsSettingsHtml()}
-  ${moveCardHtml()}
   ${syncSettingsHtml()}
-  ${backupCardHtml()}`;
+  <details class="fold setupfold"><summary>Setup and one-time tools</summary>
+  ${onlineSettingsHtml()}
+  ${backupCardHtml()}
+  ${moveCardHtml()}
+  <div class="card"><h2>Bring in clients</h2><button class="btn ghost block" id="sv_jobber">Load Jobber clients</button><button class="btn ghost block" id="sv_import" style="margin-top:8px">Import clients from file</button></div>
+  </details>`;
   bindBackup();
   bindMove();
   bindSyncSettings();
@@ -4185,6 +4211,7 @@ async function render() {
   if (h.startsWith('#/customer/')) return renderCustomer(v, h.split('/')[2]);
   if (h === '#/money') return renderMoney(v);
   if (h === '#/more') return renderMore(v);
+  if (h === '#/past') return renderPast(v);
   if (h === '#/services') return renderServices(v);
   if (h.startsWith('#/new/')) return renderEdit(v, null, h.split('/')[2]);
   if (h === '#/schedule') return renderSchedule(v);
@@ -4244,7 +4271,7 @@ async function renderList(v) {
   v.innerHTML = driveBannerHtml() + requestsHtml() + followupsDueHtml(fuDue) + todoHomeHtml() + upNextHtml(jobs) + dueCardHtml(due) + (jobs.length
     ? (upcoming.length ? `<div class="list-divider">Coming up</div>` + dayHtml(byDay(upcoming)) : `<div class="list-divider">Coming up</div><div class="sub" style="margin:0 16px 14px">Nothing scheduled yet. Tap + to book a job.</div>`)
       + (undated.length ? `<div class="list-divider">No date set</div><div class="group">${undated.map(row).join('')}</div>` : '')
-      + (past.length ? `<div class="list-divider">Past jobs</div>` + dayHtml(byDay(past)) : '')
+      + (past.length ? `<a class="lrow pastlink" href="#/past"><span class="lmain"><b>Past jobs</b><span class="sub">${past.length} job${past.length === 1 ? '' : 's'}${past.filter(j => stageIdx(j) < 6).length ? ' · ' + past.filter(j => stageIdx(j) < 6).length + ' not closed out' : ''}</span></span><span class="chev">${I('chev')}</span></a>` : '')
     : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No jobs yet</b></p></div>`);
   headerAdd('#/new', 'New job');
   bindAgenda(v, jobs); bindTodoHome(v);
@@ -4487,10 +4514,9 @@ function renderSettings(v) {
       ${connected ? '<button class="btn ghost" id="s_out">Disconnect</button>' : ''}
     </div>
   </div>
-  <div class="card">
-    <h2>Install on your phone</h2>
+  <details class="fold"><summary>Install on another phone</summary><div class="card">
     <div class="sub">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>.</div>
-  </div>
+  </div></details>
   <div class="card"><div class="sub">Clean Shell Jobs · version ${APP_VERSION} · photos are stored inside this app and in Drive, never in your camera roll.</div><button class="btn ghost block" id="s_upd" style="margin-top:10px">Check for updates</button></div>`;
   $('#s_upd').onclick = async () => { if (!(await checkUpdate(true))) toast('You have the latest version (' + APP_VERSION + ')', 3000); };
   $('#s_save').onclick = () => {
@@ -5072,7 +5098,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-19.1';
+const APP_VERSION = '2026-12-19.2';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
