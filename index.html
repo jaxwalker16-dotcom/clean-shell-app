@@ -672,14 +672,14 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .qa:active{background:rgba(175,216,255,.18)}
 .list .sub,.lmain .sub{font-variant-numeric:tabular-nums}
 @media (min-width:1100px){
-  .tabs:not(.hidden){top:0;bottom:0;right:auto;width:200px;display:flex!important;flex-direction:column;gap:2px;padding:84px 12px 20px!important;border-top:0;border-right:.5px solid var(--sep);background:rgba(7,22,38,.96)}
+  .tabs:not(.hidden){top:0;bottom:0;right:auto;width:200px;display:flex!important;flex-direction:column;gap:2px;padding:94px 12px 20px!important;border-top:0;border-right:.5px solid var(--sep);background:rgba(7,22,38,.96)}
   .tabs a{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;border-radius:10px;font-size:14px!important}
   .tabs a span{font-size:14px!important;letter-spacing:0!important}
   .tabs a svg{width:20px!important;height:20px!important}
   .tabs a.on{background:rgba(175,216,255,.12)}
   .tabs a:hover{background:rgba(175,216,255,.06)}
   body.has-tabs{padding-left:200px}
-  .tabs:not(.hidden)::before{content:"Clean Shell";position:absolute;top:22px;left:26px;font:italic 800 22px var(--display);color:var(--shell);letter-spacing:-.01em}
+  .tabs:not(.hidden)::before{content:"";position:absolute;top:18px;left:20px;right:20px;height:52px;background:url(logo.png?v=1) left center/contain no-repeat}
   main{max-width:880px;padding-bottom:40px}
   #toast{bottom:30px}
 }
@@ -5100,7 +5100,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-19.3';
+const APP_VERSION = '2026-12-19.4';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
