@@ -2228,6 +2228,16 @@ async function restoreBackup(file) {
   let n = 0;
   for (const st of BK_STORES) for (const row of unpackVal(data.stores[st] || [])) { await DB.put(st, row); n++; }
   for (const [k, v] of Object.entries(data.local || {})) { try { localStorage.setItem(k, v); } catch {} }
+  // Add-on files (e.g. a batch of scheduled jobs made for you) can also change a few fields on records already here,
+  // and add to-dos, without replacing anything else.
+  for (const [st, list] of Object.entries(data.patch || {})) if (BK_STORES.includes(st) && Array.isArray(list)) for (const p of list) {
+    const cur = p && p.id && await DB.get(st, p.id); if (!cur) continue;
+    await DB.put(st, { ...cur, ...p }); n++;
+  }
+  if (Array.isArray(data.todosAdd) && data.todosAdd.length) {
+    const have = Todos.get(), ids = new Set(have.map(t => t.id)), add = data.todosAdd.filter(t => t && t.id && t.text && !ids.has(t.id));
+    if (add.length) { Todos.set([...have, ...add]); n += add.length; }
+  }
   return n;
 }
 function backupCardHtml() {
