@@ -683,6 +683,99 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
   main{max-width:880px;padding-bottom:40px}
   #toast{bottom:30px}
 }
+/* Schedule: time grid, month grid, list */
+.sc-modes{grid-template-columns:repeat(4,1fr)!important}
+.sc-today{padding:7px 12px;font-size:13px}.sc-todayrow{display:flex;justify-content:center;margin:-4px 0 10px}
+.sc-gridcard{padding:8px 8px 10px 0;overflow:hidden}
+.tg{display:grid;grid-template-columns:44px 1fr;position:relative}
+.tg.compact{grid-template-columns:34px 1fr}
+.tg-hours{position:relative}
+.tg-hours span{position:absolute;right:6px;transform:translateY(-7px);font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tg-hours span:first-child{transform:none}
+.tg.compact .tg-hours span{font-size:10px;right:4px}
+.tg-cols{display:grid;gap:0}
+.tg-col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(to bottom,rgba(175,216,255,.14) 1px,transparent 1px);background-size:100% var(--hh)}
+.tg-col.off{background-color:rgba(0,0,0,.12)}
+.tg-off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px);pointer-events:none}
+.tg-now{position:absolute;left:-4px;right:0;height:2px;background:#F0675A;z-index:3;pointer-events:none}
+.tg-now::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:8px;border-radius:50%;background:#F0675A}
+.tg-gap{position:absolute;left:4px;right:4px;border:1.5px dashed rgba(92,201,138,.45);border-radius:10px;display:flex;align-items:flex-start;gap:6px;padding:7px 10px;color:#7FD8A4;font-size:13px;font-weight:600;text-decoration:none;overflow:hidden}
+.tg-gap svg{width:15px;height:15px;flex:none;margin-top:1px}
+.tg-gap:hover{background:rgba(92,201,138,.08)}
+.tb{position:absolute;z-index:2;border:0;border-left:4px solid var(--c);border-radius:8px;background:linear-gradient(var(--bg),var(--bg)) var(--card);color:var(--shell);text-align:left;padding:5px 8px;display:flex;flex-direction:column;gap:1px;overflow:hidden;cursor:pointer;font:inherit;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tb b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.tb b svg{width:13px;height:13px;flex:none;stroke-width:3}
+.tb span{font-size:12px;color:#C9D4DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb.short{flex-direction:row;align-items:center;gap:6px;padding:2px 8px}
+.tg.compact .tb{padding:3px 4px;border-left-width:3px;border-radius:6px}
+.tg.compact .tb b{font-size:11px}.tg.compact .tb span{font-size:10px}
+.tg.compact .tb.short{flex-direction:column;align-items:flex-start;gap:0}
+.tb.t-todo{border-left:0;border:1px dashed rgba(243,211,107,.6);background:linear-gradient(rgba(243,211,107,.1),rgba(243,211,107,.1)) var(--card);color:#F3D36B}.tb.t-todo b{color:#F3D36B;font-weight:600}
+.t-s0,.t-s1{--c:var(--sky);--bg:rgba(175,216,255,.16)}
+.t-s2,.t-s3{--c:#F0954A;--bg:rgba(240,149,74,.18)}
+.t-s4,.t-s5{--c:#5CC98A;--bg:rgba(92,201,138,.17)}
+.t-done{--c:#6E8296;--bg:rgba(110,130,150,.16)}
+.t-unpaid{--c:#F08A7E;--bg:rgba(240,138,126,.17)}
+.t-net{--c:#B79CFF;--bg:rgba(183,156,255,.16)}
+.t-todo{--c:#F3D36B;--bg:rgba(243,211,107,.12)}
+.t-due{--c:var(--sky);--bg:transparent}
+.tb.t-done{opacity:.75}
+.sc-allday{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 10px}
+.sc-chip{border:0;border-left:3px solid var(--c);background:var(--bg);color:var(--shell);border-radius:8px;padding:6px 10px;font:600 13px var(--body);display:flex;align-items:center;gap:6px;cursor:pointer;text-align:left}
+.sc-chip span{font-weight:500;color:#C9D4DE;margin-left:4px}
+.sc-chip svg{width:14px;height:14px;flex:none}
+.sc-chip.t-due{border:1px dashed rgba(175,216,255,.5);color:var(--sky)}
+.sc-chip.t-todo{color:#F3D36B}
+.sc-week{padding-top:0}
+.sc-dh{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));position:sticky;top:0;z-index:4;background:var(--card);padding:8px 0 6px}
+.sc-dh::before{content:""}
+.sc-dh button{border:0;background:none;color:var(--shell);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:10px;cursor:pointer;font:inherit}
+.sc-dh span{font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.sc-dh b{font-size:17px;font-weight:700;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.sc-dh .today b,.sc-dh .off.today b{background:var(--sky);color:var(--navy)}
+.sc-dh .past{opacity:.55}.sc-dh .off b{color:var(--mute)}
+.sc-dh i{width:60%;height:3px;border-radius:2px;background:rgba(255,255,255,.08)}
+.sc-dh i.av-open{background:#5CC98A}.sc-dh i.av-some{background:#9ED7B4}.sc-dh i.av-busy{background:#F0954A}.sc-dh i.av-full{background:#F08A7E}
+.sc-wad{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.sc-wad::before{content:"all day";font-size:9px;color:var(--mute);text-align:right;padding:4px 4px 0 0;line-height:1.1}
+.sc-wad>div{display:flex;flex-direction:column;gap:2px;padding:0 2px;min-width:0}
+.sc-mini{border:0;border-left:3px solid var(--c);background:var(--bg);color:var(--shell);border-radius:5px;font:600 10px var(--body);padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;display:flex;align-items:center;gap:2px;cursor:pointer}
+.sc-mini svg{width:10px;height:10px;flex:none}
+.sc-more{border:0;background:none;color:var(--sky);font:600 10px var(--body);text-align:left;padding:0 4px;cursor:pointer}
+.sc-week.wide .sc-dh,.sc-week.wide .sc-wad{grid-template-columns:44px repeat(7,minmax(0,1fr))}
+.sc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:4px 4px 16px}
+.sc-legend span{display:flex;align-items:center;gap:6px}.sc-legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.sc-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:12px}
+.sc-mh{text-align:center;font-size:11px;font-weight:600;color:var(--mute);padding-bottom:2px}
+.sc-mc{min-height:76px;border:0;border-radius:9px;background:rgba(255,255,255,.04);color:var(--shell);display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:4px 3px;cursor:pointer;font:inherit;text-align:left;min-width:0}
+.sc-mc b{font-size:13px;font-weight:600;padding:0 3px;width:24px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin-bottom:1px}
+.sc-mc.today b{background:var(--sky);color:var(--navy)}
+.sc-mc.sel{box-shadow:inset 0 0 0 2px var(--sky);background:rgba(175,216,255,.08)}
+.sc-mc.out{opacity:.35}.sc-mc.off{background:rgba(0,0,0,.14)}.sc-mc.past i{opacity:.7}
+.sc-mc i{font-style:normal;font-size:10px;font-weight:600;line-height:1.25;padding:2px 4px;border-radius:4px;background:var(--bg);border-left:2px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-mc i.t-due{border:1px dashed rgba(175,216,255,.45);color:var(--sky)}
+.sc-mc em{font-style:normal;font-size:10px;color:var(--sky);padding:0 4px}
+.sc-dayp .section-h{display:flex;align-items:center;justify-content:space-between}
+.sc-dayp .section-h .chip{padding:6px 12px;font-size:12px}
+.sc-row{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;width:100%;border:0;border-left:4px solid var(--c);background:var(--card);color:var(--shell);border-radius:12px;padding:11px 12px;margin-bottom:6px;text-align:left;font:inherit;cursor:pointer}
+.sc-lcard .sc-row{background:none;border-radius:0;margin:0;border-left-width:4px}
+.sc-lcard .sc-row+.sc-row{border-top:1px solid rgba(255,255,255,.06)}
+.sc-row.t-due{border-left:4px dashed var(--sky)}
+.sc-when{display:flex;flex-direction:column}.sc-when b{font-size:13px;white-space:nowrap}.sc-when span{font-size:12px;color:var(--mute)}
+.sc-main{display:flex;flex-direction:column;min-width:0}.sc-main b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-main .sub{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.sc-amt{font-size:12px;font-weight:700;color:#C9D4DE}
+.sc-empty{padding:12px 14px}
+.sc-lcard{padding:0;overflow:hidden;margin-bottom:8px}
+.sc-lm{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sc-lm b{font-size:18px;letter-spacing:-.01em}.sc-lm span{font-size:13px;color:var(--mute);font-weight:600}
+.sc-ld button{border:0;background:none;color:var(--shell);display:flex;gap:8px;align-items:baseline;padding:4px 4px 6px;font:inherit;cursor:pointer}
+.sc-ld b{font-size:14px}.sc-ld span{font-size:13px;color:var(--mute)}
+.sc-sheet .btn{text-decoration:none}
+.sc-sq{display:flex;flex-direction:column;gap:8px;font-size:14px;color:#C9D4DE;margin-top:6px}
+.sc-sq span{display:flex;gap:8px;align-items:flex-start}.sc-sq svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--sky)}
+.sc-sq .jnote{background:rgba(240,149,74,.12);color:#F3C9A4;padding:8px 10px;border-radius:10px}
+@media (min-width:700px){.sc-mc{min-height:96px}.sc-mc i{font-size:11px}.tg.compact .tb b{font-size:12px}}
 /* To-do list */
 .tdcard{padding:14px 14px 10px}
 .tdhead{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;margin-bottom:4px}
@@ -2778,44 +2871,257 @@ function bindWorkWeek(v, rerender) {
   v.querySelectorAll('[data-wundo]').forEach(b => b.onclick = () => { Work.toggleDay(b.dataset.wundo); rerender(); });
 }
 
+/* ---------- Schedule: day / week / month / list, laid out like a field-service calendar ---------- */
 renderSchedule.day = null;
+const SC_HOUR = 56; // pixels per hour in the time grid
+const SC_MODES = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['list', 'List']];
+// Color group for a job: same meaning as the stage pills (booked, on the way, working, wrapping up, complete, unpaid).
+function scTone(j) {
+  const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total;
+  if (i >= 6) return unpaid ? 'unpaid' : 'done';
+  if (i === 5 && unpaid) return 'unpaid';
+  return 's' + i;
+}
+// Side-by-side columns for items that overlap in time. Items: {s, e} in minutes. Sets col and cols on each.
+function scLayout(items) {
+  const out = items.slice().sort((a, b) => a.s - b.s || b.e - a.e);
+  let group = [], gEnd = -Infinity;
+  const flush = () => {
+    const cols = [];
+    group.forEach(it => { let c = cols.findIndex(end => end <= it.s); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = it.e; it.col = c; });
+    group.forEach(it => { it.cols = cols.length; });
+    group = []; gEnd = -Infinity;
+  };
+  out.forEach(it => { if (group.length && it.s >= gEnd) flush(); group.push(it); gEnd = Math.max(gEnd, it.e); });
+  if (group.length) flush();
+  return out;
+}
+// Everything on one day: timed items for the grid, the rest for the "all day" strip.
+function scDayItems(k, ctx) {
+  const timed = [], allday = [];
+  ctx.jobs.filter(j => j.date === k).forEach(j => {
+    if (!j.time) { allday.push({ kind: 'job', j }); return; }
+    const s = minOf(j.time); timed.push({ kind: 'job', j, s, e: s + (+j.duration || 3) * 60 });
+  });
+  ctx.net.filter(e => netOccurs(e, k)).forEach(n => {
+    if (!n.time) { allday.push({ kind: 'net', n }); return; }
+    const s = minOf(n.time); timed.push({ kind: 'net', n, s, e: s + (+n.duration || 60) });
+  });
+  ctx.todos.filter(t => t.date === k).forEach(t => {
+    if (!t.time) { allday.push({ kind: 'todo', t }); return; }
+    const s = minOf(t.time); timed.push({ kind: 'todo', t, s, e: s + 30 });
+  });
+  ctx.due.filter(d => d.k === k).forEach(d => allday.push({ kind: 'due', ...d }));
+  return { timed: scLayout(timed), allday };
+}
+function scCtx(jobs, net, custs) {
+  const todayK = dayKey(new Date());
+  // Repeat reminders land on their due day; overdue ones show on today.
+  const due = custs.map(c => ({ c, at: nextDue(c, jobs) })).filter(x => x.at).map(x => { const k = dayKey(new Date(x.at)); return { c: x.c, at: x.at, k: k < todayK ? todayK : k, late: k < todayK }; });
+  return { jobs, net, todos: Todos.get().filter(t => !t.done && t.date), due, todayK };
+}
+function scRange(days, ctx) {
+  const wh = workHours(); let a = Math.floor(minOf(wh.start) / 60), b = Math.ceil(minOf(wh.end) / 60);
+  days.forEach(d => d.timed.forEach(it => { a = Math.min(a, Math.floor(it.s / 60)); b = Math.max(b, Math.ceil(Math.min(it.e, 1440) / 60)); }));
+  return [Math.max(0, a), Math.min(24, Math.max(b, a + 1))];
+}
+const scHourLabel = h => new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' }).replace(':00', '');
+const scShort = m => { const h = Math.floor(m / 60) % 24, mm = m % 60, ap = h < 12 ? 'a' : 'p'; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + ap; };
+const scFirst = n => String(n || '').trim().split(/\s+/)[0] || 'Job';
+function scItemTitle(it) { return it.kind === 'job' ? it.j.customer || 'Job' : it.kind === 'net' ? netTitle(it.n) : it.kind === 'todo' ? it.t.text : (it.c.name || 'Client'); }
+function scItemAttr(it) { return it.kind === 'job' ? `data-sjob="${it.j.id}"` : it.kind === 'net' ? `data-snet="${it.n.id}"` : it.kind === 'todo' ? 'data-stodo="1"' : `data-sdue="${it.c.id}"`; }
+function scItemTone(it) { return 't-' + (it.kind === 'job' ? scTone(it.j) : it.kind); }
+
+// One column of the time grid
+function scColHtml(k, day, [a, b], ctx, opts) {
+  const wh = workHours(), ws = minOf(wh.start), we = minOf(wh.end), top = m => (m - a * 60) / 60 * SC_HOUR;
+  const work = Work.isWorkDay(k), H = (b - a) * SC_HOUR;
+  const shade = work ? [[a * 60, ws], [we, b * 60]].filter(([x, y]) => y > x).map(([x, y]) => `<i class="tg-off" style="top:${top(x)}px;height:${top(y) - top(x)}px"></i>`).join('') : `<i class="tg-off" style="top:0;height:${H}px"></i>`;
+  let gaps = '';
+  if (opts.gaps && work && k >= ctx.todayK) {
+    const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+    gaps = dayLoad(k, ctx.jobs, ctx.net).gaps.map(([x, y]) => [k === ctx.todayK ? Math.max(x, Math.ceil(nowM / 30) * 30) : x, y]).filter(([x, y]) => y - x >= 60)
+      .map(([x, y]) => `<a class="tg-gap" href="#/book/${k}/${String(Math.floor(x / 60)).padStart(2, '0')}${String(x % 60).padStart(2, '0')}" style="top:${top(x) + 2}px;height:${top(y) - top(x) - 4}px">${I('plus')}<span>Open ${fmtMin(x)}–${fmtMin(y)}</span></a>`).join('');
+  }
+  const blocks = day.timed.map(it => {
+    const h = Math.max(top(it.e) - top(it.s) - 2, it.kind === 'todo' ? 22 : 24), w = 100 / it.cols;
+    const style = `top:${top(it.s) + 1}px;height:${h}px;left:calc(${it.col * w}% + 2px);width:calc(${w}% - 4px)`;
+    const when = scShort(it.s) + (it.kind === 'todo' ? '' : '–' + scShort(it.e));
+    let body;
+    if (it.kind === 'job') {
+      const j = it.j;
+      body = opts.compact ? `<b>${esc(scFirst(j.customer))}</b><span>${scShort(it.s)}</span>`
+        : `<b>${esc(j.customer || 'Job')}</b><span>${when}${j.city ? ' · ' + esc(j.city) : ''}</span><span>${esc([j.vehicle, j.services].filter(Boolean).join(' · '))}</span>`;
+    } else if (it.kind === 'net') body = `<b>${esc(netTitle(it.n))}</b>${opts.compact ? '' : `<span>${when}${it.n.location ? ' · ' + esc(it.n.location) : ''}</span>`}`;
+    else body = `<b>${I('check')}${esc(it.t.text)}</b>`;
+    return `<button class="tb ${scItemTone(it)} ${h < 40 ? 'short' : ''}" ${scItemAttr(it)} style="${style}" title="${esc(scItemTitle(it))}">${body}</button>`;
+  }).join('');
+  let now = '';
+  if (k === ctx.todayK) { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m >= a * 60 && m <= b * 60) now = `<i class="tg-now" style="top:${top(m)}px"></i>`; }
+  return `<div class="tg-col ${work ? '' : 'off'}" style="height:${H}px">${shade}${gaps}${blocks}${now}</div>`;
+}
+function scGridHtml(keys, days, ctx, opts) {
+  const range = scRange(days, ctx), [a, b] = range;
+  const hours = [...Array(b - a + 1)].map((_, i) => `<span style="top:${i * SC_HOUR}px">${i < b - a ? scHourLabel(a + i) : ''}</span>`).join('');
+  return `<div class="tg ${opts.compact ? 'compact' : ''}" style="--hh:${SC_HOUR}px"><div class="tg-hours" style="height:${(b - a) * SC_HOUR}px">${hours}</div>
+    <div class="tg-cols" style="grid-template-columns:repeat(${keys.length},minmax(0,1fr))">${keys.map((k, i) => scColHtml(k, days[i], range, ctx, opts)).join('')}</div></div>`;
+}
+function scAlldayHtml(items) {
+  if (!items.length) return '';
+  return `<div class="sc-allday">${items.map(it => {
+    const label = it.kind === 'due' ? `${it.late ? 'Overdue' : 'Due'}: ${esc(it.c.name || 'Client')}` : it.kind === 'todo' ? `${I('check')}${esc(it.t.text)}` : it.kind === 'net' ? esc(netTitle(it.n)) : `${esc(it.j.customer || 'Job')}<span>Any time${it.j.services ? ' · ' + esc(it.j.services) : ''}</span>`;
+    return `<button class="sc-chip ${scItemTone(it)}" ${scItemAttr(it)}>${it.kind === 'due' ? I('bell') : ''}${label}</button>`;
+  }).join('')}</div>`;
+}
+// Compact row used by the list and the month's day panel
+function scRowHtml(it) {
+  const when = it.kind === 'job' ? (it.j.time ? fmtTime(jobStart(it.j)) : 'Any time') : it.kind === 'net' ? (it.n.time ? fmtMin(minOf(it.n.time)) : 'Any time') : it.kind === 'todo' ? (it.t.time ? fmtMin(minOf(it.t.time)) : 'To-do') : (it.late ? 'Overdue' : 'Due');
+  const len = it.kind === 'job' ? (+it.j.duration || 3) + ' hr' : it.kind === 'net' ? (+it.n.duration || 60) + ' min' : '';
+  let main, side = '';
+  if (it.kind === 'job') {
+    const j = it.j, t = jobTotal(j).total;
+    main = `<b>${esc(j.customer || 'Job')}</b><span class="sub">${esc([j.vehicle, j.services, j.city].filter(Boolean).join(' · ')) || 'No details yet'}</span>`;
+    side = `${stagePill(j)}${t && stageIdx(j) < 4 ? `<span class="sc-amt">${money(t)}</span>` : ''}`;
+  } else if (it.kind === 'net') main = `<b>${esc(netTitle(it.n))}</b><span class="sub">${esc([NET_KINDS[it.n.kind], it.n.location].filter(Boolean).join(' · '))}</span>`;
+  else if (it.kind === 'todo') main = `<b>${esc(it.t.text)}</b><span class="sub">To-do</span>`;
+  else main = `<b>${esc(it.c.name || 'Client')}</b><span class="sub">Due for a repeat visit${it.late ? ' since ' + fmtDate(it.at) : ''}. Tap to book.</span>`;
+  return `<button class="sc-row ${scItemTone(it)}" ${scItemAttr(it)}><span class="sc-when"><b>${when}</b>${len ? `<span>${len}</span>` : ''}</span><span class="sc-main">${main}</span>${side ? `<span class="sc-side">${side}</span>` : ''}</button>`;
+}
+const scSort = (a, b) => { const t = it => it.kind === 'job' ? (it.j.time || '') : it.kind === 'net' ? (it.n.time || '') : it.kind === 'todo' ? (it.t.time || '~') : ''; return t(a).localeCompare(t(b)); };
+function scDayRows(k, ctx) { const d = scDayItems(k, ctx); return [...d.allday.filter(x => x.kind === 'due'), ...[...d.allday.filter(x => x.kind !== 'due'), ...d.timed].sort(scSort)]; }
+
+// Quick look at a job (tap a block): who, when, where, and the usual actions
+function scJobSheet(j) {
+  const sheet = $('#sheet'), ph = digits(j.phone), addr = addrOf(j), t = jobTotal(j).total, s = jobStart(j);
+  const when = j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + (j.time ? ' · ' + fmtTime(s) + '–' + fmtTime(jobEnd(j)) : ' · Any time') : 'No date set';
+  sheet.innerHTML = `<div class="sheet-box sc-sheet"><div class="sheet-head"><b>${esc(j.customer || 'Job')}</b><button class="x" id="sq_x" aria-label="Close">${I('x')}</button></div>
+    <div class="sc-sq"><span>${I('calendar')}${esc(when)}</span>
+      ${j.vehicle || j.services ? `<span>${I('spray')}${esc([j.vehicle, j.services].filter(Boolean).join(' · '))}</span>` : ''}
+      ${addr ? `<span>${I('pin')}${esc(addr)}</span>` : ''}
+      ${j.notes ? `<span class="jnote">${esc(j.notes)}</span>` : ''}</div>
+    <div class="meta" style="margin:10px 0 4px">${stagePill(j)}${t && stageIdx(j) < 4 ? billPill(j) : ''}</div>
+    <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="#/msgs/${j.customerId || 'p' + ph}">${I('chat')}<span>Text</span></a>` : ''}${addr ? `<button class="qa" id="sq_dir">${I('pin')}<span>Directions</span></button>` : ''}${stageIdx(j) < 2 && ph ? `<button class="qa" id="sq_omw">${I('nav')}<span>On my way</span></button>` : ''}</div>
+    <a class="btn block" href="#/job/${j.id}" style="margin-top:12px">Open job</a></div>`;
+  const close = () => { sheet.classList.remove('on'); sheet.innerHTML = ''; };
+  $('#sq_x').onclick = close; sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setTimeout(close, 0)));
+  if ($('#sq_dir')) $('#sq_dir').onclick = () => openDirections(addr);
+  if ($('#sq_omw')) $('#sq_omw').onclick = () => { close(); openComposer(j, 'omw'); };
+  sheet.classList.add('on');
+}
+function bindScItems(v, ctx, goDay) {
+  v.querySelectorAll('[data-sjob]').forEach(b => b.onclick = e => { e.stopPropagation(); const j = ctx.jobs.find(x => x.id === b.dataset.sjob); if (j) scJobSheet(j); });
+  v.querySelectorAll('[data-snet]').forEach(b => b.onclick = e => { e.stopPropagation(); nav('#/net/' + b.dataset.snet); });
+  v.querySelectorAll('[data-stodo]').forEach(b => b.onclick = e => { e.stopPropagation(); nav('#/todo'); });
+  v.querySelectorAll('[data-sdue]').forEach(b => b.onclick = e => { e.stopPropagation(); nav('#/customer/' + b.dataset.sdue); });
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goDay(b.dataset.go));
+}
+function scSwipe(el, prev, next) {
+  if (!el) return; let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : prev)(); }, { passive: true });
+}
+const scModeHtml = m => `<div class="sizes sc-modes" id="cv_mode">${SC_MODES.map(([k, n]) => `<button class="${m === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div>`;
+const scAddDays = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return dayKey(d); };
+const scLegend = () => `<div class="sc-legend"><span><i class="t-s0"></i>Booked</span><span><i class="t-s2"></i>On site</span><span><i class="t-s4"></i>Wrapping up</span><span><i class="t-done"></i>Complete</span><span><i class="t-unpaid"></i>Unpaid</span><span><i class="t-net"></i>Networking</span></div>`;
+
 async function renderSchedule(v) {
   currentJob = null; setHeader('Schedule', null); tabbar('schedule');
-  const jobs = await DB.all('jobs'), net = (await DB.all('network')).filter(e => e.active !== false);
-  const netOn = k => net.filter(e => netOccurs(e, k)).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
-  const sel = renderSchedule.day || dayKey(new Date());
-  const mode = renderSchedule.mode || Settings.get().calMode || 'day';
-  const go2 = (k, m) => { renderSchedule.day = k; if (m) renderSchedule.mode = m; renderSchedule(v); };
+  const [jobs, netAll, custs] = await Promise.all([DB.all('jobs'), DB.all('network'), DB.all('customers')]);
+  const ctx = scCtx(jobs, netAll.filter(e => e.active !== false), custs), todayK = ctx.todayK;
+  const sel = renderSchedule.day || todayK;
+  let mode = renderSchedule.mode || Settings.get().calMode || 'day'; if (!SC_MODES.some(([k]) => k === mode)) mode = 'day';
+  const go = (k, m) => { renderSchedule.day = k; if (m) renderSchedule.mode = m; renderSchedule(v); };
   const setMode = m => { renderSchedule.mode = m; Settings.set({ calMode: m }); renderSchedule(v); };
-  if (mode === 'week' || mode === 'month') { headerAdd('#/book/' + sel, 'Book job'); (mode === 'week' ? renderWeekView : renderMonthView)(v, jobs, net, sel, dayKey(new Date()), go2, setMode); return; }
+  headerAdd('#/book/' + (sel < todayK ? todayK : sel), 'Book job');
   const selD = new Date(sel + 'T12:00:00');
-  const weekStart = new Date(selD); weekStart.setDate(selD.getDate() - selD.getDay());
-  const days = [...Array(7)].map((_, i) => { const d = new Date(weekStart); d.setDate(weekStart.getDate() + i); return d; });
-  const byDay = k => jobs.filter(j => j.date === k).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
-  const list = byDay(sel), todayK = dayKey(new Date());
-  const hours = list.reduce((a, j) => a + (+j.duration || 3), 0), booked = list.reduce((a, j) => a + jobTotal(j).total, 0);
-  const last = list.filter(j => j.time).map(jobEnd).sort((a, b) => b - a)[0];
-  v.innerHTML = `${schedModeHtml('day')}<div class="week">
-      <button class="x" id="wk_prev" aria-label="Previous week">${I('back')}</button>
-      <div class="days">${days.map(d => { const k = dayKey(d), n = byDay(k).length + netOn(k).length; return `<button class="day ${k === sel ? 'on' : ''} ${k === todayK ? 'today' : ''} ${Work.isWorkDay(k) ? '' : 'off'}" data-day="${k}"><span>${d.toLocaleDateString([], { weekday: 'narrow' })}</span><b>${d.getDate()}</b><i>${n ? '•'.repeat(Math.min(n, 3)) : ''}</i></button>`; }).join('')}</div>
-      <button class="x" id="wk_next" aria-label="Next week">${I('chev')}</button>
-    </div>
-    <div class="dayhead"><div><b>${selD.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</b>
-      <span class="sub">${list.length ? `${list.length} job${list.length > 1 ? 's' : ''} · ${hours} hr${booked ? ' · ' + money(booked) : ''}${last ? ' · free after ' + fmtTime(last) : ''}` : ''}</span></div>
-      <span style="display:flex;gap:6px">${sel >= todayK ? `<button class="chip" id="wk_toggle">${Work.isWorkDay(sel) ? 'Day off' : 'Work this day'}</button>` : ''}${sel !== todayK ? '<button class="chip" id="wk_today">Today</button>' : ''}</span></div>
-    ${Work.isWorkDay(sel) ? '' : `<div class="offnote">${I('calendar')}<span>Day off${list.length ? ' · you still have jobs booked' : ''}</span></div>`}
-    ${list.map(j => agendaCardHtml(j)).join('') || (netOn(sel).length || !Work.isWorkDay(sel) ? '' : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('calendar')}</span><p>Nothing booked</p></div>`)}
-    ${netOn(sel).length ? `<div class="section-h">Networking</div>${netOn(sel).map(e => netCardHtml(e, sel)).join('')}` : ''}
-    ${workWeekHtml()}`;
-  headerAdd('#/book/' + sel, 'Book job');
-  const go = k => { renderSchedule.day = k; renderSchedule(v); };
-  v.querySelectorAll('[data-day]').forEach(b => b.onclick = () => go(b.dataset.day));
-  $('#wk_prev').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() - 7); go(dayKey(d)); };
-  $('#wk_next').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() + 7); go(dayKey(d)); };
-  if ($('#wk_today')) $('#wk_today').onclick = () => go(todayK);
-  if ($('#wk_toggle')) $('#wk_toggle').onclick = () => { Work.toggleDay(sel); renderSchedule(v); };
-  bindWorkWeek(v, () => renderSchedule(v));
-  bindAgenda(v, jobs); bindNetCards(v, net); bindSchedMode(v, setMode);
+  const todayBtn = on => on ? '' : '<button class="chip sc-today" id="sc_today">Today</button>';
+  let html = scModeHtml(mode), prev, next;
+
+  if (mode === 'day') {
+    const ws = scAddDays(sel, -selD.getDay()), week = [...Array(7)].map((_, i) => scAddDays(ws, i));
+    const day = scDayItems(sel, ctx), js = jobs.filter(j => j.date === sel);
+    const hours = js.reduce((a, j) => a + (+j.duration || 3), 0), booked = js.reduce((a, j) => a + jobTotal(j).total, 0);
+    const L = dayLoad(sel, jobs, ctx.net);
+    html += `<div class="week">
+        <button class="x" id="wk_prev" aria-label="Previous week">${I('back')}</button>
+        <div class="days">${week.map(k => { const d = new Date(k + 'T12:00:00'), n = jobs.filter(j => j.date === k).length + ctx.net.filter(e => netOccurs(e, k)).length; return `<button class="day ${k === sel ? 'on' : ''} ${k === todayK ? 'today' : ''} ${Work.isWorkDay(k) ? '' : 'off'}" data-go="${k}"><span>${d.toLocaleDateString([], { weekday: 'narrow' })}</span><b>${d.getDate()}</b><i>${n ? '•'.repeat(Math.min(n, 3)) : ''}</i></button>`; }).join('')}</div>
+        <button class="x" id="wk_next" aria-label="Next week">${I('chev')}</button>
+      </div>
+      <div class="dayhead"><div><b>${selD.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</b>
+        <span class="sub">${js.length ? `${js.length} job${js.length > 1 ? 's' : ''} · ${hours} hr${booked ? ' · ' + money(booked) : ''}` : 'Nothing booked'}${Work.isWorkDay(sel) && sel >= todayK ? ' · ' + hrs(L.free) + ' open' : ''}</span></div>
+        <span style="display:flex;gap:6px">${sel >= todayK ? `<button class="chip" id="wk_toggle">${Work.isWorkDay(sel) ? 'Day off' : 'Work this day'}</button>` : ''}${todayBtn(sel === todayK)}</span></div>
+      ${Work.isWorkDay(sel) ? '' : `<div class="offnote">${I('calendar')}<span>Day off${js.length ? ' · you still have jobs booked' : ''}</span></div>`}
+      ${scAlldayHtml(day.allday)}
+      <div class="card sc-gridcard">${scGridHtml([sel], [day], ctx, { gaps: true })}</div>
+      ${workWeekHtml()}`;
+    prev = () => go(scAddDays(sel, -1)); next = () => go(scAddDays(sel, 1));
+    v.innerHTML = html;
+    $('#wk_prev').onclick = () => go(scAddDays(sel, -7)); $('#wk_next').onclick = () => go(scAddDays(sel, 7));
+    if ($('#wk_toggle')) $('#wk_toggle').onclick = () => { Work.toggleDay(sel); renderSchedule(v); };
+    bindWorkWeek(v, () => renderSchedule(v));
+  } else if (mode === 'week') {
+    const ws = scAddDays(sel, -selD.getDay()), keys = [...Array(7)].map((_, i) => scAddDays(ws, i)), we = keys[6];
+    const days = keys.map(k => scDayItems(k, ctx)), loads = keys.map(k => dayLoad(k, jobs, ctx.net));
+    const wjobs = jobs.filter(j => j.date >= ws && j.date <= we), money$ = wjobs.reduce((a, j) => a + jobTotal(j).total, 0);
+    const free = keys.reduce((a, k, i) => a + (k >= todayK ? loads[i].free : 0), 0);
+    const d0 = new Date(ws + 'T12:00:00'), d6 = new Date(we + 'T12:00:00');
+    html += `<div class="calnav"><button class="x" id="cv_prev" aria-label="Previous week">${I('back')}</button>
+        <div><b>${d0.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${d6.toLocaleDateString([], { month: d0.getMonth() === d6.getMonth() ? undefined : 'short', day: 'numeric' })}</b>
+        <span class="sub">${wjobs.length} job${wjobs.length === 1 ? '' : 's'}${money$ ? ' · ' + money(money$) : ''}${free ? ' · ' + hrs(free) + ' open' : ''}</span></div>
+        <button class="x" id="cv_next" aria-label="Next week">${I('chev')}</button></div>
+      ${todayK >= ws && todayK <= we ? '' : `<div class="sc-todayrow">${todayBtn(false)}</div>`}
+      <div class="card sc-gridcard sc-week ${innerWidth >= 700 ? 'wide' : ''}">
+        <div class="sc-dh">${keys.map((k, i) => { const d = new Date(k + 'T12:00:00'), L = loads[i]; return `<button class="${k === todayK ? 'today' : ''} ${k < todayK ? 'past' : ''} ${L.level === 'off' ? 'off' : ''}" data-go="${k}"><span>${d.toLocaleDateString([], { weekday: 'short' })}</span><b>${d.getDate()}</b><i class="av-${k < todayK ? 'past' : L.level}" title="${AVAIL[L.level]}"></i></button>`; }).join('')}</div>
+        ${days.some(d => d.allday.length) ? `<div class="sc-wad">${days.map((d, i) => `<div>${d.allday.slice(0, 2).map(it => `<button class="sc-mini ${scItemTone(it)}" ${scItemAttr(it)}>${it.kind === 'due' ? I('bell') : it.kind === 'todo' ? I('check') : ''}${esc(it.kind === 'job' ? scFirst(scItemTitle(it)) : scItemTitle(it))}</button>`).join('')}${d.allday.length > 2 ? `<button class="sc-more" data-go="${keys[i]}">+${d.allday.length - 2}</button>` : ''}</div>`).join('')}</div>` : ''}
+        ${scGridHtml(keys, days, ctx, { compact: innerWidth < 700 })}
+      </div>${scLegend()}`;
+    prev = () => go(scAddDays(sel, -7), 'week'); next = () => go(scAddDays(sel, 7), 'week');
+    v.innerHTML = html;
+  } else if (mode === 'month') {
+    const first = new Date(selD.getFullYear(), selD.getMonth(), 1, 12), n = dim(first), lead = first.getDay();
+    const cells = [...Array(Math.ceil((lead + n) / 7) * 7)].map((_, i) => scAddDays(dayKey(first), i - lead));
+    const mKey = dayKey(first).slice(0, 7), mjobs = jobs.filter(j => (j.date || '').startsWith(mKey)), money$ = mjobs.reduce((a, j) => a + jobTotal(j).total, 0);
+    const max = innerWidth >= 700 ? 3 : 2;
+    html += `<div class="calnav"><button class="x" id="cv_prev" aria-label="Previous month">${I('back')}</button>
+        <div><b>${first.toLocaleDateString([], { month: 'long', year: 'numeric' })}</b><span class="sub">${mjobs.length} job${mjobs.length === 1 ? '' : 's'}${money$ ? ' · ' + money(money$) : ''}</span></div>
+        <button class="x" id="cv_next" aria-label="Next month">${I('chev')}</button></div>
+      ${todayK.startsWith(mKey) ? '' : `<div class="sc-todayrow">${todayBtn(false)}</div>`}
+      <div class="sc-month">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<span class="sc-mh">${innerWidth >= 700 ? x : x[0]}</span>`).join('')}
+        ${cells.map(k => { const rows = scDayRows(k, ctx), d = new Date(k + 'T12:00:00'), out = !k.startsWith(mKey);
+          return `<button class="sc-mc ${out ? 'out' : ''} ${k === todayK ? 'today' : ''} ${k === sel ? 'sel' : ''} ${Work.isWorkDay(k) ? '' : 'off'} ${k < todayK ? 'past' : ''}" data-pick="${k}"><b>${d.getDate()}</b>
+            ${rows.slice(0, max).map(it => `<i class="${scItemTone(it)}">${it.kind === 'job' && it.j.time && innerWidth >= 700 ? scShort(minOf(it.j.time)) + ' ' : ''}${esc(it.kind === 'job' ? scFirst(scItemTitle(it)) : it.kind === 'due' ? '↻ ' + scFirst(scItemTitle(it)) : scItemTitle(it))}</i>`).join('')}
+            ${rows.length > max ? `<em>+${rows.length - max}${innerWidth >= 700 ? ' more' : ''}</em>` : ''}</button>`; }).join('')}</div>
+      <div class="sc-dayp"><div class="section-h">${selD.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}<span><button class="chip" data-go="${sel}">Open day</button></span></div>
+        ${scDayRows(sel, ctx).map(scRowHtml).join('') || `<div class="sub sc-empty">Nothing on this day.${sel >= todayK && Work.isWorkDay(sel) ? ` <a href="#/book/${sel}">Book a job</a>` : ''}</div>`}</div>
+      ${scLegend()}`;
+    const mv = delta => go(dayKey(new Date(first.getFullYear(), first.getMonth() + delta, 1, 12)), 'month');
+    prev = () => mv(-1); next = () => mv(1);
+    v.innerHTML = html;
+    v.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (b.dataset.pick === sel) go(sel, 'day'); else go(b.dataset.pick, 'month'); });
+  } else {
+    // List: what needs a date, then everything coming up, by month and day
+    const open = jobs.filter(j => !j.date && stageIdx(j) < 6).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const keys = [...new Set([...jobs.filter(j => j.date >= todayK).map(j => j.date), ...ctx.todos.filter(t => t.date >= todayK).map(t => t.date), ...ctx.due.map(d => d.k), todayK])].sort();
+    let curM = '', body = '';
+    const byMonth = {}; jobs.filter(j => j.date >= todayK).forEach(j => { const m = j.date.slice(0, 7); (byMonth[m] = byMonth[m] || []).push(j); });
+    keys.forEach(k => {
+      const rows = scDayRows(k, ctx).filter(it => it.kind !== 'net');
+      if (!rows.length && k !== todayK) return;
+      const m = k.slice(0, 7);
+      if (m !== curM) { curM = m; const mj = byMonth[m] || [], tot = mj.reduce((a, j) => a + jobTotal(j).total, 0); body += `<div class="sc-lm"><b>${new Date(k + 'T12:00:00').toLocaleDateString([], { month: 'long', year: 'numeric' })}</b><span>${mj.length} job${mj.length === 1 ? '' : 's'}${tot ? ' · ' + money(tot) : ''}</span></div>`; }
+      const d = new Date(k + 'T12:00:00'), lbl = k === todayK ? 'Today' : k === scAddDays(todayK, 1) ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'long' });
+      body += `<div class="sc-ld"><button data-go="${k}"><b>${lbl}</b><span>${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></button></div>
+        <div class="card sc-lcard">${rows.map(scRowHtml).join('') || '<div class="sub sc-empty">Nothing booked today.</div>'}</div>`;
+    });
+    html += `${open.length ? `<div class="sc-lm"><b>Needs a date</b><span>${open.length}</span></div><div class="card sc-lcard">${open.map(j => scRowHtml({ kind: 'job', j })).join('')}</div>` : ''}${body}`;
+    v.innerHTML = html;
+  }
+  bindScItems(v, ctx, k => go(k, 'day'));
+  v.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  if ($('#cv_prev')) { $('#cv_prev').onclick = prev; $('#cv_next').onclick = next; }
+  if ($('#sc_today')) $('#sc_today').onclick = () => go(todayK);
+  if (prev) scSwipe(v.querySelector('.sc-gridcard') || v.querySelector('.sc-month'), prev, next);
 }
 
 /* ---------- phase 8: expenses, mileage, messages tab ---------- */
@@ -3574,46 +3880,6 @@ function dayLoad(k, jobs, net) {
 const hrs = m => { const h = Math.round(m / 30) / 2; return h + ' hr'; };
 const AVAIL = { open: 'Open', some: 'Mostly open', busy: 'Filling up', full: 'Booked', off: 'Day off' };
 
-function renderWeekView(v, jobs, net, sel, todayK, go, setMode) {
-  const selD = new Date(sel + 'T12:00:00'), ws = new Date(selD); ws.setDate(selD.getDate() - selD.getDay());
-  const days = [...Array(7)].map((_, i) => { const d = new Date(ws); d.setDate(ws.getDate() + i); return d; });
-  const we = days[6], wh = workHours();
-  const loads = days.map(d => ({ d, k: dayKey(d), L: dayLoad(dayKey(d), jobs, net) }));
-  const openDays = loads.filter(x => x.k >= todayK && !['full', 'off'].includes(x.L.level)).length, freeTot = loads.filter(x => x.k >= todayK).reduce((a, x) => a + x.L.free, 0);
-  v.innerHTML = `${schedModeHtml('week')}
-    <div class="calnav"><button class="x" id="cv_prev" aria-label="Previous week">${I('back')}</button>
-      <div><b>${ws.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${we.toLocaleDateString([], { month: ws.getMonth() === we.getMonth() ? undefined : 'short', day: 'numeric' })}</b><span class="sub">${hrs(freeTot)} open · ${openDays} day${openDays === 1 ? '' : 's'} with room · hours ${fmtMin(minOf(wh.start))}–${fmtMin(minOf(wh.end))}</span></div>
-      <button class="x" id="cv_next" aria-label="Next week">${I('chev')}</button></div>
-    ${loads.map(({ d, k, L }) => { const past = k < todayK; return `<button class="wkrow card ${past ? 'past' : ''} ${k === todayK ? 'today' : ''}" data-go="${k}">
-      <span class="wkday"><span>${d.toLocaleDateString([], { weekday: 'short' })}</span><b>${d.getDate()}</b></span>
-      <span class="wkmain"><span class="avbar"><i class="${L.level}" style="width:${Math.round((1 - L.free / Math.max(L.busy + L.free, 1)) * 100)}%"></i></span>
-        <span class="wkav ${L.level}">${past ? (L.count ? L.count + ' item' + (L.count > 1 ? 's' : '') : '—') : L.level === 'off' ? 'Day off' + (L.count ? ' · ' + L.count + ' booked' : '') : L.level === 'full' ? 'Booked' : L.gaps.length ? 'Free ' + L.gaps.map(([a, b]) => fmtMin(a) + '–' + fmtMin(b)).join(', ') : hrs(L.free) + ' open'}</span>
-        ${[...L.js.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(j => `<span class="wkitem">${j.time ? fmtTime(jobStart(j)) : 'Any'} · ${esc(j.customer || 'Job')}</span>`), ...L.ns.map(e => `<span class="wkitem net">${e.time ? fmtMin(minOf(e.time)) : 'Any'} · ${esc(netTitle(e))}</span>`)].join('')}
-      </span></button>`; }).join('')}`;
-  $('#cv_prev').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() - 7); go(dayKey(d), 'week'); };
-  $('#cv_next').onclick = () => { const d = new Date(selD); d.setDate(d.getDate() + 7); go(dayKey(d), 'week'); };
-  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, 'day'));
-  bindSchedMode(v, setMode);
-}
-function renderMonthView(v, jobs, net, sel, todayK, go, setMode) {
-  const selD = new Date(sel + 'T12:00:00'), first = new Date(selD.getFullYear(), selD.getMonth(), 1), n = dim(first);
-  const cells = [...Array(first.getDay()).fill(null), ...[...Array(n)].map((_, i) => new Date(first.getFullYear(), first.getMonth(), i + 1, 12))];
-  const loads = cells.map(d => d && { d, k: dayKey(d), L: dayLoad(dayKey(d), jobs, net) });
-  const ahead = loads.filter(x => x && x.k >= todayK), openDays = ahead.filter(x => x.L.level === 'open').length, room = ahead.filter(x => !['full', 'off'].includes(x.L.level)).length;
-  const mv = delta => go(dayKey(new Date(first.getFullYear(), first.getMonth() + delta, 1, 12)), 'month');
-  v.innerHTML = `${schedModeHtml('month')}
-    <div class="calnav"><button class="x" id="cv_prev" aria-label="Previous month">${I('back')}</button>
-      <div><b>${first.toLocaleDateString([], { month: 'long', year: 'numeric' })}</b><span class="sub">${openDays} open day${openDays === 1 ? '' : 's'} · ${room} with room left</span></div>
-      <button class="x" id="cv_next" aria-label="Next month">${I('chev')}</button></div>
-    <div class="mgrid head">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<span>${x}</span>`).join('')}</div>
-    <div class="mgrid">${loads.map(x => !x ? '<span></span>' : `<button class="mcell ${x.k < todayK ? 'past' : 'av-' + x.L.level} ${x.k === todayK ? 'today' : ''}" data-go="${x.k}"><b>${x.d.getDate()}</b><i>${x.L.count ? '•'.repeat(Math.min(x.L.count, 3)) : ''}</i></button>`).join('')}</div>
-    <div class="mlegend">${['open', 'some', 'busy', 'full', 'off'].map(l => `<span><i class="av-${l}"></i>${AVAIL[l]}</span>`).join('')}</div>`;
-  $('#cv_prev').onclick = () => mv(-1); $('#cv_next').onclick = () => mv(1);
-  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, 'day'));
-  bindSchedMode(v, setMode);
-}
-const schedModeHtml = m => `<div class="sizes" id="cv_mode">${['day', 'week', 'month'].map(x => `<button class="${m === x ? 'on' : ''}" data-mode="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>`;
-function bindSchedMode(v, setMode) { v.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode)); }
 
 function confirmAsk(m) { return typeof ask === 'function' ? ask(m) : Promise.resolve(false); }
 
@@ -4233,7 +4499,7 @@ async function render() {
   if (h === '#/products') return renderProducts(v);
   if (h.startsWith('#/product/')) return renderProduct(v, h.split('/')[2]);
   if (h === '#/expenses') return renderExpenses(v);
-  if (h.startsWith('#/book/')) return renderEdit(v, null, null, h.split('/')[2]);
+  if (h.startsWith('#/book/')) return renderEdit(v, null, null, h.split('/')[2], h.split('/')[3]);
   if (h.startsWith('#/request/')) return renderRequest(v, h.split('/')[2]);
   if (h.startsWith('#/job/')) return renderJob(v, h.split('/')[2]);
   if (h.startsWith('#/edit/')) return renderEdit(v, h.split('/')[2]);
@@ -4295,9 +4561,9 @@ async function renderList(v) {
   updateSyncBadge();
 }
 
-async function renderEdit(v, id, custId, bookDate) {
+async function renderEdit(v, id, custId, bookDate, bookTime) {
   const today = toLocalInput(new Date()).slice(0, 10);
-  const j = id ? await DB.get('jobs', id) : { id: uid(), createdAt: Date.now(), status: 'Scheduled', stage: 'booked', date: bookDate || today, time: bookDate ? '09:00' : toLocalInput(new Date()).slice(11, 16), duration: 3, size: 'M' };
+  const j = id ? await DB.get('jobs', id) : { id: uid(), createdAt: Date.now(), status: 'Scheduled', stage: 'booked', date: bookDate || today, time: bookDate ? (/^\d{4}$/.test(bookTime || '') ? bookTime.slice(0, 2) + ':' + bookTime.slice(2) : '09:00') : toLocalInput(new Date()).slice(11, 16), duration: 3, size: 'M' };
   const allJobs = await DB.all('jobs');
   if (!id && custId) { const c = await DB.get('customers', custId); if (c) { Object.assign(j, { customerId: c.id, customer: c.name, phone: c.phone, email: c.email, address: c.address, city: c.city, vehicle: c.vehicle || '', status: 'Scheduled' });
     const plan = c.membership && c.membership.active && Plans.get().find(p => p.id === c.membership.planId);
