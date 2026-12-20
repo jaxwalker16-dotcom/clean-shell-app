@@ -791,7 +791,7 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .tdbody{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;color:var(--shell);font:inherit;text-align:left;padding:8px 0;cursor:pointer}
 .tdtext{font-size:16px;background:linear-gradient(currentColor,currentColor) 0 55%/0 2px no-repeat;transition:background-size .35s ease,color .3s}
 .tdrow.done .tdtext{background-size:100% 2px;color:var(--mute)}
-.tdbody .sub{font-size:12px}.tdbody .sub.late,.section-h.late{color:#F08A7E}
+.tdbody .sub{font-size:12px}.tdbody .sub.late,.tdbody .sub .late,.section-h.late{color:#F08A7E}
 .tdquick{display:flex;gap:8px;margin-top:8px}.tdquick .t{margin:0;flex:1;min-height:44px}.tdquick .btn{min-height:44px;width:48px;padding:0;flex:none}.tdquick .btn svg{width:20px;height:20px}
 .tdmorelink{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);text-decoration:none;padding:10px 4px 2px}.tdmorelink span{color:var(--sky);font-weight:700}
 .tdwhen{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}.tdwhen .chip{padding:8px 13px}
@@ -866,12 +866,89 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .pastlink{margin:6px 0 14px;border-radius:14px;background:var(--card)}
 .barnote{font-size:12px;margin:-4px 0 8px 46px}
 .setupfold>summary{padding:12px 4px}
+/* ---------- Pro layout: one list, leads, reports, details ---------- */
+.hist>svg{width:16px;height:16px;flex:none;color:#6F8499;stroke-width:2.4}
+.hello{display:flex;flex-direction:column;gap:2px;margin:2px 4px 12px}.hello b{font-size:22px;font-weight:700;letter-spacing:-.02em}.hello span{font-size:14px;color:var(--mute)}
+.glance{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.glance a{display:flex;flex-direction:column;gap:1px;padding:12px 14px;border-radius:16px;background:var(--card);color:var(--shell);text-decoration:none;border:1px solid rgba(255,255,255,.05);transition:background .15s}
+.glance a:active,.glance a:hover{background:#0F2C48}
+.glance span{font-size:12px;font-weight:600;color:var(--mute)}.glance b{font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.glance small{font-size:12px;color:var(--mute)}
+.dash{display:flex;flex-direction:column}
+.leadmini{padding:14px 14px 10px}.leadmini .tdhead h2 svg{color:#F0954A;stroke-width:2.4}.leadmini .tdhead>span:not(.chev){font-size:13px;font-weight:700;color:var(--sky)}
+.group.flat{background:transparent;margin:4px -14px 0;border-radius:0}.group.flat .lrow{padding-left:14px}
+.srctag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 6px;border-radius:5px;margin-right:6px;background:rgba(175,216,255,.12);color:var(--sky);vertical-align:1px}
+.srctag.s-mine{background:rgba(255,255,255,.08);color:#C9D4DE}.srctag.s-lead{background:rgba(240,149,74,.18);color:#F5B27A}.srctag.s-scout{background:rgba(142,213,0,.15);color:#B5E36A}
+.srctag.s-job{background:rgba(175,216,255,.14);color:var(--sky)}.srctag.s-money{background:rgba(255,210,122,.16);color:#FFD27A}.srctag.s-client{background:rgba(92,201,138,.16);color:#7FD8A4}.srctag.s-text{background:rgba(190,160,255,.16);color:#CDB8FF}
+.tdact{flex:none;border:0;border-radius:10px;padding:8px 12px;background:rgba(175,216,255,.12);color:var(--sky);font:600 13px var(--body);text-decoration:none;cursor:pointer;white-space:nowrap}
+.tdact:active{background:rgba(175,216,255,.24)}.tdrow.done .tdact{display:none}
+.tsheet-title{font-size:18px;font-weight:700;margin-top:4px}
+.newdot{display:inline-block;width:8px;height:8px;border-radius:4px;background:#FF7A6E;margin-right:7px;vertical-align:2px}
+.pill.lstage.ls-new{background:rgba(255,122,110,.16);color:#FF9C92}.pill.lstage.ls-contacted{background:rgba(175,216,255,.14);color:var(--sky)}.pill.lstage.ls-quoted{background:rgba(240,149,74,.18);color:#F5B27A}.pill.lstage.ls-won{background:rgba(92,201,138,.18);color:#7FD8A4}.pill.lstage.ls-lost{background:rgba(255,255,255,.07);color:var(--mute)}
+.stagebar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:12px;margin-top:6px}
+.stagebar button{border:0;background:transparent;color:var(--mute);font:600 12.5px var(--body);padding:9px 2px;border-radius:9px;cursor:pointer}
+.stagebar button.on{background:#3A5A7C;color:var(--shell);box-shadow:0 2px 6px rgba(0,0,0,.25)}.stagebar button.on.ls-won{background:#2F7A52}.stagebar button.on.ls-lost{background:#4A5866}.stagebar button.on.ls-new{background:#8A3F38}
+.kv{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:9px 0;border-top:.5px solid var(--sep);font-size:14px}.card h2+.kv{border-top:0}
+.kv>span{color:var(--mute);flex:none;max-width:45%}.kv>b{font-weight:500;text-align:right;word-break:break-word;white-space:pre-wrap}.kv a{color:var(--sky)}
+.kv.mono>b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#C9D4DE}
+.quote-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);white-space:pre-wrap;line-height:1.45;font-size:14px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.logrow{display:flex;gap:12px;padding:6px 0;position:relative}.logrow>i{width:9px;height:9px;border-radius:50%;background:var(--sky);flex:none;margin-top:6px;box-shadow:0 0 0 4px rgba(175,216,255,.12)}
+.logrow+.logrow::before{content:"";position:absolute;left:4px;top:-8px;height:14px;width:1px;background:rgba(175,216,255,.25)}
+.logrow>span{display:flex;flex-direction:column;gap:1px}.logrow b{font-weight:500;font-size:14px}.logrow .sub{font-size:12px}
+.mic.src{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}.mic.src svg{width:18px;height:18px}
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 4px 14px}.pagehead h2{font-size:20px;margin:0;letter-spacing:-.02em}.pagehead p{margin:3px 0 0}
+.kpis4{grid-template-columns:repeat(2,1fr)}.kpis4 .kpi b{font-size:22px}
+.rrange{display:grid;grid-template-columns:repeat(4,auto);gap:2px;width:100%}.rrange button{padding:8px 10px;font-size:13px}
+.rgrid{display:grid;grid-template-columns:1fr;gap:0 14px}
+.rbars{display:flex;flex-direction:column;gap:9px}.rbar{display:grid;grid-template-columns:minmax(80px,34%) 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;font-size:14px}
+.rbar .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbar .rt{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.rbar .rt i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7DB8F0,var(--sky))}
+.rbar b{font-weight:600;font-variant-numeric:tabular-nums}.rbar small{grid-column:2/4;font-size:11px;color:var(--mute)}
+.rtable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.rtable th{text-align:right;color:var(--mute);font-weight:600;font-size:12px;padding:4px 4px 8px}.rtable th:first-child,.rtable td:first-child{text-align:left}
+.rtable td{text-align:right;padding:8px 4px;border-top:.5px solid var(--sep)}
+.searchbar{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:16px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--mute);text-decoration:none;font-size:15px}.searchbar svg{width:18px;height:18px}
+.bigsearch{font-size:17px;min-height:50px;margin-bottom:10px}
+.moregrid .group{margin-bottom:14px}.moregrid .section-h{margin-top:4px}
+.todo-side{display:none}
+.closehead{display:flex;align-items:center;gap:14px;justify-content:space-between}.closehead h2{margin:2px 0 2px;font-size:20px}
+.ring-prog{--p:0;flex:none;width:72px;height:72px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,var(--card) 79%,transparent 80% 100%),conic-gradient(#5CC98A calc(var(--p)*1%),rgba(255,255,255,.08) 0)}
+.ring-prog b{font-size:17px;line-height:1}.ring-prog span{font-size:11px;color:var(--mute)}
+.capfold,.shotfold{padding:4px 14px}.capfold>summary,.shotfold>summary{display:flex;align-items:center;gap:8px;color:var(--shell);padding:10px 0}
+.capfold>summary span,.shotfold>summary span{display:flex;flex-direction:column;flex:1;min-width:0}.capfold>summary b,.shotfold>summary b{font-size:16px}
+.capfold>summary::before,.shotfold>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--sky);border-bottom:2px solid var(--sky);transform:rotate(-45deg);order:2;transition:transform .2s;margin-right:4px}
+.capfold[open]>summary::before,.shotfold[open]>summary::before{content:"";transform:rotate(45deg)}
+.capfold[open],.shotfold[open]{padding-bottom:14px}
+.nextrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:10px;border:1px dashed rgba(175,216,255,.25);border-radius:16px;background:transparent;color:var(--shell);font:inherit;text-align:left;cursor:pointer}
+.nextrow b{flex:1;font-size:16px}.nextrow .sub{font-size:12px}.nnum{width:30px;height:30px;border-radius:50%;background:rgba(175,216,255,.12);color:var(--sky);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.skipbtn{display:block;margin:10px auto 0;font-size:13px}
+.donerow.skipped{background:rgba(255,255,255,.06)}.donerow.skipped .dcheck{background:#4A5866;color:var(--shell)}
+.postcta{margin:4px 0 10px;min-height:54px;font-size:16px}.postcta svg{width:18px;height:18px}.pcount{margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(7,28,47,.18);font-size:13px}
+.closefoot{margin:8px 0 24px}.closefoot .btn:disabled{opacity:.55}
+.nextstep:disabled{opacity:.55}
+@media (min-width:700px){
+  .glance{grid-template-columns:repeat(4,1fr)}
+  .kpis4{grid-template-columns:repeat(4,1fr)}
+  .rgrid{grid-template-columns:1fr 1fr;align-items:start}
+  .moregrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .rrange{width:auto}
+}
+@media (min-width:1100px){
+  main[data-wide]{max-width:1200px;padding-left:28px;padding-right:28px}
+  .dash{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0 22px;align-items:start}
+  .dash-side{grid-column:2;grid-row:1;position:sticky;top:84px}
+  .dash-main{grid-column:1;grid-row:1}
+  .todo-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+  .todo-side{display:block;position:sticky;top:84px}
+  .rgrid{grid-template-columns:repeat(3,1fr)}
+  .hello b{font-size:26px}
+  .glance b{font-size:28px}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <button class="icon-btn hidden" id="backBtn" aria-label="Back"></button>
   <h1 id="title">Clean Shell Jobs</h1>
+  <button class="icon-btn" id="searchBtn" aria-label="Search" title="Search"></button>
   <button class="icon-btn hidden" id="addBtn" aria-label="Add"></button>
   <button class="icon-btn" id="syncBtn" aria-label="Upload to Drive" title="Upload to Drive"></button>
   <button class="icon-btn" id="settingsBtn" aria-label="Settings"></button>
@@ -1002,6 +1079,8 @@ const ICONS = {
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   nav: '<path d="M3 11l18-8-8 18-2-8z"/>',
   radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   car: '<path d="M5 17H3.8a.8.8 0 0 1-.8-.8V13a2 2 0 0 1 .4-1.2L5.6 7.8A2 2 0 0 1 7.3 7h9.4a2 2 0 0 1 1.7.8l2.2 4A2 2 0 0 1 21 13v3.2a.8.8 0 0 1-.8.8H19"/><path d="M9 17h6M3.5 12h17"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
 };
 const I = n => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>';
@@ -1597,27 +1676,29 @@ async function renderClose(v, id) {
   const hero = picked.find(p => p.before.id === job.hero) || picked[0];
   const b = Biz.get();
   job.drafts = job.drafts || {};
+  // Captions are written for you the first time you open this, so posting is just tap, paste, next.
+  if (!Object.keys(job.drafts).length) { const cap = templateCaptions(job); for (const p of PLATFORMS) job.drafts[p.key] = { caption: cap[p.key] || '', posted: false }; await DB.put('jobs', job); }
+  const prog = closeoutProgress(job), done = stageIdx(job) >= 6;
 
   v.innerHTML = `
-  <div class="card">
-    <h2><span class="step">1</span>The job</h2>
-    <div class="sub">${esc(job.customer || '')} · ${esc(job.vehicle || '')}</div>
+  <div class="closehead card"><div><span class="stepno">Step 6 of 6 · Close out</span><h2>${esc(job.customer || 'Job')}</h2><div class="sub">${esc([job.vehicle, job.services].filter(Boolean).join(' · '))}</div></div>
+    <div class="ring-prog" style="--p:${(prog.done / prog.total * 100).toFixed(0)}"><b>${prog.done}/${prog.total}</b><span>posts</span></div></div>
+  ${pairs.length ? '' : `<div class="banner warnbar"><span style="flex:1">No before &amp; after pairs on this job yet. Take them on the job, or skip the posts that need photos.</span><a class="btn" style="text-decoration:none" href="#/job/${job.id}">Photos</a></div>`}
+  <details class="card fold capfold" ${job.highlights ? '' : 'open'}><summary><span><b>Make the captions yours</b><span class="sub">${job.highlights ? esc(job.highlights.slice(0, 70)) + (job.highlights.length > 70 ? '…' : '') : 'Optional: city and what stood out'}</span></span></summary>
     <label class="f" for="c_city">City</label><input class="t" id="c_city" placeholder="e.g. Canton" value="${esc(job.city)}">
     <label class="f" for="c_hl">What stood out (goes in the captions)</label>
     <textarea class="t" id="c_hl" placeholder="e.g. Heavy pet hair and a smoke smell. Two Biosweep cycles, smell is gone.">${esc(job.highlights)}</textarea>
     <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_tagok" ${job.tagOk ? 'checked' : ''}> OK to name or tag the customer/dealer</label>
     <input class="t ${job.tagOk ? '' : 'hidden'}" id="c_tag" placeholder="e.g. Smith Ford" value="${esc(job.tagName)}">
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="c_build">Rewrite captions</button>${Platform.ai ? `<button class="btn alt" id="c_ai" ${picked.length ? '' : 'disabled'}>Write with Claude</button>` : ''}</div>
     <details style="margin-top:10px"><summary class="sub">Business info used in captions</summary>
       <label class="f" for="b_phone">Phone</label><input class="t" id="b_phone" value="${esc(b.phone)}">
       <label class="f" for="b_link">Booking link</label><input class="t" id="b_link" value="${esc(b.link)}">
       <label class="f" for="b_tags">Hashtags</label><input class="t" id="b_tags" value="${esc(b.tags)}">
       <label class="f" for="b_gbp">Google post link (optional)</label><input class="t" id="b_gbp" type="url" placeholder="Leave empty to open Google's &quot;my business&quot; page" value="${esc(b.gbpLink)}">
     </details>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">2</span>Pick the shots<span class="count">${picked.length}/${pairs.length}</span></h2>
-    ${pairs.length ? '' : '<div class="sub">No finished pairs yet.</div>'}
+  </details>
+  ${pairs.length ? `<details class="card fold shotfold" ${renderClose.shots ? 'open' : ''}><summary><span><b>Photos in the posts</b><span class="sub">${picked.length} of ${pairs.length} before &amp; after pairs · star = cover</span></span></summary>
     <div class="grid">${pairs.map(p => {
       const on = job.picks.includes(p.before.id), star = hero && hero.before.id === p.before.id;
       return `<div class="shot" style="${on ? 'outline:3px solid var(--sky)' : 'opacity:.45'}"><div class="pair">
@@ -1625,24 +1706,17 @@ async function renderClose(v, id) {
         <button class="thumb" data-pick="${p.before.id}" style="background-image:url(${blobUrl(p.after.id, previewBlob(p.after))})"><span class="tag">AFTER</span></button>
       </div><div class="lbl" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(p.before.label || 'Shot ' + p.before.n)}</span>
         ${on ? `<button class="star-btn ${star ? 'on' : ''}" data-hero="${p.before.id}" aria-label="Use as cover">${I('star')}</button>` : ''}</div></div>`;
-    }).join('')}</div>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">3</span>Post drafts</h2>
-    <div class="row" style="margin-top:6px">
-      <button class="btn" id="c_build" ${picked.length ? '' : 'disabled'}>${Object.keys(job.drafts).length ? 'Rewrite captions' : 'Build posts'}</button>
-      ${Platform.ai ? `<button class="btn alt" id="c_ai" ${picked.length ? '' : 'disabled'}>Write with Claude</button>` : ''}
-    </div>
-  </div>
-  ${Platform.publisher && Object.keys(job.drafts).length ? `<div class="card">
+    }).join('')}</div></details>` : ''}
+  ${Platform.publisher ? `<div class="card">
     <h2>Schedule</h2>
     <label class="f" for="c_when">Post time</label>
     <input class="t" id="c_when" type="datetime-local" value="${esc(job.when || toLocalInput(defaultWhen()))}">
     <button class="btn block" id="c_all" style="margin-top:12px">Schedule all ready posts</button>
   </div>` : ''}
   <div id="c_drafts"></div>
-  ${Object.keys(job.drafts).length ? `<button class="btn alt block" id="c_done" style="margin-top:4px">${stageIdx(job) >= 6 ? 'Job complete' : 'Mark job complete'}</button>` : ''}`;
+  <div class="closefoot">${done ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}</span></span></div>`
+    : `<button class="btn alt block" id="c_done" ${prog.ready ? '' : 'disabled'}>${I('check')}${prog.ready ? 'Mark job complete' : `Finish the posts to complete (${prog.done} of ${prog.total})`}</button>`}</div>`;
+  v.querySelectorAll('.shotfold').forEach(d => d.ontoggle = () => { renderClose.shots = d.open; });
 
   const saveFields = async () => {
     job.city = $('#c_city').value.trim(); job.highlights = $('#c_hl').value.trim();
@@ -1673,10 +1747,17 @@ async function renderClose(v, id) {
     try { build({ ...templateCaptions(job), ...(await Platform.ai(captionPrompt(job, picked))) }); }
     catch (err) { toast('Claude could not write captions right now. Using the templates.', 3500); build(templateCaptions(job)); }
   };
-  if ($('#c_done')) $('#c_done').onclick = async () => { await setStage(job, 6); toast('Job complete'); nav('#/job/' + job.id); };
-  if (Object.keys(job.drafts).length) renderDrafts(job, picked, hero);
+  if ($('#c_done')) $('#c_done').onclick = async () => { if (!closeoutProgress(job).ready) return; await setStage(job, 6); if (navigator.vibrate) navigator.vibrate([30, 60, 30]); toast('Job complete. Nice work!', 3000); nav('#/job/' + job.id); };
+  renderDrafts(job, picked, hero);
 }
 async function confirmReplace() { return ask('Replace the current captions?'); }
+const SKIP_WHY = ['No good photos', 'Client asked me not to', 'Posted it somewhere else', 'Not set up yet', 'Other'];
+function skipPostSheet(job, key, after) {
+  const p = PLATFORMS.find(x => x.key === key) || { name: key };
+  const sheet = scoutSheet('Skip ' + p.name + '?', `<div class="sub" style="margin:4px 0 10px">Posts are part of closing out every job. Pick why this one can't happen and it counts as handled.</div>
+    ${SKIP_WHY.map(w => `<button class="btn ghost block" data-why="${esc(w)}" style="margin-top:8px">${esc(w)}</button>`).join('')}`);
+  sheet.querySelectorAll('[data-why]').forEach(b => b.onclick = async () => { job.postSkip = { ...(job.postSkip || {}), [key]: b.dataset.why }; await DB.put('jobs', job); sheet.classList.remove('on'); toast(p.name + ' skipped'); after && after(); });
+}
 
 function captionPrompt(job, picked) {
   const b = Biz.get();
@@ -1730,17 +1811,23 @@ async function renderDrafts(job, picked, hero) {
       ${Platform.publisher && NET[p.key] ? (d.scheduled
         ? `<div class="sched"><span class="pill done">Scheduled ${esc(fmtWhen(d.scheduled.at))}</span>${d.scheduled.url && /^https:\/\//.test(d.scheduled.url) ? `<a href="${esc(d.scheduled.url)}" target="_blank" rel="noopener">Open in Metricool</a>` : ''}</div>`
         : `<button class="btn block" data-sched="${p.key}" style="margin-top:8px">Schedule to ${NET[p.key]}</button>`) : ''}
-      ${p.key === 'website' ? '' : `<button class="btn ghost block markdone" data-done="${p.key}" style="margin-top:10px">${I('check')}Mark done</button>`}
+      ${p.key === 'website' ? '' : `<button class="btn ${CORE.includes(p.key) ? 'alt' : 'ghost'} block markdone" data-done="${p.key}" style="margin-top:10px">${I('check')}${CORE.includes(p.key) ? 'Posted it, next' : 'Mark done'}</button>`}
+      ${CORE.includes(p.key) ? `<button class="linkbtn skipbtn" data-skip="${p.key}">Can't post this one? Skip it</button>` : ''}
     </div>`;
   };
-  const doneRow = p => `<button class="donerow${renderDrafts.just === p.key ? ' pop' : ''}" data-undo="${p.key}" aria-label="${esc(p.name)} done. Tap to undo"><span class="dcheck">${I('check')}</span><b>${esc(p.name)}</b><span class="sub">${p.key === 'website' ? 'Published · tap to take it down' : 'Done · tap to undo'}</span></button>`;
+  const skipped = k => (job.postSkip || {})[k];
+  const doneRow = p => `<button class="donerow${renderDrafts.just === p.key ? ' pop' : ''}${skipped(p.key) && !(job.drafts[p.key] || {}).posted ? ' skipped' : ''}" data-undo="${p.key}" aria-label="${esc(p.name)} done. Tap to undo"><span class="dcheck">${I(skipped(p.key) && !(job.drafts[p.key] || {}).posted ? 'x' : 'check')}</span><b>${esc(p.name)}</b><span class="sub">${(job.drafts[p.key] || {}).posted ? (p.key === 'website' ? 'Published · tap to take it down' : 'Done · tap to undo') : 'Skipped: ' + esc(skipped(p.key)) + ' · tap to undo'}</span></button>`;
   const core = CORE.map(k => PLATFORMS.find(p => p.key === k)).filter(Boolean), rest = PLATFORMS.filter(p => !CORE.includes(p.key));
-  const nDone = core.filter(p => (job.drafts[p.key] || {}).posted).length;
-  box.innerHTML = `<div class="corehead"><h2>Complete for every job</h2><span class="${nDone === core.length ? 'alldone' : ''}">${nDone === core.length ? 'All done!' : nDone + ' of ' + core.length}</span></div>
+  const isDone = p => (job.drafts[p.key] || {}).posted || skipped(p.key);
+  const nDone = core.filter(isDone).length, left = core.filter(p => !isDone(p));
+  const openKey = left.some(p => p.key === renderDrafts.open) ? renderDrafts.open : (left[0] || {}).key;
+  const queued = p => `<button class="nextrow" data-openpost="${p.key}"><span class="nnum">${core.indexOf(p) + 1}</span><b>${esc(p.name)}</b><span class="sub">Up next</span></button>`;
+  box.innerHTML = `<div class="corehead"><h2>Required to close out</h2><span class="${nDone === core.length ? 'alldone' : ''}">${nDone === core.length ? 'All done!' : nDone + ' of ' + core.length}</span></div>
     <div class="corebar"><i style="width:${(nDone / core.length * 100).toFixed(0)}%"></i></div>
-    ${core.map(p => (job.drafts[p.key] || {}).posted ? doneRow(p) : card(p)).join('')}
-    <div class="section-h" style="margin-top:18px">More places to post</div>
-    ${rest.map(p => (job.drafts[p.key] || {}).posted ? doneRow(p) : card(p)).join('')}`;
+    ${core.map(p => isDone(p) ? doneRow(p) : p.key === openKey ? card(p) : queued(p)).join('')}
+    <details class="fold morepost" ${renderDrafts.more ? 'open' : ''}><summary>More places to post (optional) · ${rest.filter(p => (job.drafts[p.key] || {}).posted).length} of ${rest.length} done</summary>
+    ${rest.map(p => (job.drafts[p.key] || {}).posted ? doneRow(p) : card(p)).join('')}</details>`;
+  box.querySelectorAll('.morepost').forEach(d => d.ontoggle = () => { renderDrafts.more = d.open; });
   renderDrafts.just = null;
   const imgsFor = async p => {
     const out = [];
@@ -1784,7 +1871,7 @@ async function renderDrafts(job, picked, hero) {
   if (box.querySelector('[data-ndopen]')) box.querySelector('[data-ndopen]').onclick = e => { e.preventDefault(); copyQuiet(ndText()); toast('Post copied. Paste it in Nextdoor', 3000); openNextdoor(); };
   box.querySelectorAll('[data-cap]').forEach(t => t.onchange = async () => { job.drafts[t.dataset.cap].caption = t.value; await DB.put('jobs', job); });
   box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => Platform.copy(box.querySelector(`[data-cap="${b.dataset.copy}"]`).value));
-  const setDone = async (key, on) => { job.drafts[key] = { ...(job.drafts[key] || {}), posted: on }; await DB.put('jobs', job); renderDrafts.just = on ? key : null; if (on && navigator.vibrate) navigator.vibrate(30); renderDrafts(job, picked, hero); };
+  const setDone = async (key, on) => { job.drafts[key] = { ...(job.drafts[key] || {}), posted: on }; await DB.put('jobs', job); renderDrafts.just = on ? key : null; if (on && navigator.vibrate) navigator.vibrate(30); if (CORE.includes(key)) { const y = window.scrollY; await renderClose($('#view'), job.id); window.scrollTo(0, y); } else renderDrafts(job, picked, hero); };
   box.querySelectorAll('[data-pp]').forEach(b => b.onclick = async () => { job.photoPick = { ...(job.photoPick || {}), [b.dataset.pp]: b.dataset.v }; await DB.put('jobs', job); renderDrafts(job, picked, hero); });
   box.querySelectorAll('[data-post]').forEach(b => b.onclick = async () => {
     const key = b.dataset.post, t = POST_TO[key], text = (box.querySelector(`[data-cap="${key}"]`) || {}).value || '';
@@ -1799,8 +1886,11 @@ async function renderDrafts(job, picked, hero) {
     toast('Caption copied. Opening ' + t.name, 3000);
     const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   });
-  box.querySelectorAll('[data-done]').forEach(b => b.onclick = () => setDone(b.dataset.done, true));
+  box.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { renderDrafts.open = null; setDone(b.dataset.done, true); });
+  box.querySelectorAll('[data-openpost]').forEach(b => b.onclick = () => { renderDrafts.open = b.dataset.openpost; renderDrafts(job, picked, hero); });
+  box.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => skipPostSheet(job, b.dataset.skip, () => { renderDrafts.open = null; renderClose($('#view'), job.id); }));
   box.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => {
+    if ((job.postSkip || {})[b.dataset.undo] && !(job.drafts[b.dataset.undo] || {}).posted) { delete job.postSkip[b.dataset.undo]; await DB.put('jobs', job); return renderClose($('#view'), job.id); }
     if (b.dataset.undo !== 'website') return setDone(b.dataset.undo, false);
     if (!(await ask('Take this job off your website?'))) return;
     try { if (Server.on()) await Server.api('work-publish', { method: 'POST', body: JSON.stringify({ remove: (job.web && job.web.id) || webId(job) }) }); }
@@ -2092,7 +2182,7 @@ async function openDoc(job, kind) {
 }
 
 // Phone: 5 tabs, with the rest under More. Desktop sidebar lists everything.
-const MORE_TABS = ['money', 'scout', 'products', 'network'];
+const MORE_TABS = ['money', 'scout', 'products', 'network', 'leads', 'reports'];
 const TAB_LIST = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['customers', 'users', 'Clients', '#/customers'], ['messages', 'chat', 'Messages', '#/messages'],
   ['money', 'dollar', 'Money', '#/money', 'desk'], ['scout', 'radar', 'Scout', '#/scout', 'desk'], ['products', 'spray', 'Products', '#/products', 'desk'], ['network', 'network', 'Network', '#/network', 'desk'], ['more', 'more', 'More', '#/more', 'phone']];
 async function renderPast(v) {
@@ -2106,11 +2196,15 @@ async function renderPast(v) {
 }
 function renderMore(v) {
   currentJob = null; setHeader('More', null); tabbar('more');
-  const n = Scout.newCount();
+  const n = Scout.newCount(), nl = Leads.newCount();
   const item = (h, ic, name, sub, badge) => `<a class="lrow morerow" href="${h}"><span class="mic">${I(ic)}</span><span class="lmain"><b>${name}</b><span class="sub">${sub}</span></span>${badge ? `<span class="pill">${badge}</span>` : ''}<span class="chev">${I('chev')}</span></a>`;
-  v.innerHTML = `<div class="group">${item('#/money', 'dollar', 'Money', 'Income, projected income, unpaid jobs, expenses')}${item('#/past', 'list', 'Past jobs', 'Every job before today')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/todo', 'check', 'To-do list', 'Quick tasks for today and later')}</div>
-    <div class="group">${item('#/products', 'spray', 'Products', 'What you use and what to restock')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div>
-    <div class="group">${item('#/services', 'list', 'Services, prices & app key', 'Your menu, tax, messages and Online features (app key)')}${item('#/settings', 'gear', 'Drive & app', 'Google Drive photo backup and updates')}</div>`;
+  v.innerHTML = `<a class="searchbar" href="#/search">${I('search')}<span>Search clients, jobs, leads…</span></a>
+    <div class="moregrid">
+    <div><div class="section-h">Grow</div><div class="group">${item('#/leads', 'users', 'Leads', 'Quote requests, bookings, Scout and hand-added leads', nl ? nl + ' new' : '')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div></div>
+    <div><div class="section-h">Run the day</div><div class="group">${item('#/todo', 'check', 'To-do', 'Everything that needs doing, in one list')}${item('#/past', 'list', 'Past jobs', 'Every job before today')}${item('#/products', 'spray', 'Products', 'What you use and what to restock')}</div></div>
+    <div><div class="section-h">Numbers</div><div class="group">${item('#/money', 'dollar', 'Money', 'Income, projected income, unpaid jobs, expenses')}${item('#/reports', 'chart', 'Reports', 'Revenue by source, service and town, close rate, repeat rate')}${item('#/expenses', 'coffee', 'Expenses & mileage', 'Receipts and miles for taxes')}</div></div>
+    <div><div class="section-h">Setup</div><div class="group">${item('#/services', 'list', 'Services, prices & app key', 'Your menu, tax, messages and Online features (app key)')}${item('#/settings', 'gear', 'Drive & app', 'Google Drive photo backup, backups and updates')}</div></div>
+    </div>`;
 }
 function tabbar(active) {
   const t = $('#tabs'); if (!t) return;
@@ -2223,6 +2317,7 @@ async function renderCustomer(v, id) {
     <div class="payrow"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>${c.interval ? '<button class="btn ghost" id="cu_copy">Copy text</button>' : ''}</div></div>
   <div class="card"><h2>Messages<span class="count"><a href="#/msgs/${c.id}">See all</a></span></h2>
     ${texts.length ? texts.slice(0, 3).map(l => `<div class="msgrow"><b>${esc(M[l.k] ? M[l.k].name : ((typeof FollowUps !== 'undefined' && FollowUps.find(l.k)) || {}).name || 'Text')}</b><span class="sub">${new Date(l.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>${l.text ? `<span class="sub clamp">${esc(l.text)}</span>` : ''}</div>`).join('') : '<div class="sub">No texts logged yet.</div>'}</div>
+  <a class="linkbtn" style="display:block;text-align:center;text-decoration:none" href="#/customer/${c.id}/info">All client details: lifetime value, visit pattern, every job</a>
   <button class="linkbtn" id="cu_view">See what ${esc((c.name || '').split(' ')[0] || 'the client')} sees (client view)</button>`;
   if ($('#cu_dir')) $('#cu_dir').onclick = () => openDirections(addrOf(c));
   if ($('#cu_addr')) $('#cu_addr').onclick = () => openDirections(addrOf(c));
@@ -2295,7 +2390,7 @@ async function renderMoney(v) {
 
 /* ---------- backup & restore (moving to a new web address or a new phone) ---------- */
 const BK_STORES = ['jobs', 'media', 'customers', 'expenses', 'products', 'network'];
-const BK_KEYS = ['cs_settings', 'cs_catalog', 'cs_read', 'cs_requests', 'cs_jobber_loaded', 'cs_todos'];
+const BK_KEYS = ['cs_settings', 'cs_catalog', 'cs_read', 'cs_requests', 'cs_jobber_loaded', 'cs_todos', 'cs_leads', 'cs_taskstate'];
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
 async function packVal(v) {
   if (v instanceof Blob) return { __blob: await b64(v), type: v.type, name: v.name || '' };
@@ -4483,9 +4578,11 @@ async function render() {
   const v = $('#view');
   document.querySelectorAll('.fab').forEach(f => f.remove());
   tabbar(null); headerAdd(null);
+  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|money)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
   if (h.startsWith('#/chat/')) return renderChat(v, h.split('/')[2]);
   if (h.startsWith('#/msgs/')) return renderMsgThread(v, decodeURIComponent(h.split('/')[2]));
   if (h === '#/customers') return renderCustomers(v);
+  if (h.startsWith('#/customer/') && h.split('/')[3] === 'info') return renderCustomerInfo(v, h.split('/')[2]);
   if (h.startsWith('#/customer/')) return renderCustomer(v, h.split('/')[2]);
   if (h === '#/money') return renderMoney(v);
   if (h === '#/more') return renderMore(v);
@@ -4501,12 +4598,17 @@ async function render() {
   if (h === '#/expenses') return renderExpenses(v);
   if (h.startsWith('#/book/')) return renderEdit(v, null, null, h.split('/')[2], h.split('/')[3]);
   if (h.startsWith('#/request/')) return renderRequest(v, h.split('/')[2]);
+  if (h.startsWith('#/job/') && h.split('/')[3] === 'info') return renderJobInfo(v, h.split('/')[2]);
   if (h.startsWith('#/job/')) return renderJob(v, h.split('/')[2]);
   if (h.startsWith('#/edit/')) return renderEdit(v, h.split('/')[2]);
   if (h === '#/new') return renderEdit(v, null);
   if (h.startsWith('#/close/')) return renderClose(v, h.split('/')[2]);
   if (h === '#/settings') return renderSettings(v);
   if (h === '#/todo') return renderTodo(v);
+  if (h === '#/leads') return renderLeads(v);
+  if (h.startsWith('#/lead/')) return renderLead(v, h.split('/')[2]);
+  if (h === '#/reports') return renderReports(v);
+  if (h === '#/search') return renderSearch(v);
   if (h === '#/network') return renderNetwork(v);
   if (h.startsWith('#/net/') && h.split('/')[3] === 'plan') return h.split('/')[4] ? renderNetPlanItem(v, h.split('/')[2], h.split('/')[4]) : renderNetPlan(v, h.split('/')[2]);
   if (h.startsWith('#/net/')) return renderNetItem(v, h.split('/')[2], h.split('/')[3]);
@@ -4533,7 +4635,6 @@ async function renderList(v) {
   const jobs = (await DB.all('jobs')).sort((a, b) => jobDate(b) - jobDate(a) || String(a.time || '').localeCompare(String(b.time || '')) || b.createdAt - a.createdAt);
   const { upcoming, undated, past } = splitJobList(jobs, dayKey(new Date()));
   const media = await DB.all('media');
-  const due = await dueList();
   const todayK = dayKey(new Date()), yK = dayKey(new Date(Date.now() - DAY)), tK = dayKey(new Date(Date.now() + DAY));
   const dayLabel = k => k === todayK ? 'Today' : k === yK ? 'Yesterday' : k === tK ? 'Tomorrow' : new Date(k + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
   const byDay = list => { const gs = []; for (const j of list) { const k = j.date; const g = gs.find(x => x.k === k); if (g) g.list.push(j); else gs.push({ k, list: [j] }); } return gs; };
@@ -4544,20 +4645,20 @@ async function renderList(v) {
       <span class="lside">${j.time ? `<span class="ltime">${fmtTime(jobStart(j))}</span>` : ''}<span class="ltags">${stagePill(j)}${photos ? `<span class="lcount">${I('camera')}${photos}</span>` : ''}</span></span>
       <span class="chev">${I('chev')}</span></a>`;
   };
-  const custName = id => (jobs.find(j => j.id === id) || {}).customer || '';
-  const fuDue = Sms.on() ? [] : computeFollowups(jobs).filter(i => i.at <= Date.now()).map(i => ({ ...i, cust: custName(i.jobId) }));
-  v.innerHTML = driveBannerHtml() + requestsHtml() + followupsDueHtml(fuDue) + todoHomeHtml() + upNextHtml(jobs) + dueCardHtml(due) + (jobs.length
+  const tasks = await collectTasks(), leads = Leads.get();
+  if (!['#/', ''].includes(ROUTE)) return;
+  const fresh = leads.filter(l => l.stage === 'new').sort((a, b) => (b.at || 0) - (a.at || 0));
+  const leadsCard = `<div class="card leadmini"><a class="tdhead" href="#/leads"><h2>${I('users')}Leads</h2><span>${fresh.length ? fresh.length + ' new' : leadStats(leads).open + ' open'}</span><span class="chev">${I('chev')}</span></a>
+    ${fresh.length ? `<div class="group flat">${fresh.slice(0, 3).map(leadRowHtml).join('')}</div>` : `<div class="sub" style="padding:4px 2px 6px">No new leads. Quote requests, online bookings and Scout leads land here.</div>`}
+    ${Scout.newCount() ? `<a class="tdmorelink" href="#/leads">${Scout.newCount()} new Scout post${Scout.newCount() === 1 ? '' : 's'} to answer<span>Open</span></a>` : ''}</div>`;
+  const schedule = upNextHtml(jobs) + (jobs.length
     ? (upcoming.length ? `<div class="list-divider">Coming up</div>` + dayHtml(byDay(upcoming)) : `<div class="list-divider">Coming up</div><div class="sub" style="margin:0 16px 14px">Nothing scheduled yet. Tap + to book a job.</div>`)
       + (undated.length ? `<div class="list-divider">No date set</div><div class="group">${undated.map(row).join('')}</div>` : '')
       + (past.length ? `<a class="lrow pastlink" href="#/past"><span class="lmain"><b>Past jobs</b><span class="sub">${past.length} job${past.length === 1 ? '' : 's'}${past.filter(j => stageIdx(j) < 6).length ? ' · ' + past.filter(j => stageIdx(j) < 6).length + ' not closed out' : ''}</span></span><span class="chev">${I('chev')}</span></a>` : '')
     : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No jobs yet</b></p></div>`);
+  v.innerHTML = driveBannerHtml() + homeStatsHtml(jobs, tasks, leads) + `<div class="dash"><div class="dash-side">${await todoHomeCard(tasks)}${leadsCard}</div><div class="dash-main">${schedule}</div></div>`;
   headerAdd('#/new', 'New job');
-  bindAgenda(v, jobs); bindTodoHome(v);
-  v.querySelectorAll('[data-rqok]').forEach(b => b.onclick = () => acceptBooking(Requests.get().find(r => r.id === b.dataset.rqok)));
-  v.querySelectorAll('[data-rqx]').forEach(b => b.onclick = () => { Requests.set(Requests.get().filter(r => r.id !== b.dataset.rqx)); renderList(v); });
-  v.querySelectorAll('[data-fusend]').forEach(b => b.onclick = () => { const i = fuDue.find(x => x.id === b.dataset.fusend), j = jobs.find(x => x.id === i.jobId); openComposer(j, i.k, i.body); });
-  v.querySelectorAll('[data-fuskip]').forEach(b => b.onclick = async () => { const i = fuDue.find(x => x.id === b.dataset.fuskip), j = jobs.find(x => x.id === i.jobId); j.msgLog = [...(j.msgLog || []), { k: i.k, at: Date.now(), skipped: true, date: j.date }]; await DB.put('jobs', j); renderList(v); });
-  v.querySelectorAll('[data-remind]').forEach(b => b.onclick = () => { const x = due.find(d => d.c.id === b.dataset.remind); if (x) Platform.copy(reminderText(x.c, x.jobs)); });
+  bindAgenda(v, jobs); bindTodoHomeCard(v, tasks);
   updateSyncBadge();
 }
 
@@ -4657,6 +4758,7 @@ function stageIdx(j) {
 function stageName(j) { const i = stageIdx(j); return i >= 6 ? 'Complete' : STAGES[i].n; }
 async function setStage(job, i) {
   job.stage = i >= 6 ? 'complete' : STAGES[i].k;
+  const sk = i >= 6 ? 'complete' : STAGES[i].k; job.stageAt = { ...(job.stageAt || {}) }; if (!job.stageAt[sk]) job.stageAt[sk] = Date.now();
   job.status = STAGES[Math.min(i, 5)].st;
   if (i >= 6 && !job.closedAt) job.closedAt = Date.now();
   await DB.put('jobs', job);
@@ -4739,19 +4841,20 @@ async function renderJob(v, id) {
       ${quoteCardHtml(job, 'pay')}
       ${open === cur && cur === 4 ? (paid ? next('Close out the job', true) : `<button class="linkbtn" id="payLater">They'll pay later, close out anyway</button>`) : ''}`,
     // 6. Close out
-    () => `<div class="steplist">${todoLine(sentAt(job, 'review'), 'Ask for a Google review', sentAt(job, 'review') ? 'Sent ' + sentAt(job, 'review') : '')}${todoLine(c && (c.interval || (c.membership && c.membership.active)), 'Next visit set', c && c.interval ? 'Every ' + c.interval + ' weeks' : c && c.membership && c.membership.active ? 'Member' : '')}${todoLine(job.drafts && Object.keys(job.drafts).length, 'Posts and website gallery', job.drafts && Object.keys(job.drafts).length ? 'Drafted' : 'Optional')}</div>
+    () => `<div class="steplist">${todoLine(sentAt(job, 'review'), 'Ask for a Google review', sentAt(job, 'review') ? 'Sent ' + sentAt(job, 'review') : '')}${todoLine(c && (c.interval || (c.membership && c.membership.active)), 'Next visit set', c && c.interval ? 'Every ' + c.interval + ' weeks' : c && c.membership && c.membership.active ? 'Member' : '')}${todoLine(closeoutProgress(job).ready, 'Post the job (Nextdoor, Google, story, website)', closeoutProgress(job).done + ' of ' + closeoutProgress(job).total + ' done · required')}</div>
+      ${closeoutProgress(job).ready ? '' : `<a class="btn block postcta" style="text-decoration:none" href="#/close/${job.id}">${I('star')}${closeoutProgress(job).done ? 'Finish posting' : 'Post this job'} <span class="pcount">${closeoutProgress(job).done}/${closeoutProgress(job).total}</span></a>`}
       <div class="row">${textBtn('review', 'Ask for a review', true)}</div>
       ${c ? `<div class="card sub-card"><h2>Next visit</h2><div class="row"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Remind me every ' + w + ' weeks' : 'No repeat reminder'}</option>`).join('')}</select></div><a class="btn ghost block" style="text-decoration:none;margin-top:8px" href="#/new/${c.id}">${I('plus')}Book the next visit now</a></div>` : ''}
       ${marketingCard(true)}
-      ${open === cur && cur === 5 ? `<button class="btn alt block nextstep" id="nextStep">${I('check')}Mark job complete</button>` : ''}`,
+      ${open === cur && cur === 5 ? (closeoutProgress(job).ready ? `<button class="btn alt block nextstep" id="nextStep">${I('check')}Mark job complete</button>` : `<button class="btn alt block nextstep" disabled>${I('check')}Post the job to complete it</button>`) : ''}`,
   ];
   v.innerHTML = driveBannerHtml() + clientMiniHtml(job, c)
     + (cur >= 6 ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}${paid ? ' · paid ' + money(job.billing.amount ?? t.total) : t.total ? ' · ' + money(t.total) + ' unpaid' : ''}</span></span></div>` : '')
     + stepperHtml(cur, open)
     + `<div class="card steppanel"><div class="stephead"><span class="stepno">Step ${open + 1} of 6</span><h2>${esc(STAGES[open].n)}</h2>${open < cur ? '<span class="pill done">Done</span>' : open === cur ? '<span class="pill">Now</span>' : '<span class="pill muted">Up next</span>'}</div>${body[open]()}</div>`
-    + (job.msgLog && job.msgLog.length ? `<div class="sub center" style="margin:4px 0 12px">${job.msgLog.filter(l => !l.skipped).length} text${job.msgLog.length === 1 ? '' : 's'} sent for this job · <a href="#/msgs/${job.customerId || 'p' + digits(job.phone)}">see all</a></div>` : '');
+    + `<div class="sub center" style="margin:4px 0 16px">${job.msgLog && job.msgLog.length ? `${job.msgLog.filter(l => !l.skipped).length} text${job.msgLog.length === 1 ? '' : 's'} sent · <a href="#/msgs/${job.customerId || 'p' + digits(job.phone)}">see texts</a> · ` : ''}<a href="#/job/${job.id}/info">All job details</a></div>`;
   v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { jobOpenStep[id] = +b.dataset.step; renderJob(v, id); });
-  if ($('#nextStep')) $('#nextStep').onclick = async () => { await setStage(job, cur + 1); delete jobOpenStep[id]; if (cur + 1 >= 6) { toast('Job complete'); } renderJob(v, id); window.scrollTo(0, 0); };
+  if ($('#nextStep')) $('#nextStep').onclick = async () => { if (cur === 5 && !closeoutProgress(job).ready) return; await setStage(job, cur + 1); delete jobOpenStep[id]; if (cur + 1 >= 6) { toast('Job complete'); } renderJob(v, id); window.scrollTo(0, 0); };
   if ($('#payLater')) $('#payLater').onclick = async () => { if (t.total && billStatus(job) !== 'invoiced') job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: job.billing && job.billing.sentAt || Date.now() }; await setStage(job, 5); delete jobOpenStep[id]; toast('Kept on your Unpaid list'); renderJob(v, id); };
   if ($('#jobAddr')) $('#jobAddr').onclick = () => openDirections(addrOf(c && addrOf(c) ? c : job));
   $('#jobSvc').onclick = () => { const q = $('#quoteCard'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); else { jobOpenStep[id] = 0; renderJob(v, id).then(() => $('#quoteCard') && $('#quoteCard').scrollIntoView({ block: 'start' })); } };
@@ -4930,7 +5033,7 @@ function scoutSheet(title, inner) {
   sheet.onclick = ev => { if (ev.target === sheet) sheet.classList.remove('on'); };
   sheet.classList.add('on'); return sheet;
 }
-function scoutReplySheet(v, it) {
+function scoutReplySheet(v, it, after) {
   const sheet = scoutSheet('Reply', `<div class="sub" style="margin:6px 0 10px">${esc(it.source)}${it.town ? ' · ' + esc(it.town) : ''}: ${esc((it.title || '').slice(0, 120))}</div>
     <label class="f" for="sr_text">Suggested reply (edit it so it sounds like you)</label><textarea class="t" id="sr_text" style="min-height:170px">${esc(it.reply || scoutReply(it))}</textarea>
     <button class="btn block" id="sr_go" style="margin-top:12px">${it.url ? 'Copy reply &amp; open post' : 'Copy reply'}</button>
@@ -4942,7 +5045,7 @@ function scoutReplySheet(v, it) {
     try { await navigator.clipboard.writeText(text); toast('Reply copied, paste it on the post'); } catch { Platform.copy(text); }
     save(); if (it.url) { if (it.source === 'Nextdoor') openNextdoor(it.url); else window.open(it.url, '_blank', 'noopener'); }
   };
-  sheet.querySelector('#sr_done').onclick = async () => { await Scout.update(it.id, { status: 'replied', reply: $('#sr_text').value }).catch(e => toast(e.message)); sheet.classList.remove('on'); renderScout(v, true); };
+  sheet.querySelector('#sr_done').onclick = async () => { await Scout.update(it.id, { status: 'replied', reply: $('#sr_text').value }).catch(e => toast(e.message)); sheet.classList.remove('on'); if (after) after(); else renderScout(v, true); };
 }
 function scoutLeadSheet(v, it) {
   const who = it.author || ((it.title || '').match(/^([A-Z][a-z]+ [A-Z]\.?) (posted|asked|shared)/) || [])[1] || '';
@@ -4956,8 +5059,9 @@ function scoutLeadSheet(v, it) {
     const c = { id: uid(), createdAt: Date.now(), name, phone: $('#sl_phone').value.trim(), email: '', address: '', city: it.town || '', vehicle: $('#sl_vehicle').value.trim(), interval: 0, notes: $('#sl_notes').value.trim(), referral: it.source + ' (Scout)', tag: 'lead' };
     await DB.put('customers', c);
     await Scout.update(it.id, { status: 'lead', customerId: c.id }).catch(e => toast(e.message));
-    sheet.classList.remove('on'); toast('Lead saved to Clients');
-    nav('#/customer/' + c.id);
+    const l = Leads.add({ name, phone: c.phone, vehicle: c.vehicle, town: c.city, notes: c.notes, source: it.source + ' (Scout)', scoutId: it.id, scoutUrl: it.url || '', customerId: c.id, stage: it.status === 'replied' ? 'contacted' : 'new', log: [{ at: it.at || Date.now(), t: 'Posted on ' + it.source }, { at: Date.now(), t: 'Added as a lead from Scout' }] });
+    sheet.classList.remove('on'); toast('Lead saved');
+    nav('#/lead/' + l.id);
   };
 }
 function scoutPasteSheet(v) {
@@ -5185,30 +5289,536 @@ function bindTodoHome(v) {
 
 /* full page: Overdue, Today, Tomorrow, Later, No date, Done */
 renderTodo.showDone = false;
-function renderTodo(v) {
-  currentJob = null; setHeader('To-do', '#/'); tabbar(null); headerAdd(null);
+/* ---------- Leads: every person who might book, in one place ----------
+   Website quote requests, online booking requests, Scout posts you added and clients marked "lead"
+   all land here, move through New → Contacted → Quoted → Booked (or Lost), and stay as history. */
+const LEAD_STAGES = [
+  { k: 'new', n: 'New', hint: 'Not contacted yet' },
+  { k: 'contacted', n: 'Contacted', hint: 'You reached out' },
+  { k: 'quoted', n: 'Quoted', hint: 'Price sent, waiting on them' },
+  { k: 'won', n: 'Booked', hint: 'Turned into a job' },
+  { k: 'lost', n: 'Lost', hint: 'Not moving forward' },
+];
+const LEAD_OPEN = ['new', 'contacted', 'quoted'];
+const LOST_WHY = ['Price', 'Went with someone else', 'No reply', 'Outside service area', 'Timing', 'Just looking', 'Other'];
+const Leads = {
+  get() { try { const l = JSON.parse(localStorage.getItem('cs_leads') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } },
+  set(l) { try { localStorage.setItem('cs_leads', JSON.stringify(l.slice(0, 1500))); } catch {} },
+  find(id) { return this.get().find(l => l.id === id); },
+  add(p) {
+    const t = Date.now(), l = { id: 'ld' + uid(), at: t, stage: 'new', stageAt: t, ...p };
+    l.log = [...(p.log || [{ at: l.at, t: 'Came in' + (l.source ? ' from ' + l.source : '') }])];
+    this.set([l, ...this.get()]); return l;
+  },
+  update(id, patch, note) { this.set(this.get().map(l => l.id === id ? { ...l, ...patch, log: note ? [...(l.log || []), { at: Date.now(), t: note }] : (l.log || []) } : l)); },
+  stage(id, k, extra) { const s = LEAD_STAGES.find(x => x.k === k); this.update(id, { stage: k, stageAt: Date.now(), ...(extra || {}) }, 'Moved to ' + (s ? s.n : k)); },
+  remove(id) { this.set(this.get().filter(l => l.id !== id)); },
+  newCount() { return this.get().filter(l => l.stage === 'new').length; },
+};
+const leadStage = k => LEAD_STAGES.find(s => s.k === k) || LEAD_STAGES[0];
+const leadPill = l => `<span class="pill lstage ls-${esc(l.stage)}">${esc(leadStage(l.stage).n)}</span>`;
+function leadFromRequest(r) {
+  const { photos, ...rest } = r;
+  return {
+    reqId: r.id, kind: r.type, at: r.at || Date.now(), source: r.type === 'quote' ? 'Website quote form' : 'Online booking',
+    name: r.name || '', phone: r.phone || '', email: r.email || '', vehicle: r.vehicle || '', service: r.service || '', town: r.town || r.city || '', address: r.address || '',
+    notes: r.notes || r.text || '', req: { ...rest, photos: (photos || []).slice(0, 12) },
+    log: [{ at: r.at || Date.now(), t: r.type === 'quote' ? 'Sent a quote request from your website' : 'Asked to book online' + (r.date ? ' for ' + new Date(r.date + 'T' + (r.time || '12:00')).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '') }],
+  };
+}
+// Pulls new requests and lead-tagged clients in, links leads to clients by phone, and marks a lead Booked once that client has a job.
+async function leadsReconcile() {
+  const t = Date.now();
+  let list = Leads.get(), changed = false;
+  const reqs = Requests.get();
+  for (const r of reqs) if ((r.type === 'quote' || r.type === 'booking') && !list.some(l => l.reqId === r.id)) { list.unshift({ id: 'ld' + uid(), stage: 'new', stageAt: r.at || t, ...leadFromRequest(r) }); changed = true; }
+  const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
+  for (const c of cs) if (c.tag === 'lead' && !list.some(l => l.customerId === c.id)) {
+    list.unshift({ id: 'ld' + uid(), at: c.createdAt || t, stage: 'new', stageAt: c.createdAt || t, customerId: c.id, source: c.referral || 'Added by hand', name: c.name || '', phone: c.phone || '', email: c.email || '', vehicle: c.vehicle || '', town: c.city || '', notes: c.notes || '', log: [{ at: c.createdAt || t, t: 'Added as a lead in Clients' }] });
+    changed = true;
+  }
+  for (const l of list) {
+    if (!l.customerId && digits(l.phone).length === 10) { const c = cs.find(x => digits(x.phone) === digits(l.phone)); if (c) { l.customerId = c.id; changed = true; } }
+    if (!LEAD_OPEN.includes(l.stage)) continue;
+    const j = jobs.filter(x => (l.customerId && x.customerId === l.customerId) || (digits(l.phone).length === 10 && digits(x.phone) === digits(l.phone))).filter(x => (x.createdAt || 0) >= (l.at || 0) - DAY).sort((a, b) => a.createdAt - b.createdAt)[0];
+    if (j) {
+      l.stage = 'won'; l.stageAt = j.createdAt || t; l.jobId = j.id; l.value = jobTotal(j).total || 0;
+      l.log = [...(l.log || []), { at: j.createdAt || t, t: 'Booked: ' + ([j.services, j.date && fmtDate(jobDate(j))].filter(Boolean).join(' · ') || 'job created') }];
+      changed = true;
+      const c = cs.find(x => x.id === (j.customerId || l.customerId));
+      if (c && c.tag === 'lead') { c.tag = null; await DB.put('customers', c); }
+    }
+    if (l.stage === 'won' && l.jobId) { const jj = jobs.find(x => x.id === l.jobId); if (jj && jobTotal(jj).total !== l.value) { l.value = jobTotal(jj).total; changed = true; } }
+  }
+  if (changed) Leads.set(list);
+  return list;
+}
+async function leadClient(l) {
+  if (l.customerId) { const c = await DB.get('customers', l.customerId); if (c) return c; }
+  const c = { id: uid(), createdAt: Date.now(), name: l.name || 'New lead', phone: l.phone || '', email: l.email || '', address: l.address || '', city: l.town || '', vehicle: l.vehicle || '', interval: 0, notes: l.notes || '', referral: leadReferral(l.source), tag: 'lead' };
+  await DB.put('customers', c); Leads.update(l.id, { customerId: c.id }, 'Saved to Clients');
+  return c;
+}
+// Map a lead's source onto your referral list so Reports can add up revenue by source.
+function leadReferral(src) {
+  const s = String(src || ''), list = Referrals.get();
+  if (/quote form|website/i.test(s)) return list.includes('Website') ? 'Website' : s;
+  if (/online booking/i.test(s)) return 'Online booking';
+  const hit = list.find(r => s.toLowerCase().startsWith(r.toLowerCase()));
+  return hit || s;
+}
+function leadSms(l) { const first = (l.name || '').split(' ')[0]; return 'sms:' + digits(l.phone) + '?&body=' + encodeURIComponent(`Hi ${first || 'there'}, it's ${Settings.get().myName || 'Jax'} with Clean Shell Detailing. Thanks for reaching out about your ${l.vehicle || 'vehicle'}!`); }
+const leadAge = l => fmtAgo(l.at || Date.now());
+function leadRowHtml(l) {
+  const line = [l.service, l.vehicle, l.town].filter(Boolean).join(' · ');
+  return `<a class="lrow leadrow" href="#/lead/${esc(l.id)}"><span class="avatar">${esc(initials(l.name || '?'))}</span><span class="lmain"><b>${l.stage === 'new' ? '<i class="newdot"></i>' : ''}${esc(l.name || 'Unknown')}</b><span class="sub">${esc(line || l.notes || '—')}</span><span class="sub"><span class="srctag">${esc(l.source || 'Other')}</span> ${esc(leadAge(l))}${l.stage === 'won' && l.value ? ' · ' + money(l.value) : ''}${l.stage === 'lost' && l.lostWhy ? ' · ' + esc(l.lostWhy) : ''}</span></span><span class="lside">${leadPill(l)}</span><span class="chev">${I('chev')}</span></a>`;
+}
+function leadStats(list, now = Date.now()) {
+  const d90 = now - 90 * DAY, mStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
+  const recent = list.filter(l => (l.at || 0) >= d90), won = recent.filter(l => l.stage === 'won'), lost = recent.filter(l => l.stage === 'lost');
+  return {
+    open: list.filter(l => LEAD_OPEN.includes(l.stage)).length, fresh: list.filter(l => l.stage === 'new').length,
+    monthIn: list.filter(l => (l.at || 0) >= mStart).length, monthWon: list.filter(l => l.stage === 'won' && (l.stageAt || 0) >= mStart).length,
+    rate: won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) : null,
+    wonValue: won.reduce((a, l) => a + (+l.value || 0), 0),
+  };
+}
+async function renderLeads(v) {
+  currentJob = null; setHeader('Leads', null); tabbar('leads'); headerAdd(() => leadAddSheet(v), 'Add a lead');
+  const list = (await leadsReconcile()).slice();
+  if (!ROUTE_IS('#/leads')) return;
+  if (!Scout.loaded) Scout.items = Scout.local();
+  const f = renderLeads.f || 'open', st = leadStats(list);
+  const posts = Scout.items.filter(i => i.status === 'new').sort((a, b) => (b.at || 0) - (a.at || 0));
+  const shown = list.filter(l => f === 'all' || (f === 'open' ? LEAD_OPEN.includes(l.stage) : l.stage === f)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const counts = k => list.filter(l => k === 'open' ? LEAD_OPEN.includes(l.stage) : l.stage === k).length;
+  const groups = f === 'open' ? LEAD_OPEN.map(k => [leadStage(k), shown.filter(l => l.stage === k)]).filter(g => g[1].length) : [[null, shown]];
+  v.innerHTML = `<div class="pagehead"><div><h2>Every lead in one place</h2><p class="sub">Website quotes, online bookings, Scout posts and leads you add by hand.</p></div></div>
+    <div class="kpis kpis4"><div class="kpi"><span>New</span><b>${st.fresh}</b><small>not contacted yet</small></div><div class="kpi"><span>Open</span><b>${st.open}</b><small>in your pipeline</small></div>
+      <div class="kpi"><span>This month</span><b>${st.monthIn}</b><small>${st.monthWon} booked</small></div><div class="kpi"><span>Close rate</span><b>${st.rate == null ? '–' : st.rate + '%'}</b><small>last 90 days${st.wonValue ? ' · ' + money(st.wonValue) : ''}</small></div></div>
+    ${posts.length ? `<div class="section-h">Posts to answer<span>${posts.length}</span></div><div class="group">${posts.slice(0, 5).map(p => `<div class="lrow"><span class="mic src" style="--c:${SCOUT_SRC[p.source] || '#C9D4DE'}">${I('radar')}</span><span class="lmain"><b class="clamp">${esc(p.title || 'Post')}</b><span class="sub"><span class="srctag">${esc(p.source)}</span> ${p.town ? esc(p.town) + ' · ' : ''}${ago(p.at || p.foundAt)}</span></span><span class="lside" style="flex-direction:row;gap:6px"><button class="chip" data-plead="${esc(p.id)}">Lead</button><button class="chip on" data-preply="${esc(p.id)}">Reply</button></span></div>`).join('')}${posts.length > 5 ? `<a class="lrow" href="#/scout"><span class="lmain"><b>${posts.length - 5} more posts</b><span class="sub">Open Scout</span></span><span class="chev">${I('chev')}</span></a>` : ''}</div>` : ''}
+    <div class="secchips">${[['open', 'Open'], ['won', 'Booked'], ['lost', 'Lost'], ['all', 'All']].map(([k, n]) => `<button class="chip ${k === f ? 'on' : ''}" data-lf="${k}">${n}${k !== 'all' && counts(k) ? ' · ' + counts(k) : ''}</button>`).join('')}</div>
+    ${shown.length ? groups.map(([s, ls]) => `${s ? `<div class="section-h">${esc(s.n)}<span>${ls.length}</span></div>` : ''}<div class="group">${ls.map(leadRowHtml).join('')}</div>`).join('')
+      : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('users')}</span><p><b>${f === 'open' ? 'No open leads' : 'Nothing here yet'}</b></p><p class="sub">New quote requests and booking requests show up here by themselves. Tap + to add one by hand.</p></div>`}
+    <div class="row" style="gap:8px;margin-top:6px"><a class="btn ghost" style="text-decoration:none" href="#/scout">${I('radar')}Scout feed</a><a class="btn ghost" style="text-decoration:none" href="#/reports">${I('chart')}Lead sources report</a></div>`;
+  v.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { renderLeads.f = b.dataset.lf; renderLeads(v); });
+  v.querySelectorAll('[data-preply]').forEach(b => b.onclick = () => scoutReplySheet(v, Scout.items.find(i => i.id === b.dataset.preply), () => renderLeads(v)));
+  v.querySelectorAll('[data-plead]').forEach(b => b.onclick = () => scoutLeadSheet(v, Scout.items.find(i => i.id === b.dataset.plead)));
+}
+renderLeads.f = 'open';
+function leadAddSheet(v) {
+  const sheet = scoutSheet('Add a lead', `<label class="f" for="la_name">Name</label><input class="t" id="la_name" autocomplete="off">
+    <div class="two"><div><label class="f" for="la_phone">Phone</label><input class="t" id="la_phone" type="tel" inputmode="tel"></div><div><label class="f" for="la_town">Town</label><input class="t" id="la_town"></div></div>
+    <label class="f" for="la_vehicle">Vehicle</label><input class="t" id="la_vehicle" placeholder="e.g. 2021 Honda Odyssey">
+    <label class="f" for="la_service">What they want</label><input class="t" id="la_service" placeholder="e.g. Interior detail, ceramic coating">
+    <label class="f" for="la_src">Where they came from</label>${referralSelectHtml('la_src', '')}
+    <label class="f" for="la_notes">Notes</label><textarea class="t" id="la_notes"></textarea>
+    <button class="btn block" id="la_save" style="margin-top:12px">Save lead</button>`);
+  bindReferral(sheet.querySelector('#la_src'), () => {});
+  sheet.querySelector('#la_save').onclick = () => {
+    const name = $('#la_name').value.trim(); if (!name && !$('#la_phone').value.trim()) { toast('Add a name or phone'); return; }
+    const l = Leads.add({ name, phone: $('#la_phone').value.trim(), town: $('#la_town').value.trim(), vehicle: $('#la_vehicle').value.trim(), service: $('#la_service').value.trim(), source: $('#la_src').value && $('#la_src').value !== '__edit' ? $('#la_src').value : 'Added by hand', notes: $('#la_notes').value.trim() });
+    sheet.classList.remove('on'); toast('Lead saved'); nav('#/lead/' + l.id);
+  };
+}
+async function renderLead(v, id) {
+  await leadsReconcile();
+  const l = Leads.find(id);
+  if (!l) { setHeader('Lead', '#/leads'); v.innerHTML = '<div class="card"><div class="sub">This lead was deleted.</div></div>'; return; }
+  setHeader(l.name || 'Lead', '#/leads'); tabbar(null);
+  const ph = digits(l.phone), r = l.req || {}, liveReq = l.reqId && Requests.get().find(x => x.id === l.reqId);
+  const row = (label, val, html) => val || html ? `<div class="kv"><span>${esc(label)}</span><b>${html || esc(val)}</b></div>` : '';
+  const job = l.jobId ? await DB.get('jobs', l.jobId) : null;
+  const daysOpen = Math.max(0, Math.round(((LEAD_OPEN.includes(l.stage) ? Date.now() : (l.stageAt || Date.now())) - (l.at || Date.now())) / DAY));
+  v.innerHTML = `<div class="card profile"><div class="prow"><span class="avatar lg">${esc(initials(l.name || '?'))}</span><span class="lmain"><b class="pname">${esc(l.name || 'Unknown')}</b><span class="sub">${esc(l.source || 'Lead')} · ${esc(leadAge(l))}</span></span>${leadPill(l)}</div>
+      <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="${esc(leadSms(l))}" data-contact="1">${I('chat')}<span>Text</span></a>` : ''}${l.email ? `<a class="qa" href="mailto:${esc(l.email)}" data-contact="1">${I('mail')}<span>Email</span></a>` : ''}<button class="qa" id="ld_book">${I('calendar')}<span>${l.kind === 'booking' && liveReq ? 'Book it' : 'Book job'}</span></button>${l.customerId ? `<a class="qa" href="#/customer/${esc(l.customerId)}">${I('users')}<span>Client</span></a>` : `<button class="qa" id="ld_client">${I('users')}<span>Save client</span></button>`}</div></div>
+    <div class="card"><h2>Stage<span class="count">${esc(leadStage(l.stage).hint)}</span></h2>
+      <div class="stagebar">${LEAD_STAGES.map(s => `<button class="${s.k === l.stage ? 'on' : ''} ls-${s.k}" data-lstage="${s.k}">${esc(s.n)}</button>`).join('')}</div>
+      ${l.stage === 'lost' ? `<label class="f" for="ld_why">Why it was lost</label><select class="t" id="ld_why"><option value="">Not set</option>${LOST_WHY.map(w => `<option ${l.lostWhy === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>` : ''}
+      ${job ? `<a class="hist" href="#/job/${job.id}"><span><b>Booked job</b><span class="sub">${esc([job.services, job.date && fmtDate(jobDate(job))].filter(Boolean).join(' · ') || 'Job')}</span></span>${stagePill(job)}</a>` : ''}</div>
+    <div class="card"><h2>What they want</h2>
+      ${row('Service', l.service)}${row('Vehicle', l.vehicle)}${row('Size', r.size && (SIZES_V[r.size] || r.size))}${row('Extra dirty', r.extraDirt ? 'Pet hair / stains / odor' : '')}${row('Best days', (r.days || []).join(', '))}
+      ${r.date ? row('Asked for', new Date(r.date + 'T' + (r.time || '12:00')).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}
+      ${(r.fields || []).map(x => row(fieldLabel(x.k), x.v)).join('')}
+      ${l.notes ? `<div class="quote-note">${esc(l.notes)}</div>` : ''}
+      ${(r.photos || []).length ? `<div class="pgrid">${r.photos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo" loading="lazy"></a>`).join('')}</div>` : ''}
+      ${l.service || l.vehicle || l.notes || (r.fields || []).length ? '' : '<div class="sub">Nothing yet. Add notes below as you learn more.</div>'}</div>
+    <div class="card"><h2>Contact &amp; source</h2>${row('Phone', '', ph ? `<a href="tel:${ph}">${esc(fmtPhone(l.phone))}</a>` : '')}${row('Email', '', l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : '')}${row('Town', l.town)}${row('Address', l.address)}
+      ${row('Source', l.source)}${row('Came in', new Date(l.at || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}${row(LEAD_OPEN.includes(l.stage) ? 'Open for' : 'Took', daysOpen + ' day' + (daysOpen === 1 ? '' : 's'))}${l.stage === 'won' && l.value ? row('Booked value', money(l.value)) : ''}
+      ${r.page ? row('Sent from', r.page) : ''}${liveReq ? `<a class="hist" href="#/request/${esc(l.reqId)}"><span>Original request</span>${I('chev')}</a>` : ''}${l.scoutUrl ? `<a class="hist" href="${esc(l.scoutUrl)}" target="_blank" rel="noopener"><span>Original post</span>${I('chev')}</a>` : ''}</div>
+    <div class="card"><h2>Notes</h2><textarea class="t" id="ld_notes" placeholder="What you talked about, price you gave, best time to reach them…">${esc(l.memo || '')}</textarea>
+      <label class="f" for="ld_follow">Remind me to follow up</label><input class="t" id="ld_follow" type="date" value="${esc(l.followOn || '')}"></div>
+    <div class="card"><h2>Activity</h2>${[...(l.log || [])].reverse().map(x => `<div class="logrow"><i></i><span><b>${esc(x.t)}</b><span class="sub">${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></span></div>`).join('')}</div>
+    <button class="btn danger block" id="ld_del" style="margin:6px 0 24px">Delete lead</button>`;
+  const rerender = () => renderLead(v, id);
+  v.querySelectorAll('[data-lstage]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.lstage; if (k === l.stage) return;
+    if (k === 'won') { toast('Book a job and it moves to Booked by itself', 3000); return $('#ld_book').click(); }
+    Leads.stage(id, k); if (k === 'contacted' && liveReq && !liveReq.seen) Requests.set(Requests.get().map(x => x.id === l.reqId ? { ...x, seen: Date.now() } : x)); rerender();
+  });
+  v.querySelectorAll('[data-contact]').forEach(a => a.addEventListener('click', () => { if (l.stage === 'new') { Leads.stage(id, 'contacted'); setTimeout(rerender, 400); } }));
+  if ($('#ld_why')) $('#ld_why').onchange = e => { Leads.update(id, { lostWhy: e.target.value }, e.target.value ? 'Lost: ' + e.target.value : ''); };
+  $('#ld_notes').onchange = e => Leads.update(id, { memo: e.target.value });
+  $('#ld_follow').onchange = e => { Leads.update(id, { followOn: e.target.value }, e.target.value ? 'Follow-up set for ' + tdDay(e.target.value) : 'Follow-up cleared'); toast(e.target.value ? 'On your to-do list for ' + tdDay(e.target.value) : 'Follow-up cleared'); };
+  if ($('#ld_client')) $('#ld_client').onclick = async () => { const c = await leadClient(Leads.find(id)); toast('Saved to Clients'); nav('#/customer/' + c.id); };
+  $('#ld_book').onclick = async () => {
+    const cur = Leads.find(id), live = cur.reqId && Requests.get().find(x => x.id === cur.reqId);
+    if (cur.kind === 'booking' && live) return acceptBooking(live);
+    const c = await leadClient(cur); nav('#/new/' + c.id);
+  };
+  $('#ld_del').onclick = async () => { if (!(await confirmAsk('Delete this lead? Their client record (if any) stays.'))) return; Leads.remove(id); nav('#/leads'); };
+}
+
+/* ---------- To-do: your own to-dos plus everything the app knows needs doing, in one list ---------- */
+const TaskState = {
+  get() { try { return JSON.parse(localStorage.getItem('cs_taskstate') || '{}') || {}; } catch { return {}; } },
+  set(s) { try { localStorage.setItem('cs_taskstate', JSON.stringify(s)); } catch {} },
+  mark(key, patch) { const s = this.get(), t = Date.now(); s[key] = patch ? { ...(s[key] || {}), ...patch } : undefined; for (const [k, x] of Object.entries(s)) if (!x || (x.done && t - x.done > 120 * DAY)) delete s[k]; this.set(s); },
+};
+const TASK_SRC = { mine: 'Mine', lead: 'Lead', scout: 'Scout', job: 'Job', client: 'Client', money: 'Money', text: 'Text' };
+// Each task: { key, src, title, sub, date ('' = anytime), time, done, href, act: {label, run}, check: fn }
+async function collectTasks() {
+  const now = Date.now(), todayK = dayKey(new Date()), st = TaskState.get(), out = [];
+  const leads = await leadsReconcile();
+  const [jobs, cs] = await Promise.all([DB.all('jobs'), DB.all('customers')]);
+  const push = t => { const s = st[t.key] || {}; if (s.done && t.src !== 'mine') return; if (s.snooze && s.snooze > todayK) { t.snoozed = s.snooze; t.date = s.snooze; } out.push(t); };
   Todos.prune();
-  const g = todoGroups(Todos.get());
-  const sec = (title, list, showDay, cls = '') => list.length ? `<div class="section-h ${cls}">${title}<span>${list.filter(t => !t.done).length || ''}</span></div><div class="card tdlist">${list.map(t => todoRowHtml(t, showDay)).join('')}</div>` : '';
+  for (const t of Todos.get()) out.push({ key: 't:' + t.id, src: 'mine', id: t.id, title: t.text, sub: '', date: t.date || '', time: t.time || '', done: !!t.done, doneAt: t.doneAt, at: t.at });
+  // Leads to reach out to, and follow-ups you set on a lead
+  for (const l of leads) {
+    if (l.stage === 'new') push({ key: 'lead:' + l.id, src: 'lead', title: (l.kind === 'booking' ? 'Confirm booking: ' : 'Reach out to ') + (l.name || 'new lead'), sub: [l.source, l.service || l.vehicle].filter(Boolean).join(' · '), date: dayKey(new Date(l.at || now)), href: '#/lead/' + l.id,
+      act: l.kind === 'booking' && Requests.get().some(r => r.id === l.reqId) ? { label: 'Book', run: () => acceptBooking(Requests.get().find(r => r.id === l.reqId)) } : digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l), run: () => Leads.stage(l.id, 'contacted') } : null,
+      check: () => Leads.stage(l.id, 'contacted') });
+    if (LEAD_OPEN.includes(l.stage) && l.followOn) push({ key: 'lfu:' + l.id + ':' + l.followOn, src: 'lead', title: 'Follow up with ' + (l.name || 'lead'), sub: leadStage(l.stage).n + (l.service ? ' · ' + l.service : ''), date: l.followOn, href: '#/lead/' + l.id, act: digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l) } : null });
+    else if (l.stage === 'quoted' && now - (l.stageAt || now) > 2 * DAY) push({ key: 'lq:' + l.id + ':' + (l.stageAt || 0), src: 'lead', title: 'Check in on quote: ' + (l.name || 'lead'), sub: 'Quoted ' + fmtAgo(l.stageAt), date: dayKey(new Date((l.stageAt || now) + 2 * DAY)), href: '#/lead/' + l.id, act: digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l) } : null });
+  }
+  // Notes customers sent through their link
+  for (const r of Requests.get()) if (r.type === 'message') push({ key: 'note:' + r.id, src: 'client', title: 'Note from ' + (r.name || 'a customer'), sub: r.text || '', date: dayKey(new Date(r.at || now)), check: () => Requests.set(Requests.get().filter(x => x.id !== r.id)) });
+  // New Scout posts from the last week
+  for (const p of (Scout.loaded ? Scout.items : Scout.local())) if (p.status === 'new' && now - (p.at || p.foundAt || now) < 7 * DAY) push({ key: 'scout:' + p.id, src: 'scout', title: 'Answer ' + p.source + ' post', sub: (p.title || '').slice(0, 90), date: dayKey(new Date(p.at || p.foundAt || now)), act: { label: 'Reply', run: v => scoutReplySheet(v, p, () => render()) }, check: () => Scout.update(p.id, { status: 'replied' }).catch(() => {}) });
+  // Texts that are due (when automatic texting is off)
+  if (!Sms.on()) for (const i of computeFollowups(jobs).filter(x => x.at <= now + DAY)) {
+    const j = jobs.find(x => x.id === i.jobId); if (!j) continue;
+    push({ key: 'fu:' + i.id, src: 'text', title: (i.name || 'Follow-up') + ': ' + (j.customer || 'client'), sub: 'Saved text ready to send', date: dayKey(new Date(i.at)), act: { label: 'Send', run: () => openComposer(j, i.k, i.body) }, check: async () => { j.msgLog = [...(j.msgLog || []), { k: i.k, at: Date.now(), skipped: true, date: j.date }]; await DB.put('jobs', j); } });
+  }
+  // Clients due for their next visit
+  for (const c of cs) {
+    const due = nextDue(c, jobs); if (!due || due > now + 7 * DAY) continue;
+    const mine = custJobs(c, jobs); if (mine.some(j => j.date && j.date >= todayK && stageIdx(j) < 6)) continue;
+    push({ key: 'due:' + c.id + ':' + dayKey(new Date(due)), src: 'client', title: 'Book ' + ((c.name || 'client').split(' ')[0]) + '\'s next visit', sub: (c.interval ? 'Every ' + c.interval + ' weeks' : 'Repeat client') + ' · due ' + fmtDate(due), date: dayKey(new Date(due)), href: '#/customer/' + c.id, act: { label: 'Copy text', run: () => Platform.copy(reminderText(c, jobs)) } });
+  }
+  // Jobs that still need closing out (posts, review) or paying
+  for (const j of jobs) {
+    const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (i >= 4 || billStatus(j) === 'invoiced');
+    if (i < 6 && ((j.date && j.date < todayK) || i >= 4)) {
+      const posts = closeoutProgress(j);
+      push({ key: 'close:' + j.id, src: 'job', title: 'Close out ' + (j.customer || 'job'), sub: [j.services, unpaid ? money(balanceDue(j)) + ' unpaid' : '', posts.done < posts.total ? posts.done + ' of ' + posts.total + ' posts' : ''].filter(Boolean).join(' · '), date: j.date || dayKey(new Date(j.createdAt || now)), href: i >= 4 ? '#/close/' + j.id : '#/job/' + j.id, act: { label: i >= 4 ? 'Posts' : 'Open', href: i >= 4 ? '#/close/' + j.id : '#/job/' + j.id }, needsOpen: true });
+    } else if (i >= 6 && unpaid) push({ key: 'pay:' + j.id, src: 'money', title: 'Collect ' + money(balanceDue(j)) + ' from ' + (j.customer || 'client'), sub: [j.services, j.date && fmtDate(jobDate(j))].filter(Boolean).join(' · '), date: j.date || '', href: '#/job/' + j.id, act: { label: 'Remind', run: () => openComposer(j, 'payfu') }, needsOpen: true });
+  }
+  // Lots of old jobs never closed out: roll the ones older than 2 weeks into one item instead of a wall of them.
+  const cut = dayKey(new Date(now - 14 * DAY)), old = out.filter(t => t.src === 'job' && t.key.startsWith('close:') && t.date < cut);
+  if (old.length > 3) { for (const t of old) out.splice(out.indexOf(t), 1); out.push({ key: 'closeold', src: 'job', title: 'Close out ' + old.length + ' older jobs', sub: 'Posts, payment or review still open', date: old[old.length - 1].date, href: '#/past', act: { label: 'Open', href: '#/past' }, needsOpen: true }); }
+  return out;
+}
+function taskGroups(list) {
+  const { today, tmrw } = tdKeys(), g = { overdue: [], today: [], tomorrow: [], later: [], someday: [], done: [] };
+  const sorted = [...list].sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.time || '99').localeCompare(b.time || '99') || (a.at || 0) - (b.at || 0));
+  for (const t of sorted) {
+    if (t.done && dayKey(new Date(t.doneAt || t.at || Date.now())) < today && (!t.date || t.date <= today)) g.done.push(t);
+    else if (!t.date) g.someday.push(t);
+    else if (t.date < today) (t.done ? g.today : g.overdue).push(t);
+    else if (t.date === today) g.today.push(t);
+    else if (t.date === tmrw) g.tomorrow.push(t);
+    else g.later.push(t);
+  }
+  g.done.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  return g;
+}
+function taskRowHtml(t, showDay) {
+  const { today } = tdKeys();
+  const late = t.date && t.date < today && !t.done;
+  const when = [showDay && t.date ? (late ? 'Since ' + tdDay(t.date) : tdDay(t.date)) : '', tdTime(t.time), t.snoozed ? 'snoozed' : ''].filter(Boolean).join(' · ');
+  const subTxt = esc(t.sub || '') + (when ? (t.sub ? ' · ' : '') + `<span class="${late ? 'late' : ''}">${esc(when)}</span>` : '');
+  const act = t.act ? (t.act.href && !t.act.run ? `<a class="tdact" href="${esc(t.act.href)}">${esc(t.act.label)}</a>` : t.act.href ? `<a class="tdact" href="${esc(t.act.href)}" data-tkact="${esc(t.key)}">${esc(t.act.label)}</a>` : `<button class="tdact" data-tkact="${esc(t.key)}">${esc(t.act.label)}</button>`) : '';
+  return `<div class="tdrow task ${t.done ? 'done' : ''}" data-tk="${esc(t.key)}"><button class="tdcheck" data-tkcheck="${esc(t.key)}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}">${I('check')}</button>
+    <button class="tdbody" data-tkopen="${esc(t.key)}"><span class="tdtext">${esc(t.title)}</span><span class="sub"><span class="srctag s-${t.src}">${TASK_SRC[t.src]}</span>${subTxt}</span></button>${act}</div>`;
+}
+function bindTaskRows(root, tasks, rerender) {
+  const find = k => tasks.find(t => t.key === k);
+  root.querySelectorAll('[data-tkcheck]').forEach(b => b.onclick = async e => {
+    e.stopPropagation(); const t = find(b.dataset.tkcheck); if (!t) return;
+    if (t.src === 'mine') { todoToggle(t.id, b.closest('.tdrow'), () => { const c = root.querySelector('[data-tdleft]'); if (c) taskLeftText().then(x => c.textContent = x); }); return; }
+    if (t.needsOpen) { toast(t.src === 'job' ? 'Finish the close-out steps and it checks off by itself' : 'Mark it paid on the job and it checks off', 3200); nav(t.href); return; }
+    const row = b.closest('.tdrow'); row.classList.add('done', 'pop'); if (navigator.vibrate) navigator.vibrate(30);
+    if (t.check) await t.check(); TaskState.mark(t.key, { done: Date.now() });
+    setTimeout(rerender, 650);
+  });
+  root.querySelectorAll('[data-tkact]').forEach(b => b.onclick = e => { const t = find(b.dataset.tkact); if (!t || !t.act) return; if (!t.act.href) e.preventDefault(); if (t.act.run) t.act.run(root); });
+  root.querySelectorAll('[data-tkopen]').forEach(b => b.onclick = () => { const t = find(b.dataset.tkopen); if (!t) return; if (t.src === 'mine') return todoEditSheet(t.id, rerender); taskSheet(t, root, rerender); });
+}
+function taskSheet(t, root, rerender) {
+  const { tmrw } = tdKeys(), week = dayKey(new Date(Date.now() + 7 * DAY));
+  const sheet = scoutSheet(TASK_SRC[t.src] + ' to-do', `<div class="tsheet-title">${esc(t.title)}</div>${t.sub ? `<div class="sub" style="margin:4px 0 12px">${esc(t.sub)}</div>` : ''}
+    ${t.href ? `<button class="btn block" id="tk_open">${t.src === 'lead' ? 'Open lead' : t.src === 'job' || t.src === 'money' ? 'Open job' : t.src === 'client' ? 'Open client' : 'Open'}</button>` : ''}
+    ${t.act ? `<button class="btn ${t.href ? 'ghost' : ''} block" id="tk_act" style="margin-top:8px">${esc(t.act.label)}</button>` : ''}
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="tk_tmrw">Tomorrow</button><button class="btn ghost" id="tk_week">Next week</button></div>
+    ${t.needsOpen ? '' : `<button class="btn alt block" id="tk_done" style="margin-top:8px">${I('check')}Done</button>`}`);
+  const close = () => sheet.classList.remove('on');
+  if (sheet.querySelector('#tk_open')) sheet.querySelector('#tk_open').onclick = () => { close(); nav(t.href); };
+  if (sheet.querySelector('#tk_act')) sheet.querySelector('#tk_act').onclick = () => { close(); if (t.act.run) t.act.run(root); if (t.act.href) location.href = t.act.href; };
+  sheet.querySelector('#tk_tmrw').onclick = () => { TaskState.mark(t.key, { snooze: tmrw }); close(); toast('Moved to tomorrow'); rerender(); };
+  sheet.querySelector('#tk_week').onclick = () => { TaskState.mark(t.key, { snooze: week }); close(); toast('Moved to ' + tdDay(week)); rerender(); };
+  if (sheet.querySelector('#tk_done')) sheet.querySelector('#tk_done').onclick = async () => { if (t.check) await t.check(); TaskState.mark(t.key, { done: Date.now() }); close(); rerender(); };
+}
+async function taskLeftText() { const g = taskGroups(await collectTasks()), n = [...g.overdue, ...g.today].filter(t => !t.done).length; return n ? n + ' left today' : 'All caught up'; }
+async function renderTodo(v) {
+  currentJob = null; setHeader('To-do', '#/'); tabbar(null); headerAdd(null);
+  const tasks = await collectTasks();
+  if (!ROUTE_IS('#/todo')) return;
+  const f = renderTodo.f || 'all';
+  const pick = f === 'all' ? tasks : tasks.filter(t => f === 'mine' ? t.src === 'mine' : f === 'leads' ? ['lead', 'scout'].includes(t.src) : f === 'jobs' ? ['job', 'money'].includes(t.src) : ['client', 'text'].includes(t.src));
+  const g = taskGroups(pick);
+  const cnt = k => tasks.filter(t => !t.done && (k === 'mine' ? t.src === 'mine' : k === 'leads' ? ['lead', 'scout'].includes(t.src) : k === 'jobs' ? ['job', 'money'].includes(t.src) : ['client', 'text'].includes(t.src))).length;
+  const sec = (title, list, showDay, cls = '') => list.length ? `<div class="section-h ${cls}">${title}<span>${list.filter(t => !t.done).length || ''}</span></div><div class="card tdlist">${list.map(t => taskRowHtml(t, showDay)).join('')}</div>` : '';
   const any = Object.values(g).some(l => l.length);
-  v.innerHTML = `<form class="card tdadd" id="ta"><input class="t" id="ta_text" placeholder="What do you need to do?" enterkeyhint="done" autocomplete="off">
+  v.innerHTML = `<div class="todo-wrap"><div class="todo-main">
+    <form class="card tdadd" id="ta"><input class="t" id="ta_text" placeholder="Add a to-do…" enterkeyhint="done" autocomplete="off">
       ${todoDateChips('ta', tdKeys().today)}
       <button class="btn block" style="margin-top:12px">${I('plus')}Add</button></form>
-    ${sec('Overdue', g.overdue, true, 'late')}${sec('Today', g.today, false)}${sec('Tomorrow', g.tomorrow, false)}${sec('Later', g.later, true)}${sec('No date', g.someday, false)}
-    ${g.done.length ? `<button class="tddonebtn" id="td_done">${renderTodo.showDone ? 'Hide' : 'Show'} done (${g.done.length})</button>${renderTodo.showDone ? `<div class="card tdlist">${g.done.map(t => todoRowHtml(t, true)).join('')}</div>` : ''}` : ''}
-    ${any ? '' : `<div class="empty" style="padding:30px 10px"><span class="ring">${I('check')}</span><p><b>Nothing to do yet</b></p><p class="sub">Add today's errands or plan ahead for tomorrow.</p></div>`}`;
+    <div class="secchips">${[['all', 'Everything'], ['mine', 'Mine'], ['leads', 'Leads'], ['jobs', 'Jobs & money'], ['clients', 'Clients & texts']].map(([k, n]) => `<button class="chip ${k === f ? 'on' : ''}" data-tf="${k}">${n}${k !== 'all' && cnt(k) ? ' · ' + cnt(k) : ''}</button>`).join('')}</div>
+    ${sec('Overdue', g.overdue, true, 'late')}${sec('Today', g.today, false)}${sec('Tomorrow', g.tomorrow, false)}${sec('Later', g.later, true)}${sec('Anytime', g.someday, false)}
+    ${g.done.length ? `<button class="tddonebtn" id="td_done">${renderTodo.showDone ? 'Hide' : 'Show'} done (${g.done.length})</button>${renderTodo.showDone ? `<div class="card tdlist">${g.done.map(t => taskRowHtml(t, true)).join('')}</div>` : ''}` : ''}
+    ${any ? '' : `<div class="empty" style="padding:30px 10px"><span class="ring">${I('check')}</span><p><b>All caught up</b></p><p class="sub">New leads, jobs to close out, payments and repeat visits show up here by themselves.</p></div>`}
+    </div><aside class="todo-side card"><h2>What lands here</h2>
+      <div class="kv"><span><span class="srctag s-mine">Mine</span></span><b>Anything you add</b></div>
+      <div class="kv"><span><span class="srctag s-lead">Lead</span></span><b>Quote and booking requests, lead follow-ups</b></div>
+      <div class="kv"><span><span class="srctag s-scout">Scout</span></span><b>New posts asking for a detailer</b></div>
+      <div class="kv"><span><span class="srctag s-job">Job</span></span><b>Past jobs to close out (posts, review)</b></div>
+      <div class="kv"><span><span class="srctag s-money">Money</span></span><b>Unpaid balances</b></div>
+      <div class="kv"><span><span class="srctag s-client">Client</span></span><b>Repeat visits due, notes from clients</b></div>
+      <div class="kv"><span><span class="srctag s-text">Text</span></span><b>Saved texts that are due</b></div>
+      <div class="sub" style="margin-top:8px">Tap any item to open it or move it to tomorrow.</div></aside></div>`;
   const rerender = () => renderTodo(v);
   const when = bindDateChips(v, 'ta');
   $('#ta').onsubmit = e => {
     e.preventDefault(); const date = when(), text = $('#ta_text').value;
     if (!Todos.add(text, date, $('#ta_time').value)) { $('#ta_text').focus(); return; }
     const { today, tmrw } = tdKeys(); toast('Added' + (date === today ? ' for today' : date === tmrw ? ' for tomorrow' : date ? ' for ' + tdDay(date) : ''));
-    rerender(); const ni = $('#ta_text'); if (ni) ni.focus();
-    // keep the same day picked for the next one
-    const k = date === today ? 'today' : date === tmrw ? 'tmrw' : date ? 'pick' : 'none'; const b = v.querySelector(`[data-tdw="${k}"]`); if (b && k !== 'today') { b.click(); if (k === 'pick') $('#ta_date').value = date; }
+    rerender().then(() => { const ni = $('#ta_text'); if (ni) ni.focus(); });
   };
-  bindTodoRows(v, rerender);
+  v.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { renderTodo.f = b.dataset.tf; rerender(); });
+  bindTaskRows(v, tasks, rerender);
   if ($('#td_done')) $('#td_done').onclick = () => { renderTodo.showDone = !renderTodo.showDone; rerender(); };
+}
+renderTodo.f = 'all';
+// Home card: what's left today from the one list, with quick add
+async function todoHomeCard(tasks) {
+  const g = taskGroups(tasks), now = [...g.overdue, ...g.today], left = now.filter(t => !t.done).length, ahead = g.tomorrow.length + g.later.length;
+  const showN = 7;
+  return `<div class="card tdcard" id="tdHome"><a class="tdhead" href="#/todo"><h2>${I('check')}To-do</h2><span data-tdleft>${left ? left + ' left today' : 'All caught up'}</span><span class="chev">${I('chev')}</span></a>
+    ${now.length ? `<div class="tdlist">${now.slice(0, showN).map(t => taskRowHtml(t, t.date < tdKeys().today)).join('')}</div>` : ''}
+    ${now.length > showN ? `<a class="tdmorelink" href="#/todo">${now.length - showN} more for today<span>See all</span></a>` : ''}
+    <form class="tdquick" id="tdq"><input class="t" id="tdq_text" placeholder="Add something for today…" enterkeyhint="done" autocomplete="off"><button class="btn" aria-label="Add">${I('plus')}</button></form>
+    ${ahead ? `<a class="tdmorelink" href="#/todo">${g.tomorrow.length ? `Tomorrow ${g.tomorrow.length}` : ''}${g.tomorrow.length && g.later.length ? ' · ' : ''}${g.later.length ? `Later ${g.later.length}` : ''}<span>See all</span></a>` : ''}
+  </div>`;
+}
+function bindTodoHomeCard(v, tasks) {
+  const card = v.querySelector('#tdHome'); if (!card) return;
+  bindTaskRows(card, tasks, () => render());
+  card.querySelector('#tdq').onsubmit = e => { e.preventDefault(); const i = card.querySelector('#tdq_text'); if (!Todos.add(i.value, tdKeys().today, '')) { i.focus(); return; } toast('Added for today'); render(); };
+}
+
+/* ---------- Close out: posts are part of finishing every job ---------- */
+const CORE_POSTS = ['nextdoor', 'google', 'story', 'website'];
+function closeoutProgress(job) {
+  const d = job.drafts || {}, sk = job.postSkip || {};
+  const done = CORE_POSTS.filter(k => (d[k] || {}).posted || sk[k]).length;
+  return { done, total: CORE_POSTS.length, ready: done === CORE_POSTS.length };
+}
+
+/* ---------- Search everything ---------- */
+async function renderSearch(v) {
+  currentJob = null; setHeader('Search', '#/'); tabbar(null);
+  v.innerHTML = `<input class="t search bigsearch" id="gs_q" type="search" placeholder="Name, phone, vehicle, town, service…" autocomplete="off" value="${esc(renderSearch.q || '')}"><div id="gs_out"></div>`;
+  const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]); const leads = Leads.get();
+  const out = $('#gs_out'), q = $('#gs_q');
+  const run = () => {
+    const s = q.value.trim().toLowerCase(); renderSearch.q = q.value; const d = s.replace(/\D/g, '');
+    if (s.length < 2) { out.innerHTML = '<div class="sub center" style="margin-top:24px">Search clients, jobs, leads and to-dos.</div>'; return; }
+    const hit = (...xs) => xs.some(x => x && String(x).toLowerCase().includes(s)) || (d.length >= 3 && xs.some(x => x && String(x).replace(/\D/g, '').includes(d) && /\d{3}/.test(String(x))));
+    const C = cs.filter(c => hit(c.name, c.phone, c.email, c.address, c.city, c.vehicle, c.notes)).slice(0, 20);
+    const J = jobs.filter(j => hit(j.customer, j.phone, j.vehicle, j.services, j.city, j.notes, j.address)).sort((a, b) => jobDate(b) - jobDate(a)).slice(0, 20);
+    const L = leads.filter(l => hit(l.name, l.phone, l.vehicle, l.service, l.town, l.notes, l.memo, l.source)).slice(0, 20);
+    const T = Todos.get().filter(t => hit(t.text)).slice(0, 10);
+    const sec = (n, list, row) => list.length ? `<div class="section-h">${n}<span>${list.length}</span></div><div class="group">${list.map(row).join('')}</div>` : '';
+    out.innerHTML = sec('Clients', C, c => `<a class="lrow" href="#/customer/${c.id}"><span class="avatar">${esc(initials(c.name))}</span><span class="lmain"><b>${esc(c.name || 'Client')}</b><span class="sub">${esc([fmtPhone(c.phone), c.vehicle, c.city].filter(Boolean).join(' · '))}</span></span><span class="chev">${I('chev')}</span></a>`)
+      + sec('Leads', L, leadRowHtml)
+      + sec('Jobs', J, j => `<a class="lrow" href="#/job/${j.id}"><span class="lmain"><b>${esc(j.customer || 'Job')}</b><span class="sub">${esc([j.date ? fmtDate(jobDate(j)) : 'No date', j.vehicle, j.services].filter(Boolean).join(' · '))}</span></span><span class="lside">${stagePill(j)}</span><span class="chev">${I('chev')}</span></a>`)
+      + sec('To-dos', T, t => `<a class="lrow" href="#/todo"><span class="lmain"><b>${esc(t.text)}</b><span class="sub">${t.done ? 'Done' : t.date ? tdDay(t.date) : 'No date'}</span></span><span class="chev">${I('chev')}</span></a>`)
+      || '<div class="sub center" style="margin-top:24px">Nothing matches.</div>';
+  };
+  q.oninput = run; run(); setTimeout(() => q.focus(), 50);
+}
+
+/* ---------- Reports: the back-end numbers ---------- */
+function reportData(jobs, cs, leads, exps, range) {
+  const now = Date.now(), from = range === 'all' ? 0 : now - (+range) * DAY;
+  const paidAt = j => (j.billing && j.billing.paidAt) || jobDate(j);
+  const amt = j => (j.billing && j.billing.amount != null ? +j.billing.amount : jobTotal(j).total) || 0;
+  const paid = jobs.filter(j => billStatus(j) === 'paid' && paidAt(j) >= from);
+  const revenue = paid.reduce((a, j) => a + amt(j), 0);
+  const cById = Object.fromEntries(cs.map(c => [c.id, c]));
+  const add = (o, k, v) => { k = k || 'Unknown'; o[k] = o[k] || { sum: 0, n: 0 }; o[k].sum += v; o[k].n++; };
+  const bySrc = {}, bySvc = {}, byCity = {}, byDow = {}, byClient = {};
+  for (const j of paid) {
+    const c = cById[j.customerId] || {};
+    add(bySrc, (c.referral || '').trim(), amt(j)); add(byCity, (j.city || c.city || '').trim(), amt(j));
+    add(byDow, j.date ? WEEKDAYS[new Date(j.date + 'T12:00:00').getDay()] : '', amt(j)); add(byClient, c.name || j.customer, amt(j));
+    for (const i of j.items || []) add(bySvc, String(i.name || '').replace(/ \((Small|Medium|Large)\)$/, ''), (+i.price || 0) * (+i.qty || 1));
+  }
+  const L = leads.filter(l => (l.at || 0) >= from), leadBySrc = {};
+  for (const l of L) { const k = l.source || 'Unknown'; leadBySrc[k] = leadBySrc[k] || { n: 0, won: 0, lost: 0, val: 0 }; leadBySrc[k].n++; if (l.stage === 'won') { leadBySrc[k].won++; leadBySrc[k].val += +l.value || 0; } if (l.stage === 'lost') leadBySrc[k].lost++; }
+  const lostWhy = {}; for (const l of L.filter(x => x.stage === 'lost')) lostWhy[l.lostWhy || 'Not set'] = (lostWhy[l.lostWhy || 'Not set'] || 0) + 1;
+  // Clients: new vs returning among paid jobs in range
+  const firstJob = {}; for (const j of jobs.filter(x => billStatus(x) === 'paid')) { const k = j.customerId || digits(j.phone); if (!k) continue; if (!firstJob[k] || paidAt(j) < paidAt(firstJob[k])) firstJob[k] = j; }
+  const newC = new Set(), retC = new Set(); for (const j of paid) { const k = j.customerId || digits(j.phone); if (!k) continue; (firstJob[k] === j ? newC : retC).add(k); }
+  const custIds = [...new Set(paid.map(j => j.customerId).filter(Boolean))];
+  // Quotes: sent vs approved
+  const quoted = jobs.filter(j => j.quoteSentAt && j.quoteSentAt >= from), approved = quoted.filter(j => j.approval);
+  // Time on site, from step times (new jobs record these)
+  const timed = jobs.filter(j => j.stageAt && j.stageAt.checkin && j.stageAt.finish && j.stageAt.finish > j.stageAt.checkin && jobDate(j) >= from);
+  const hours = timed.reduce((a, j) => a + (j.stageAt.finish - j.stageAt.checkin) / 3600000, 0);
+  const timedRev = timed.reduce((a, j) => a + (jobTotal(j).total || 0), 0);
+  const unpaid = jobs.filter(j => billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (stageIdx(j) >= 4 || billStatus(j) === 'invoiced'));
+  const aging = { '0-7 days': 0, '8-30 days': 0, '31+ days': 0 }; for (const j of unpaid) { const d = (now - jobDate(j)) / DAY; aging[d <= 7 ? '0-7 days' : d <= 30 ? '8-30 days' : '31+ days'] += balanceDue(j); }
+  const expSum = exps.filter(e => new Date(e.date + 'T12:00:00').getTime() >= from).reduce((a, e) => a + expAmt(e), 0);
+  const methods = {}; for (const j of paid) { const m = (j.billing && j.billing.method) || 'Not set'; methods[m] = (methods[m] || 0) + amt(j); }
+  const tips = paid.reduce((a, j) => a + (+((j.billing || {}).tip) || 0), 0);
+  return { revenue, n: paid.length, avg: paid.length ? revenue / paid.length : 0, bySrc, bySvc, byCity, byDow, byClient, leadBySrc, lostWhy, newC: newC.size, retC: retC.size, clients: custIds.length,
+    quoted: quoted.length, approved: approved.length, hours, timedN: timed.length, perHour: hours ? timedRev / hours : 0, aging, unpaidSum: unpaid.reduce((a, j) => a + balanceDue(j), 0), expSum, methods, tips,
+    leadsN: L.length, leadsWon: L.filter(l => l.stage === 'won').length, leadsLost: L.filter(l => l.stage === 'lost').length };
+}
+async function renderReports(v) {
+  currentJob = null; setHeader('Reports', null); tabbar('reports');
+  const [jobs, cs, exps] = await Promise.all([DB.all('jobs'), DB.all('customers'), DB.all('expenses')]);
+  const leads = await leadsReconcile();
+  if (!ROUTE_IS('#/reports')) return;
+  const range = renderReports.r || '90', R = reportData(jobs, cs, leads, exps, range);
+  const bars = (o, n = 8, fmt = x => money(x.sum), sub = x => x.n + ' job' + (x.n === 1 ? '' : 's')) => {
+    const e = Object.entries(o).sort((a, b) => (b[1].sum ?? b[1]) - (a[1].sum ?? a[1])).slice(0, n); const max = Math.max(1, ...e.map(([, x]) => x.sum ?? x));
+    return e.length ? `<div class="rbars">${e.map(([k, x]) => `<div class="rbar"><span class="rl">${esc(k)}</span><span class="rt"><i style="width:${((x.sum ?? x) / max * 100).toFixed(1)}%"></i></span><b>${fmt(x)}</b>${sub ? `<small>${sub(x)}</small>` : ''}</div>`).join('')}</div>` : '<div class="sub">No data in this range yet.</div>';
+  };
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  const L = Object.entries(R.leadBySrc).sort((a, b) => b[1].n - a[1].n);
+  v.innerHTML = `<div class="pagehead"><div><h2>How the business is doing</h2><p class="sub">Paid jobs, leads and clients for the range you pick.</p></div>
+      <div class="sizes rrange">${[['30', '30 days'], ['90', '90 days'], ['365', '12 months'], ['all', 'All time']].map(([k, n]) => `<button class="${k === range ? 'on' : ''}" data-rr="${k}">${n}</button>`).join('')}</div></div>
+    <div class="kpis kpis4">
+      <div class="kpi"><span>Revenue</span><b>${money(R.revenue)}</b><small>${R.n} paid job${R.n === 1 ? '' : 's'}</small></div>
+      <div class="kpi"><span>Average ticket</span><b>${money(R.avg)}</b><small>per paid job</small></div>
+      <div class="kpi"><span>Profit</span><b>${money(R.revenue - R.expSum)}</b><small>after ${money(R.expSum)} expenses</small></div>
+      <div class="kpi"><span>Per hour on site</span><b>${R.perHour ? money(R.perHour) : '–'}</b><small>${R.timedN ? R.timedN + ' timed job' + (R.timedN === 1 ? '' : 's') + ' · ' + R.hours.toFixed(1) + ' h' : 'starts with new jobs'}</small></div>
+      <div class="kpi"><span>Clients served</span><b>${R.clients}</b><small>${R.newC} new · ${R.retC} returning</small></div>
+      <div class="kpi"><span>Repeat rate</span><b>${pct(R.retC, R.newC + R.retC)}</b><small>returning clients</small></div>
+      <div class="kpi"><span>Lead close rate</span><b>${pct(R.leadsWon, R.leadsWon + R.leadsLost)}</b><small>${R.leadsN} leads · ${R.leadsWon} booked</small></div>
+      <div class="kpi"><span>Quotes approved</span><b>${pct(R.approved, R.quoted)}</b><small>${R.approved} of ${R.quoted} sent</small></div>
+    </div>
+    <div class="rgrid">
+      <div class="card"><h2>Revenue by lead source</h2>${bars(R.bySrc)}<div class="sub" style="margin-top:8px">From "How they found you" on each client.</div></div>
+      <div class="card"><h2>Leads by source</h2>${L.length ? `<table class="rtable"><tr><th>Source</th><th>Leads</th><th>Booked</th><th>Rate</th><th>Value</th></tr>${L.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${x.n}</td><td>${x.won}</td><td>${pct(x.won, x.won + x.lost)}</td><td>${x.val ? money(x.val) : '–'}</td></tr>`).join('')}</table>` : '<div class="sub">No leads in this range yet.</div>'}</div>
+      <div class="card"><h2>Top services</h2>${bars(R.bySvc, 8, x => money(x.sum), x => x.n + '×')}</div>
+      <div class="card"><h2>Revenue by town</h2>${bars(R.byCity)}</div>
+      <div class="card"><h2>Best clients</h2>${bars(R.byClient, 8)}</div>
+      <div class="card"><h2>Busiest days</h2>${bars(Object.fromEntries(WEEKDAYS.map(d => [d, R.byDow[d] || { sum: 0, n: 0 }]).filter(([, x]) => x.n)), 7)}</div>
+      <div class="card"><h2>Unpaid by age<span class="count">${money(R.unpaidSum)}</span></h2>${Object.entries(R.aging).map(([k, s]) => `<div class="kv"><span>${k}</span><b>${money(s)}</b></div>`).join('')}<a class="hist" href="#/money"><span>Money</span>${I('chev')}</a></div>
+      <div class="card"><h2>How you got paid</h2>${Object.keys(R.methods).length ? Object.entries(R.methods).sort((a, b) => b[1] - a[1]).map(([k, s]) => `<div class="kv"><span>${esc(k)}</span><b>${money(s)}</b></div>`).join('') : '<div class="sub">No payments in this range.</div>'}${R.tips ? `<div class="kv"><span>Tips</span><b>${money(R.tips)}</b></div>` : ''}</div>
+      <div class="card"><h2>Why leads were lost</h2>${Object.keys(R.lostWhy).length ? Object.entries(R.lostWhy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="kv"><span>${esc(k)}</span><b>${n}</b></div>`).join('') : '<div class="sub">No lost leads in this range.</div>'}</div>
+    </div>
+    <button class="btn ghost block" id="rp_csv" style="margin:4px 0 20px">${I('upload')}Download jobs as a spreadsheet (CSV)</button>`;
+  v.querySelectorAll('[data-rr]').forEach(b => b.onclick = () => { renderReports.r = b.dataset.rr; renderReports(v); });
+  $('#rp_csv').onclick = () => downloadJobsCsv(jobs, cs);
+}
+renderReports.r = '90';
+function downloadJobsCsv(jobs, cs) {
+  const cById = Object.fromEntries(cs.map(c => [c.id, c]));
+  const cols = ['Date', 'Time', 'Client', 'Phone', 'Email', 'Address', 'Town', 'Vehicle', 'Services', 'Total', 'Paid', 'Paid via', 'Paid on', 'Step', 'Found you via', 'Notes', 'Job id'];
+  const q = x => { const s = String(x ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [...jobs].sort((a, b) => jobDate(b) - jobDate(a)).map(j => { const c = cById[j.customerId] || {}; return [j.date || '', j.time || '', j.customer || c.name, j.phone || c.phone, j.email || c.email, j.address || c.address, j.city || c.city, j.vehicle, j.services, jobTotal(j).total, billStatus(j) === 'paid' ? 'Yes' : 'No', (j.billing || {}).method || '', (j.billing || {}).paidAt ? dayKey(new Date(j.billing.paidAt)) : '', stageName(j), c.referral || '', j.notes || '', j.id]; });
+  const csv = [cols, ...rows].map(r => r.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `clean-shell-jobs-${dayKey(new Date())}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  toast('Spreadsheet downloaded');
+}
+
+/* ---------- All details: every field the app keeps, for when you need it ---------- */
+const KV_LABELS = { id: 'Record id', createdAt: 'Created', _at: 'Last changed', closedAt: 'Completed', quoteSentAt: 'Quote sent', customerId: 'Client id', duration: 'Hours booked', size: 'Size', status: 'Status', stage: 'Step', source: 'Source', intervalSince: 'Repeat reminder since', interval: 'Repeat every (weeks)', referral: 'Found you via', tag: 'Status tag' };
+const fmtStamp = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+function kvVal(k, x) {
+  if (x == null || x === '') return '';
+  if (typeof x === 'number' && x > 1e12 && x < 4e12 && /At$|^at$|Since$/.test(k)) return fmtStamp(x);
+  if (typeof x === 'boolean') return x ? 'Yes' : 'No';
+  if (typeof x === 'object') { try { const s = JSON.stringify(x); return s.length > 400 ? s.slice(0, 400) + '…' : s; } catch { return ''; } }
+  return String(x);
+}
+function rawKvHtml(rec, skip = []) {
+  return Object.keys(rec).filter(k => !skip.includes(k) && !(rec[k] instanceof Blob)).sort().map(k => { const val = kvVal(k, rec[k]); return val ? `<div class="kv mono"><span>${esc(KV_LABELS[k] || fieldLabel(k))}</span><b>${esc(val)}</b></div>` : ''; }).join('');
+}
+async function renderJobInfo(v, id) {
+  const j = await DB.get('jobs', id); if (!j) { nav('#/'); return; }
+  setHeader('All details', '#/job/' + id); tabbar(null);
+  const media = await DB.byJob(id), c = j.customerId ? await DB.get('customers', j.customerId) : null, t = jobTotal(j);
+  const kinds = {}; for (const m of media) kinds[m.kind || 'photo'] = (kinds[m.kind || 'photo'] || 0) + 1;
+  const sa = j.stageAt || {}, M = Msgs.get();
+  const onSite = sa.checkin && sa.finish ? (sa.finish - sa.checkin) / 3600000 : 0;
+  const row = (l, val) => val || val === 0 ? `<div class="kv"><span>${esc(l)}</span><b>${esc(String(val))}</b></div>` : '';
+  const lead = Leads.get().find(l => l.jobId === id);
+  v.innerHTML = `<div class="pagehead"><div><h2>${esc(j.customer || 'Job')}</h2><p class="sub">${esc([j.vehicle, j.services].filter(Boolean).join(' · '))}</p></div></div>
+    <div class="rgrid">
+    <div class="card"><h2>Job</h2>${row('Date', j.date ? new Date(j.date + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Not set')}${row('Time', j.time ? fmtTime(jobStart(j)) + ' – ' + fmtTime(jobEnd(j)) : '')}${row('Step', stageName(j))}${row('Size', j.size && SIZES_V[j.size])}${row('Address', addrOf(j))}${row('Notes', j.notes)}${row('Created', j.createdAt && fmtStamp(j.createdAt))}${row('Last changed', j._at && fmtStamp(j._at))}${row('Completed', j.closedAt && fmtStamp(j.closedAt))}${lead ? `<a class="hist" href="#/lead/${lead.id}"><span>Came from lead (${esc(lead.source || '')})</span>${I('chev')}</a>` : ''}</div>
+    <div class="card"><h2>Money</h2>${(j.items || []).map(i => row(i.name + ((+i.qty || 1) > 1 ? ' ×' + i.qty : ''), money((+i.price || 0) * (+i.qty || 1)))).join('')}${row('Subtotal', money(t.sub))}${t.disc ? row('Discount', money(t.disc)) : ''}${t.tax ? row('Tax', money(t.tax)) : ''}${row('Total', money(t.total))}${row('Deposit paid', depositPaid(j) ? money(depositPaid(j)) : '')}${row('Balance due', billStatus(j) === 'paid' ? '' : money(balanceDue(j)))}${row('Payment', ({ paid: 'Paid', invoiced: 'Invoiced', quote: 'Quote', none: 'No price yet' })[billStatus(j)] || billStatus(j))}${row('Paid via', (j.billing || {}).method)}${row('Paid on', (j.billing || {}).paidAt && fmtStamp(j.billing.paidAt))}${row('Tip', (j.billing || {}).tip ? money(j.billing.tip) : '')}${row('Quote sent', j.quoteSentAt && fmtStamp(j.quoteSentAt))}${row('Approved by', j.approval && [j.approval.name, j.approval.at && fmtStamp(j.approval.at)].filter(Boolean).join(' · '))}</div>
+    <div class="card"><h2>Timeline</h2>${STAGES.map(s => row(s.n, sa[s.k] && fmtStamp(sa[s.k]))).join('') || ''}${onSite ? row('Time on site', onSite.toFixed(1) + ' hours') : ''}${onSite && t.total ? row('Per hour', money(t.total / onSite)) : ''}${Object.keys(sa).length ? '' : '<div class="sub">Step times are saved for jobs from now on.</div>'}</div>
+    <div class="card"><h2>Photos &amp; posts</h2>${row('Before', kinds.before || 0)}${row('After', kinds.after || 0)}${row('Signed checklist pages', kinds.checklist || 0)}${row('Marketing', kinds.marketing || 0)}${row('In Google Drive', media.filter(m => m.driveId).length + ' of ' + media.length)}
+      ${CORE_POSTS.map(k => row((PLATFORMS.find(p => p.key === k) || { name: k }).name, ((j.drafts || {})[k] || {}).posted ? 'Posted' : (j.postSkip || {})[k] ? 'Skipped: ' + j.postSkip[k] : 'Not yet')).join('')}${row('Website gallery', j.web ? 'Published ' + fmtStamp(j.web.at) : '')}</div>
+    <div class="card"><h2>Texts for this job<span class="count">${(j.msgLog || []).length}</span></h2>${(j.msgLog || []).slice().reverse().map(l => `<div class="msgrow"><b>${esc((M[l.k] || {}).name || ((typeof FollowUps !== 'undefined' && FollowUps.find(l.k)) || {}).name || l.k || 'Text')}${l.skipped ? ' (skipped)' : l.auto ? ' (automatic)' : ''}</b><span class="sub">${fmtStamp(l.at)}</span>${l.text ? `<span class="sub clamp">${esc(l.text)}</span>` : ''}</div>`).join('') || '<div class="sub">No texts logged.</div>'}</div>
+    ${c ? `<div class="card"><h2>Client</h2>${row('Name', c.name)}${row('Phone', fmtPhone(c.phone))}${row('Email', c.email)}${row('Found you via', c.referral)}<a class="hist" href="#/customer/${c.id}/info"><span>All client details</span>${I('chev')}</a></div>` : ''}
+    </div>
+    <details class="fold rawfold"><summary>Raw record (everything saved)</summary><div class="card">${rawKvHtml(j, ['items', 'msgLog', 'drafts', 'stageAt'])}</div></details>`;
+}
+async function renderCustomerInfo(v, id) {
+  const c = await DB.get('customers', id); if (!c) { nav('#/customers'); return; }
+  setHeader('All details', '#/customer/' + id); tabbar(null);
+  const jobs = await DB.all('jobs'), mine = custJobs(c, jobs), paid = mine.filter(j => billStatus(j) === 'paid');
+  const amt = j => (j.billing && j.billing.amount != null ? +j.billing.amount : jobTotal(j).total) || 0;
+  const spend = paid.reduce((a, j) => a + amt(j), 0), dates = mine.filter(j => j.date).map(jobDate).sort((a, b) => a - b);
+  const gaps = dates.slice(1).map((d, i) => (d - dates[i]) / DAY).filter(g => g > 3), avgGap = gaps.length ? Math.round(gaps.reduce((a, g) => a + g, 0) / gaps.length) : 0;
+  const svc = {}; for (const j of mine) for (const i of j.items || []) { const n = String(i.name || '').replace(/ \((Small|Medium|Large)\)$/, ''); svc[n] = (svc[n] || 0) + 1; }
+  const leads = Leads.get().filter(l => l.customerId === id);
+  const row = (l, val) => val || val === 0 ? `<div class="kv"><span>${esc(l)}</span><b>${esc(String(val))}</b></div>` : '';
+  const due = nextDue(c, jobs);
+  v.innerHTML = `<div class="pagehead"><div><h2>${esc(c.name || 'Client')}</h2><p class="sub">${esc(CLIENT_TAGS[clientTag(c, mine)].name)}${c.createdAt ? ' · client since ' + fmtDate(c.createdAt) : ''}</p></div></div>
+    <div class="kpis kpis4"><div class="kpi"><span>Lifetime</span><b>${money(spend)}</b><small>${paid.length} paid</small></div><div class="kpi"><span>Average ticket</span><b>${paid.length ? money(spend / paid.length) : '–'}</b><small>per paid job</small></div><div class="kpi"><span>Visits</span><b>${mine.length}</b><small>${dates.length ? 'since ' + fmtDate(dates[0]) : 'none yet'}</small></div><div class="kpi"><span>Comes back every</span><b>${avgGap ? Math.round(avgGap / 7) + ' wk' : '–'}</b><small>${avgGap ? avgGap + ' days on average' : 'needs 2+ visits'}</small></div></div>
+    <div class="rgrid">
+    <div class="card"><h2>Contact</h2>${row('Phone', fmtPhone(c.phone))}${row('Email', c.email)}${row('Address', addrOf(c))}${row('Main vehicle', c.vehicle)}${row('Notes', c.notes)}</div>
+    <div class="card"><h2>Relationship</h2>${row('Found you via', c.referral || 'Not set')}${row('First visit', dates[0] && fmtDate(dates[0]))}${row('Last visit', dates.length && fmtDate(dates[dates.length - 1]))}${row('Next visit due', due && fmtDate(due))}${row('Repeat reminder', c.interval ? 'Every ' + c.interval + ' weeks' : 'Off')}${row('Membership', c.membership && c.membership.active ? 'Active' + (c.membership.start ? ' since ' + fmtDate(c.membership.start) : '') : 'No')}${row('Unpaid', mine.filter(j => billStatus(j) === 'invoiced').reduce((a, j) => a + balanceDue(j), 0) ? money(mine.filter(j => billStatus(j) === 'invoiced').reduce((a, j) => a + balanceDue(j), 0)) : '')}${leads.map(l => `<a class="hist" href="#/lead/${l.id}"><span>Lead from ${esc(l.source || '')} · ${esc(leadStage(l.stage).n)}</span>${I('chev')}</a>`).join('')}</div>
+    <div class="card"><h2>Services they get</h2>${Object.keys(svc).length ? Object.entries(svc).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(k, n + '×')).join('') : '<div class="sub">None yet.</div>'}</div>
+    <div class="card"><h2>Every job<span class="count">${mine.length}</span></h2>${mine.map(j => `<a class="hist" href="#/job/${j.id}"><span><b>${j.date ? fmtDate(jobDate(j)) : 'No date'}</b><span class="sub">${esc([j.vehicle, j.services].filter(Boolean).join(' · ') || 'Job')}</span></span><span class="lside" style="flex-direction:row;gap:6px">${jobTotal(j).total ? `<span class="sub">${money(jobTotal(j).total)}</span>` : ''}${stagePill(j)}</span></a>`).join('') || '<div class="sub">No jobs yet.</div>'}</div>
+    </div>
+    <details class="fold rawfold"><summary>Raw record (everything saved)</summary><div class="card">${rawKvHtml(c, ['msgLog'])}</div></details>`;
+}
+
+/* ---------- Home: today at a glance ---------- */
+function homeStatsHtml(jobs, tasks, leads) {
+  const todayK = dayKey(new Date()), now = new Date();
+  const today = jobs.filter(j => j.date === todayK), wkEnd = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+  const week = jobs.filter(j => j.date && j.date >= todayK && j.date < wkEnd);
+  const g = taskGroups(tasks), left = [...g.overdue, ...g.today].filter(t => !t.done).length;
+  const fresh = leads.filter(l => l.stage === 'new').length + Scout.newCount();
+  const hour = now.getHours(), hi = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening', me = (Settings.get().myName || '').split(' ')[0];
+  return `<div class="hello"><b>${hi}${me ? ', ' + esc(me) : ''}</b><span>${now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
+    <div class="glance">
+      <a href="#/schedule"><span>Today</span><b>${today.length}</b><small>${today.length === 1 ? 'job' : 'jobs'}${today.reduce((a, j) => a + jobTotal(j).total, 0) ? ' · ' + money(today.reduce((a, j) => a + jobTotal(j).total, 0)) : ''}</small></a>
+      <a href="#/schedule"><span>Next 7 days</span><b>${money(week.reduce((a, j) => a + jobTotal(j).total, 0))}</b><small>${week.length} booked</small></a>
+      <a href="#/todo"><span>To-do</span><b>${left}</b><small>left today</small></a>
+      <a href="#/leads"><span>New leads</span><b>${fresh}</b><small>to answer</small></a>
+    </div>`;
 }
 
 /* ---------- sync across devices (needs the app online on Netlify with APP_KEY) ---------- */
@@ -5226,13 +5836,13 @@ const Sync = {
   strip(rec) { const o = {}; for (const [k, v] of Object.entries(rec)) if (!(v instanceof Blob)) o[k] = v; return o; },
   kvGet(id) {
     if (id === 'settings') { const s = Settings.get(); for (const k of SYNC_LOCAL_ONLY) delete s[k]; return s; }
-    const key = { catalog: 'cs_catalog', requests: 'cs_requests', todos: 'cs_todos' }[id]; if (!key) return null;
+    const key = { catalog: 'cs_catalog', requests: 'cs_requests', todos: 'cs_todos', leads: 'cs_leads', taskstate: 'cs_taskstate' }[id]; if (!key) return null;
     try { return { v: JSON.parse(localStorage.getItem(key) || 'null') }; } catch { return null; }
   },
   kvSet(id, rec) {
     try {
       if (id === 'settings') { const cur = Settings.get(), keep = {}; for (const k of SYNC_LOCAL_ONLY) if (k in cur) keep[k] = cur[k]; localStorage.setItem('cs_settings', JSON.stringify({ ...rec, ...keep })); }
-      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests', todos: 'cs_todos' }[id]; if (key && rec && rec.v != null) { localStorage.setItem(key, JSON.stringify(rec.v)); if (id === 'requests') setTimeout(updateJobsBadge, 0); } }
+      else { const key = { catalog: 'cs_catalog', requests: 'cs_requests', todos: 'cs_todos', leads: 'cs_leads', taskstate: 'cs_taskstate' }[id]; if (key && rec && rec.v != null) { localStorage.setItem(key, JSON.stringify(rec.v)); if (id === 'requests') setTimeout(updateJobsBadge, 0); } }
     } catch {}
   },
   async push() {
@@ -5274,7 +5884,7 @@ const Sync = {
   async markAll(kvAt) {
     const t = Date.now(), q = this.queue();
     for (const s of SYNC_STORES) for (const rec of await DB.all(s)) q[s + '\u0001' + rec.id] = rec._at || t;
-    for (const id of ['settings', 'catalog', 'requests', 'todos']) { const k = 'kv\u0001' + id; if (kvAt) q[k] = kvAt; else delete q[k]; }
+    for (const id of ['settings', 'catalog', 'requests', 'todos', 'leads', 'taskstate']) { const k = 'kv\u0001' + id; if (kvAt) q[k] = kvAt; else delete q[k]; }
     this.saveQueue(q);
   },
   async firstConnect() {
@@ -5304,7 +5914,7 @@ const Sync = {
     const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), sheetOpen = $('#sheet') && $('#sheet').classList.contains('on');
     if (typing || sheetOpen) return;
     const h = typeof ROUTE !== 'undefined' ? ROUTE : location.hash;
-    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout|todo)$/.test(h || '#/')) render();
+    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout|todo|leads|reports)$/.test(h || '#/')) render();
   },
   statusText() { return this.lastErr ? 'Not synced: ' + this.lastErr : this.lastOk ? 'Synced ' + new Date(this.lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting to sync'; },
 };
@@ -5317,6 +5927,8 @@ const Sync = {
   const cset = Catalog.set.bind(Catalog); Catalog.set = c => { cset(c); Sync.mark('kv', 'catalog'); };
   const rset = Requests.set.bind(Requests); Requests.set = r => { rset(r); Sync.mark('kv', 'requests'); };
   const tset = Todos.set.bind(Todos); Todos.set = t => { tset(t); Sync.mark('kv', 'todos'); };
+  const lset = Leads.set.bind(Leads); Leads.set = l => { lset(l); Sync.mark('kv', 'leads'); };
+  const kset = TaskState.set.bind(TaskState); TaskState.set = x => { kset(x); Sync.mark('kv', 'taskstate'); };
   setInterval(() => Sync.run(), 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.run(); });
   window.addEventListener('online', () => Sync.run());
@@ -5376,7 +5988,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-19.4';
+const APP_VERSION = '2026-12-20.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
@@ -5398,7 +6010,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2500);
 setTimeout(pollTexts, 1500);
 $('#tabs').innerHTML = TAB_LIST.map(([k, ic, n, h, cls]) => `<a href="${h}" data-tab="${k}" class="${cls || ''}">${I(ic)}<span>${n}</span></a>`).join('');
-$('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
+$('#searchBtn').innerHTML = I('search'); $('#searchBtn').onclick = () => nav('#/search'); $('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
 if (/^#\/scout(\/setup)?$/.test(location.hash)) { ROUTE = location.hash; history.replaceState(null, '', location.pathname); } // opened from a notification
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.nav) nav(e.data.nav); });
 Drive.handleRedirect(); // back from the Google Drive sign-in
