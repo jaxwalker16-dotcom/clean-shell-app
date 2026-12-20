@@ -2029,7 +2029,7 @@ function quoteCardHtml(job, mode = 'full') {
     </div>` : ''}
     ${!paid && t.total && depositDue(job) && !depositPaid(job) ? `<button class="btn ghost block" id="q_deppaid" style="margin-top:8px">Deposit received</button>` : ''}
     ${!P ? '' : paid ? `<div class="paidrow"><span>${I('check')} Paid via ${esc(job.billing.method)} · ${fmtDate(job.billing.paidAt)}</span><button class="btn ghost" id="q_unpay" style="min-height:36px;padding:0 12px;font-size:13px">Undo</button></div>`
-      : `<div class="payrow"><select class="t" id="q_method">${PAY_METHODS.map(m => `<option>${m}</option>`).join('')}</select><button class="btn alt" id="q_paid" ${t.total ? '' : 'disabled'}>Mark paid</button></div>`}
+      : `${t.total && Settings.get().sqAppId ? `<button class="btn block" id="q_square" style="margin-top:8px">${I('dollar')}Tap to Pay with Square · ${money(balanceDue(job))}</button>` : ''}<div class="payrow"><select class="t" id="q_method">${PAY_METHODS.map(m => `<option>${m}</option>`).join('')}</select><button class="btn alt" id="q_paid" ${t.total ? '' : 'disabled'}>Mark paid</button></div>`}
   </div>`;
 }
 function bindQuote(v, job) {
@@ -2073,6 +2073,7 @@ function bindQuote(v, job) {
     job.billing = { status: 'paid', method: $('#q_method').value, paidAt: Date.now(), amount: jobTotal(job).total };
     await save(); toast('Marked paid'); if (ROUTE.startsWith('#/job/')) render(); else rerender();
   };
+  if ($('#q_square')) $('#q_square').onclick = async () => { await save(); squareCharge(job); };
   if ($('#q_unpay')) $('#q_unpay').onclick = async () => { job.billing = { status: 'invoiced' }; await save(); if (ROUTE.startsWith('#/job/')) render(); else rerender(); };
 }
 
@@ -2364,6 +2365,8 @@ function renderServices(v) {
   const cat = Catalog.get(), s = Settings.get();
   v.innerHTML = `<div class="card"><h2>Getting paid</h2>
     <label class="f" for="sv_pay">Payment link (Square, Stripe, Venmo…)</label><input class="t" id="sv_pay" type="url" placeholder="https://square.link/u/…" value="${esc(s.payLink)}">
+    <label class="f" for="sv_sq">Square application ID (Tap to Pay)</label><input class="t" id="sv_sq" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sq0idp-…" value="${esc(s.sqAppId || '')}">
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Adds a "Tap to Pay with Square" button to each job's payment. The customer taps their card on your phone in the Square app, and the job is marked paid when you come back. Setup steps are in SETUP-SQUARE.md.</p>
     <label class="f" for="sv_tax">Sales tax %</label><input class="t" id="sv_tax" inputmode="decimal" placeholder="0" value="${esc(s.taxRate)}">
 </div>
   <div class="card"><h2>Clients</h2>
@@ -2391,6 +2394,7 @@ function renderServices(v) {
   bindSmsSettings();
   bindOnlineSettings(v);
   $('#sv_pay').onchange = e => Settings.set({ payLink: e.target.value.trim() });
+  $('#sv_sq').onchange = e => { Settings.set({ sqAppId: e.target.value.trim() }); toast(e.target.value.trim() ? 'Tap to Pay with Square is on' : 'Tap to Pay with Square is off'); };
   $('#sv_tax').onchange = e => Settings.set({ taxRate: parseFloat(e.target.value) || 0 });
   $('#sv_map').onchange = e => Settings.set({ mapApp: e.target.value });
   $('#sv_ref').onclick = () => referralSheet();
@@ -4027,6 +4031,76 @@ const portalUrl = c => location.origin + location.pathname.replace(/[^/]*$/, '')
 const bookUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html';
 const webGalleryUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'work.html';
 const webEmbedCode = () => `<div id="clean-shell-work"></div>\n<script src="${location.origin + location.pathname.replace(/[^/]*$/, '')}work-embed.js" defer><\/script>`;
+
+// ---- Tap to Pay through the Square app (Square Point of Sale API; setup steps: SETUP-SQUARE.md) ----
+// A web app can't read a tapped card itself, so the CRM opens the Square app with the amount filled in.
+// Square then opens square-done.html, which saves the outcome under a random token; the CRM looks it up when it comes back.
+const sqCallbackUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'square-done.html';
+function squareChargeUrl({ appId, cents, state, note, callback, android }) {
+  if (android) return 'intent:#Intent;action=com.squareup.pos.action.CHARGE;package=com.squareup;'
+    + 'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.squareup') + ';'
+    + 'S.com.squareup.pos.WEB_CALLBACK_URI=' + encodeURIComponent(callback) + ';'
+    + 'S.com.squareup.pos.CLIENT_ID=' + encodeURIComponent(appId) + ';S.com.squareup.pos.API_VERSION=v2.0;'
+    + 'i.com.squareup.pos.TOTAL_AMOUNT=' + cents + ';S.com.squareup.pos.CURRENCY_CODE=USD;'
+    + 'S.com.squareup.pos.TENDER_TYPES=com.squareup.pos.TENDER_CARD;'
+    + 'S.com.squareup.pos.NOTE=' + encodeURIComponent(note) + ';S.com.squareup.pos.REQUEST_METADATA=' + state + ';end';
+  return 'square-commerce-v1://payment/create?data=' + encodeURIComponent(JSON.stringify({
+    amount_money: { amount: cents, currency_code: 'USD' }, callback_url: callback, client_id: appId, version: '1.3', notes: note, state,
+    options: { supported_tender_types: ['CREDIT_CARD'], auto_return: true },
+  }));
+}
+const SqPending = {
+  get() { try { return JSON.parse(localStorage.getItem('cs_sq_pending') || '[]'); } catch { return []; } },
+  set(v) { try { localStorage.setItem('cs_sq_pending', JSON.stringify(v)); } catch {} },
+};
+function squareCharge(job) {
+  const appId = (Settings.get().sqAppId || '').trim(), cents = Math.round(balanceDue(job) * 100);
+  if (!appId) { toast('Add your Square application ID in Settings first'); return; }
+  if (cents < 100) { toast('Square needs at least $1.00'); return; }
+  const state = randToken().slice(0, 24);
+  SqPending.set([...SqPending.get().filter(p => Date.now() - p.at < 2 * 864e5), { state, jobId: job.id, cents, at: Date.now() }]);
+  const note = [Biz.get().name || 'Clean Shell Detailing', job.services].filter(Boolean).join(' · ').slice(0, 200);
+  location.href = squareChargeUrl({ appId, cents, state, note, callback: sqCallbackUrl(), android: /Android/i.test(navigator.userAgent) });
+}
+function sqErrorText(code) {
+  const c = String(code || '').toLowerCase();
+  if (/cancel/.test(c)) return 'Square payment canceled. Nothing was charged.';
+  if (/not_logged_in|no_employee/.test(c)) return 'Sign in to the Square app, then try again.';
+  if (/unsupported_(web_)?api_version/.test(c)) return 'Update the Square app, then try again.';
+  if (/client|unauthorized/.test(c)) return 'Square didn\'t accept the application ID. Check it in Settings.';
+  if (/network/.test(c)) return 'Square had no signal. Try again.';
+  return 'Square payment didn\'t go through' + (code ? ' (' + code + ')' : '') + '.';
+}
+let sqChecking = false;
+async function checkSquare() {
+  if (document.hidden || sqChecking || !SqPending.get().length) return;
+  sqChecking = true;
+  try {
+    const keep = [], start = SqPending.get(), checked = new Set(start.map(p => p.state));
+    let changed = false;
+    for (const p of start) {
+      if (Date.now() - p.at > 2 * 864e5) continue;
+      let r;
+      try { const res = await fetch('/api/pay-result?state=' + encodeURIComponent(p.state), { cache: 'no-store' }); r = await res.json(); if (!res.ok) throw 0; }
+      catch { keep.push(p); continue; }
+      if (!r.found) { keep.push(p); continue; }
+      if (r.status !== 'ok') { toast(sqErrorText(r.errorCode), 4000); continue; }
+      const job = await DB.get('jobs', p.jobId);
+      if (!job) continue;
+      if (billStatus(job) !== 'paid') {
+        job.billing = { status: 'paid', method: 'Square', paidAt: Date.now(), amount: jobTotal(job).total, squareTx: r.transactionId || '' };
+        await DB.put('jobs', job); changed = true;
+      }
+      toast('Square payment received. Job marked paid.', 3500);
+    }
+    // Keep anything added while we were checking (a second charge started meanwhile).
+    SqPending.set([...keep, ...SqPending.get().filter(p => !checked.has(p.state))]);
+    if (changed && typeof render === 'function') render();
+  } finally { sqChecking = false; }
+}
+document.addEventListener('visibilitychange', checkSquare);
+window.addEventListener('focus', checkSquare);
+setTimeout(checkSquare, 1500);
 
 // ---- quote options (Good / Better / Best) ----
 function ensureOpts(job) { if (!job.opts) { job.opts = [{ label: optLabelGuess(job.items) || 'Option 1', items: job.items || [], discount: +job.discount || 0 }]; job.optIdx = 0; } }
