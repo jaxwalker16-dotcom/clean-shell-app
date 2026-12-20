@@ -7,6 +7,7 @@ import { publishHandler, imageHandler, inboxHandler, viewHandler, actionHandler,
 import { workFeedHandler, workImageHandler, workPublishHandler } from '../netlify/functions/_work.mjs';
 import { sendHandler, inboundHandler, threadsHandler } from '../netlify/functions/_sms.mjs';
 import { lookupHandler } from '../netlify/functions/_lookup.mjs';
+import { payResultHandler } from '../netlify/functions/_pay.mjs';
 import { startHandler, callbackHandler, tokenHandler, disconnectHandler } from './drive.mjs';
 
 // Workers can't reach private networks at all, so the "is this a public address?" DNS check isn't needed here.
@@ -34,6 +35,7 @@ const ROUTES = {
   'sms-send': (req, env) => sendHandler(req, { store: stores(env).sms, env }),
   'sms-inbound': (req, env) => inboundHandler(req, { store: stores(env).sms, env }),
   'sms-threads': (req, env) => threadsHandler(req, { store: stores(env).sms, env }),
+  'pay-result': (req, env) => payResultHandler(req, { store: stores(env).portal }),
   'product-lookup': (req, env) => lookupHandler(req, { env, lookup }),
   'drive-start': (req, env) => startHandler(req, { store: stores(env).drive, env }),
   'drive-token': (req, env) => tokenHandler(req, { store: stores(env).drive, env }),
