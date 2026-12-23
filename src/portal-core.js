@@ -41,7 +41,7 @@ const PortalUI = (() => {
     const iv = job.invoice;
     return `<div class="pcard"><h2>${iv.paid ? 'Paid. Thank you!' : 'Invoice'}</h2><div class="muted">${e([job.vehicle, fmtDay(job.date)].filter(Boolean).join(' · '))}</div>
       <div class="rows">${(iv.items || []).map(it => `<div><span>${e(it.name)}</span><span>${$m(it.amount)}</span></div>`).join('')}
-        ${iv.discount ? `<div><span>Discount</span><span>-${$m(iv.discount)}</span></div>` : ''}${iv.tax ? `<div><span>Tax</span><span>${$m(iv.tax)}</span></div>` : ''}
+        ${iv.discount ? `<div><span>Discount</span><span>-${$m(iv.discount)}</span></div>` : ''}${iv.friend ? `<div><span>New friend discount</span><span>-${$m(iv.friend)}</span></div>` : ''}${iv.credit ? `<div><span>Referral credit</span><span>-${$m(iv.credit)}</span></div>` : ''}${iv.tax ? `<div><span>Tax</span><span>${$m(iv.tax)}</span></div>` : ''}
         ${iv.depositPaid ? `<div><span>Deposit paid</span><span>-${$m(iv.depositPaid)}</span></div>` : ''}
         <div class="big"><span>${iv.paid ? 'Total' : 'Balance due'}</span><span>${$m(iv.paid ? iv.total : iv.balance)}</span></div></div>
       ${!iv.paid && safe(b.payLink) ? `<a class="btn alt" href="${e(safe(b.payLink))}" target="_blank" rel="noopener">Pay ${$m(iv.balance)}</a>` : ''}
@@ -63,6 +63,9 @@ const PortalUI = (() => {
       ${next ? `<p>Next detail: ${e(fmtDay(next.date, next.time))}</p>` : ''}</div><div class="pw">
       ${jobs.map(j => (j.quote && (j.quote.options || []).length && !(j.invoice && j.invoice.paid) ? quoteCard(j, b) : '') + (j.invoice ? invoiceCard(j, b) : '') + (j.report ? reportCard(j) : '')).join('')}
       ${doc.membership ? `<div class="pcard"><h2>${e(doc.membership.plan)}</h2><div class="muted">${$m(doc.membership.price)} every ${e(doc.membership.interval)} weeks${doc.membership.next ? ' · next visit around ' + e(fmtDay(doc.membership.next)) : ''}</div>${doc.membership.includes ? `<div class="note">${e(doc.membership.includes)}</div>` : ''}</div>` : ''}
+      ${doc.credit ? `<div class="pcard"><h2>${doc.credit.balance ? 'Your credit: ' + $m(doc.credit.balance) : 'Send a friend, get $50 off'}</h2>
+        ${doc.credit.balance ? `<div class="muted">As of ${e(fmtDay(doc.credit.asOf))}. Covers up to half of a visit.${doc.credit.next ? ' ' + $m(doc.credit.next.amt) + ' expires ' + e(new Date(doc.credit.next.date + 'T12:00:00').toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })) + '.' : ''}</div>` : ''}
+        <div class="note">When a new friend's first detail is $200 or more, they get $25 off and you get $50 credit. At $600 or more, you get $100. Have them give us your name when they book.</div></div>` : ''}
       ${doc.bookUrl ? `<a class="btn line" href="${e(doc.bookUrl)}">Book another detail</a>` : ''}
       <footer><p>${e([b.phone, b.link].filter(Boolean).join(' · '))}</p></footer></div></div>`;
     root.querySelectorAll('[data-job]').forEach(card => {
@@ -102,12 +105,13 @@ const PortalUI = (() => {
           <label>City</label><input id="bk_city" autocomplete="address-level2">
           <div class="two"><div><label>Name</label><input id="bk_name" autocomplete="name"></div><div><label>Phone</label><input id="bk_phone" type="tel" autocomplete="tel"></div></div>
           <label>Email (optional)</label><input id="bk_email" type="email" autocomplete="email">
+          <label>Did a friend send you? (optional)</label><input id="bk_referredBy" placeholder="Their first and last name">
           <label>Anything we should know?</label><textarea id="bk_notes" rows="3" placeholder="Pet hair, stains, gate code…"></textarea>
           <input class="hp" id="bk_website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="button" class="btn" id="bk_go">Request this time</button><div class="err" id="bk_err"></div>
           <p class="muted" style="margin-top:10px">We'll text to confirm.</p></div>
         <footer>${e([b.phone, b.link].filter(Boolean).join(' · '))}</footer></div></div>`;
-      const keep = ['vehicle', 'address', 'city', 'name', 'phone', 'email', 'notes'];
+      const keep = ['vehicle', 'address', 'city', 'name', 'phone', 'email', 'referredBy', 'notes'];
       keep.forEach(k => { const i = root.querySelector('#bk_' + k); if (draw.v && draw.v[k]) i.value = draw.v[k]; i.oninput = () => { draw.v = draw.v || {}; draw.v[k] = i.value; }; });
       root.querySelectorAll('[data-svc]').forEach(x => x.onclick = () => { st.svc = +x.dataset.svc; draw(); });
       root.querySelectorAll('[data-size]').forEach(x => x.onclick = () => { st.size = x.dataset.size; draw(); });
