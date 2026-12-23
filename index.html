@@ -1767,7 +1767,7 @@ async function renderClose(v, id) {
   job.drafts = job.drafts || {};
   // Captions are written for you the first time you open this, so posting is just tap, paste, next.
   if (!Object.keys(job.drafts).length) { const cap = templateCaptions(job); for (const p of PLATFORMS) job.drafts[p.key] = { caption: cap[p.key] || '', posted: false }; await DB.put('jobs', job); }
-  const prog = closeoutProgress(job), done = stageIdx(job) >= 6;
+  const prog = closeoutProgress(job), done = workStage(job) >= 6;
 
   v.innerHTML = `
   <div class="closehead card"><div><span class="stepno">Step 6 of 6 · Close out</span><h2>${esc(job.customer || 'Job')}</h2><div class="sub">${esc([job.vehicle, job.services].filter(Boolean).join(' · '))}</div></div>
@@ -3071,7 +3071,7 @@ const SC_HOUR = 56; // pixels per hour in the time grid
 const SC_MODES = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['list', 'List']];
 // Color group for a job: same meaning as the stage pills (booked, on the way, working, wrapping up, complete, unpaid).
 function scTone(j) {
-  const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total;
+  const i = stageIdx(j), unpaid = workStage(j) >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
   if (i >= 6) return unpaid ? 'unpaid' : 'done';
   if (i === 5 && unpaid) return 'unpaid';
   return 's' + i;
@@ -4628,8 +4628,9 @@ function computeFollowups(jobs) {
   for (const j of jobs) { const key = j.customerId || digits(j.phone); if (!key) continue; if (j.status === 'Done') { const l = latest.get(key); if (!l || jobDate(j) > jobDate(l)) latest.set(key, j); } else if (j.date && jobDate(j) >= now - DAY) upcoming.add(key); }
   for (const j of jobs) {
     if (!digits(j.phone) || digits(j.phone).length !== 10) continue;
-    const st = billStatus(j);
+    const st = billStatus(j), old = isOldJob(j);
     for (const r of rules) {
+      if (old && r.trigger !== 'lapsed') continue; // no quote, payment or review texts for old jobs that were cleared
       const span = (+r.amount || 0) * (FU_UNITS[r.unit] || DAY), shift = (t, sign) => r.unit === 'hours' ? t + sign * span : atHour(t + sign * span, r.hour);
       let t = null;
       if (r.trigger === 'before') { if (j.date && j.time && ['Scheduled', 'On the way'].includes(j.status)) { t = r.unit === 'hours' ? jobStart(j).getTime() - span : atHour(new Date(j.date + 'T12:00:00').getTime() - span, r.hour ?? 9); if (t <= now - 3600000) t = null; } }
@@ -5051,7 +5052,16 @@ const STAGES = [
 ];
 const STATUS_IDX = { 'Scheduled': 0, 'On the way': 1, 'Arrived': 2, 'In progress': 3, 'Done': 4 };
 // 0-5 = the step the job is on, 6 = complete. Jobs saved before steps existed get theirs from status and payment.
-function stageIdx(j) {
+function stageIdx(j) { return isOldJob(j) ? 6 : workStage(j); }
+// Fresh start (Jax, Dec 23 2026): jobs dated before this day that were never finished in the CRM don't need closing out.
+// They stay in the client's history with status and payment untouched. Reopening one, or moving it to a new date, brings it back.
+const FRESH_START = { day: '2026-12-23', at: Date.UTC(2026, 11, 23, 21, 35) };
+function isOldJob(j) {
+  if (j.reopenedAt || (j.createdAt || 0) >= FRESH_START.at || workStage(j) >= 6) return false;
+  return j.date ? j.date < FRESH_START.day : !!j.createdAt && workStage(j) >= 4;
+}
+// The step a job really reached, even if it's an old job that was cleared.
+function workStage(j) {
   if (j.stage === 'complete') return 6;
   const s = j.stage ? STAGES.findIndex(x => x.k === j.stage) : -1;
   let f = STATUS_IDX[j.status] ?? 0;
@@ -5067,7 +5077,8 @@ async function setStage(job, i) {
   await DB.put('jobs', job);
 }
 function stagePill(j) {
-  const i = stageIdx(j), unpaid = i >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
+  const i = stageIdx(j), unpaid = workStage(j) >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
+  if (isOldJob(j) && !unpaid && billStatus(j) !== 'paid') return '<span class="pill muted">Old job</span>';
   if (i >= 6) return unpaid ? `<span class="pill warn">Unpaid ${money(jobTotal(j).total)}</span>` : (billPill(j) || '<span class="pill done">Complete</span>');
   if (unpaid && i === 5) return `<span class="pill warn">Unpaid ${money(jobTotal(j).total)}</span>`;
   return `<span class="pill stage s${i}">${esc(STAGES[i].n)}</span>`;
@@ -5101,7 +5112,7 @@ async function renderJob(v, id) {
   const befores = all.filter(m => m.kind === 'before').sort((a, b) => a.n - b.n);
   const mkts = all.filter(m => m.kind === 'marketing').sort((a, b) => a.n - b.n);
   const cloud = m => m.driveId ? '<span class="cloud" title="In Drive">' + I('check') + '</span>' : '';
-  const cur = stageIdx(job), open = jobOpenStep[id] ?? Math.min(cur, 5);
+  const old = isOldJob(job), cur = stageIdx(job), open = jobOpenStep[id] ?? Math.min(workStage(job), 5);
   const t = jobTotal(job), paid = billStatus(job) === 'paid';
   const missingAfters = befores.filter(b => !latestAfter(all, b.id)).length;
   const exps = await DB.all('expenses');
@@ -5152,10 +5163,11 @@ async function renderJob(v, id) {
       ${open === cur && cur === 5 ? (closeoutProgress(job).ready ? `<button class="btn alt block nextstep" id="nextStep">${I('check')}Mark job complete</button>` : `<button class="btn alt block nextstep" disabled>${I('check')}Post the job to complete it</button>`) : ''}`,
   ];
   v.innerHTML = driveBannerHtml() + clientMiniHtml(job, c)
-    + (cur >= 6 ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}${paid ? ' · paid ' + money(job.billing.amount ?? t.total) : t.total ? ' · ' + money(t.total) + ' unpaid' : ''}</span></span></div>` : '')
-    + stepperHtml(cur, open)
-    + `<div class="card steppanel"><div class="stephead"><span class="stepno">Step ${open + 1} of 6</span><h2>${esc(STAGES[open].n)}</h2>${open < cur ? '<span class="pill done">Done</span>' : open === cur ? '<span class="pill">Now</span>' : '<span class="pill muted">Up next</span>'}</div>${body[open]()}</div>`
+    + (old ? `<div class="donebar">${I('check')}<span style="flex:1"><b>Old job, nothing to close out</b><span class="sub">From before your fresh start</span></span><button class="btn ghost" id="reopenJob">Reopen</button></div>` : cur >= 6 ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}${paid ? ' · paid ' + money(job.billing.amount ?? t.total) : t.total ? ' · ' + money(t.total) + ' unpaid' : ''}</span></span></div>` : '')
+    + stepperHtml(workStage(job), open)
+    + `<div class="card steppanel"><div class="stephead"><span class="stepno">Step ${open + 1} of 6</span><h2>${esc(STAGES[open].n)}</h2>${old ? '' : open < cur ? '<span class="pill done">Done</span>' : open === cur ? '<span class="pill">Now</span>' : '<span class="pill muted">Up next</span>'}</div>${body[open]()}</div>`
     + `<div class="sub center" style="margin:4px 0 16px">${job.msgLog && job.msgLog.length ? `${job.msgLog.filter(l => !l.skipped).length} text${job.msgLog.length === 1 ? '' : 's'} sent · <a href="#/msgs/${job.customerId || 'p' + digits(job.phone)}">see texts</a> · ` : ''}<a href="#/job/${job.id}/info">All job details</a></div>`;
+  if ($('#reopenJob')) $('#reopenJob').onclick = async () => { job.reopenedAt = Date.now(); await DB.put('jobs', job); delete jobOpenStep[id]; toast('Job reopened'); renderJob(v, id); };
   v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { jobOpenStep[id] = +b.dataset.step; renderJob(v, id); });
   if ($('#nextStep')) $('#nextStep').onclick = async () => { if (cur === 5 && !closeoutProgress(job).ready) return; await setStage(job, cur + 1); delete jobOpenStep[id]; if (cur + 1 >= 6) { toast('Job complete'); } renderJob(v, id); window.scrollTo(0, 0); };
   if ($('#payLater')) $('#payLater').onclick = async () => { if (t.total && billStatus(job) !== 'invoiced') job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: job.billing && job.billing.sentAt || Date.now() }; await setStage(job, 5); delete jobOpenStep[id]; toast('Kept on your Unpaid list'); renderJob(v, id); };
@@ -5815,6 +5827,7 @@ async function collectTasks() {
     act: { label: 'Text', run: () => { if (Server.on() && by.token) publishPortal(by).catch(() => {}); openComposer({ customerId: by.id, customer: by.name, phone: by.phone }, 'custom', rewardText(by, f, amt, rewardLedger(by, cs, jobs).balance), null, { onLog: async () => { const x = await DB.get('customers', f.id); if (x) { x.refThankedAt = Date.now(); await DB.put('customers', x); } } }); } } });
   // Jobs that still need closing out (posts, review) or paying
   for (const j of jobs) {
+    if (isOldJob(j)) continue;
     const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (i >= 4 || billStatus(j) === 'invoiced');
     if (i < 6 && ((j.date && j.date < todayK) || i >= 4)) {
       const posts = closeoutProgress(j);
@@ -5995,7 +6008,7 @@ function reportData(jobs, cs, leads, exps, range) {
   const timed = jobs.filter(j => j.stageAt && j.stageAt.checkin && j.stageAt.finish && j.stageAt.finish > j.stageAt.checkin && jobDate(j) >= from);
   const hours = timed.reduce((a, j) => a + (j.stageAt.finish - j.stageAt.checkin) / 3600000, 0);
   const timedRev = timed.reduce((a, j) => a + (jobTotal(j).total || 0), 0);
-  const unpaid = jobs.filter(j => billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (stageIdx(j) >= 4 || billStatus(j) === 'invoiced'));
+  const unpaid = jobs.filter(j => billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (workStage(j) >= 4 || billStatus(j) === 'invoiced'));
   const aging = { '0-7 days': 0, '8-30 days': 0, '31+ days': 0 }; for (const j of unpaid) { const d = (now - jobDate(j)) / DAY; aging[d <= 7 ? '0-7 days' : d <= 30 ? '8-30 days' : '31+ days'] += balanceDue(j); }
   const expSum = exps.filter(e => new Date(e.date + 'T12:00:00').getTime() >= from).reduce((a, e) => a + expAmt(e), 0);
   const methods = {}; for (const j of paid) { const m = (j.billing && j.billing.method) || 'Not set'; methods[m] = (methods[m] || 0) + amt(j); }
