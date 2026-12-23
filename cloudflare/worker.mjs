@@ -1,9 +1,10 @@
 // Cloudflare Worker for the Clean Shell CRM: serves the app's files and runs the /api/* server parts.
 // The handlers are the same ones Netlify used (netlify/functions/_*.mjs); only storage differs (D1, see d1.mjs).
-import { blobStore, syncHandlerD1 } from './d1.mjs';
+import { blobStore, syncHandlerD1, scheduleReader } from './d1.mjs';
 import { migrateHandler } from './migrate.mjs';
-import { ingestHandler, leadsHandler, runFeeds } from '../netlify/functions/_leads.mjs';
-import { publishHandler, imageHandler, inboxHandler, viewHandler, actionHandler, bookingHandler, followupsSyncHandler, followupsRun, quoteHandler, quotePhotoHandler } from '../netlify/functions/_portal.mjs';
+import { ingestHandler, leadsHandler, runFeeds, sendPush } from '../netlify/functions/_leads.mjs';
+import { publishHandler, imageHandler, inboxHandler, viewHandler, actionHandler, followupsSyncHandler, followupsRun, quoteHandler, quotePhotoHandler } from '../netlify/functions/_portal.mjs';
+import { bookingHandler, bookingDecideHandler } from '../netlify/functions/_booking.mjs';
 import { workFeedHandler, workImageHandler, workPublishHandler } from '../netlify/functions/_work.mjs';
 import { sendHandler, inboundHandler, threadsHandler } from '../netlify/functions/_sms.mjs';
 import { lookupHandler } from '../netlify/functions/_lookup.mjs';
@@ -15,6 +16,9 @@ const lookup = async () => [{ address: '198.51.100.1' }];
 
 const stores = env => ({ leads: blobStore(env.DB, 'leads'), portal: blobStore(env.DB, 'portal'), sms: blobStore(env.DB, 'sms'), drive: blobStore(env.DB, 'drive') });
 
+// A ping on every device that turned on notifications in the app.
+const notify = env => payload => sendPush(stores(env).leads, payload, env);
+
 const ROUTES = {
   sync: (req, env) => syncHandlerD1(req, { db: env.DB, env }),
   migrate: (req, env) => migrateHandler(req, { db: env.DB, stores: stores(env), env }),
@@ -25,9 +29,10 @@ const ROUTES = {
   'portal-inbox': (req, env) => inboxHandler(req, { store: stores(env).portal, env }),
   'portal-view': (req, env) => viewHandler(req, { store: stores(env).portal, env }),
   'portal-action': (req, env) => actionHandler(req, { store: stores(env).portal, env }),
-  booking: (req, env) => bookingHandler(req, { store: stores(env).portal, env }),
+  booking: (req, env) => bookingHandler(req, { store: stores(env).portal, load: scheduleReader(env.DB), notify: notify(env) }),
+  'booking-decide': (req, env) => bookingDecideHandler(req, { store: stores(env).portal, env }),
   'followups-sync': (req, env) => followupsSyncHandler(req, { store: stores(env).portal, env }),
-  quote: (req, env) => quoteHandler(req, { store: stores(env).portal }),
+  quote: (req, env) => quoteHandler(req, { store: stores(env).portal, notify: notify(env) }),
   'quote-photo': (req, env) => quotePhotoHandler(req, { store: stores(env).portal }),
   work: (req, env) => workFeedHandler(req, { store: stores(env).portal }),
   'work-image': (req, env) => workImageHandler(req, { store: stores(env).portal, env }),

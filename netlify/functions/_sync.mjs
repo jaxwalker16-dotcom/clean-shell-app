@@ -61,3 +61,9 @@ export async function syncHandler(req, { store, env, now = () => Date.now() }) {
   }
   return json({ ok: true, applied, now: now() });
 }
+
+// Same as scheduleReader in cloudflare/d1.mjs, for Netlify's storage.
+export const scheduleReader = store => async () => {
+  const [jobs, network, kv] = await Promise.all(['jobs', 'network', 'kv'].map(async s => Object.entries((await readStore(store, s)).data.items).map(([id, x]) => ({ id, rec: x.del ? null : x.rec }))));
+  return { jobs, network: network.map(r => r.rec).filter(Boolean), settings: (kv.find(r => r.id === 'settings') || {}).rec || {} };
+};

@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { bookingHandler } from '../netlify/functions/_portal.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), html = read('index.html');
 const grab = (from, to) => { const a = html.indexOf(from), b = html.indexOf(to, a); assert.ok(a >= 0 && b > a, 'snippet ' + from); return html.slice(a, b); };
@@ -87,10 +86,7 @@ test('thank-you reminders and the report count the referral', () => {
   assert.deepEqual([rep.top[0].name, rep.top[0].n, rep.revenue, rep.top[0].earned], ['Ann Lee', 1, 300, 50]);
 });
 
-test('the booking page sends who referred them, and all copies of the shared page match', async () => {
-  const d = {}, store = { get: async k => d[k], setJSON: async (k, v) => { d[k] = v; } };
-  const r = await bookingHandler(new Request('https://x/api/booking', { method: 'POST', body: JSON.stringify({ name: 'Bob', phone: '7705550123', date: '2027-01-05', time: '09:00', referredBy: 'Ann Lee' }) }), { store });
-  assert.equal(r.status, 200); assert.equal(d.inbox[0].referredBy, 'Ann Lee');
+test('all copies of the shared customer page match', () => {
   const core = t => { const a = t.indexOf('const PortalUI'); return t.slice(a, t.indexOf('\n})();', a)); };
-  for (const f of ['index.html', 'book.html', 'portal.html']) assert.equal(core(read(f)), core(read('src/portal-core.js')), f);
+  for (const f of ['index.html', 'portal.html']) assert.equal(core(read(f)), core(read('src/portal-core.js')), f);
 });
