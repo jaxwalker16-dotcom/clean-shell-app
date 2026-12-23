@@ -165,12 +165,14 @@ h3{font-size:20px;margin:26px 0 12px}
 
   var byId = function (list, id) { return list.filter(function (x) { return x.id === id; })[0]; };
   var pkg = function () { return byId(menu.packages, st.pkg); };
-  var priceOf = function (x) { return typeof x.price === 'number' ? x.price : x.price[x.trim ? st.trim : st.size]; };
+  // Links can pick a package before the size is known: show the small price as "from" until then.
+  var size = function () { return st.size || 'S'; }, from = function () { var p = pkg(); return st.size || !p || p.trim || typeof p.price === 'number' ? '' : 'from '; };
+  var priceOf = function (x) { return typeof x.price === 'number' ? x.price : x.price[x.trim ? st.trim : size()]; };
   var offerFor = function () { return st.pkg && menu.offers[st.pkg]; };
   var allowed = function (id) { var p = pkg(); return p && id !== p.id && (p.has || []).indexOf(id) < 0; };
   var addons = function () { return st.addons.filter(allowed).map(function (id) { return byId(menu.addons, id); }); };
   var usesTrim = function () { return (pkg() && pkg().trim) || addons().some(function (a) { return a.trim; }); };
-  var pkgPrice = function () { var o = st.offer && offerFor(); return o ? o.price[st.size] : priceOf(pkg()); };
+  var pkgPrice = function () { var o = st.offer && offerFor(); return o ? o.price[size()] : priceOf(pkg()); };
   var total = function () { return pkg() ? pkgPrice() + addons().reduce(function (n, a) { return n + priceOf(a); }, 0) : 0; };
   var mins = function () { return pkg().mins + addons().reduce(function (n, a) { return n + a.mins; }, 0); };
   var ok = function (d, i) { return d.windows[i].room >= mins() && (!pkg().allDay || i === 0); };
@@ -208,9 +210,9 @@ h3{font-size:20px;margin:26px 0 12px}
     var top = list.filter(function (a) { return p.add.indexOf(a.id) >= 0; }).sort(function (a, b) { return p.add.indexOf(a.id) - p.add.indexOf(b.id); });
     var rest = list.filter(function (a) { return p.add.indexOf(a.id) < 0; });
     var open = more || rest.some(function (a) { return st.addons.indexOf(a.id) >= 0; });
-    var visit = usd(menu.visit[st.size]);
+    var visit = usd(menu.visit[size()]);
     return '<h2>Add anything else?</h2><p class="lead">These are all optional. You can skip this step.</p>' +
-      (o ? '<h3>New Year offer</h3>' + pick('offer', '1', st.offer, 'add offer', '<span class="box"></span><span><b>Pay ' + usd(o.price[st.size]) + ' for this ' + (p.group === 'ceramic' ? 'coating' : 'detail') + '</b><span>When you sign up for 6 months of monthly visits at ' + visit + ' each.</span></span><span class="p"><s>' + usd(priceOf(p)) + '</s>' + usd(o.price[st.size]) + '</span>', 'checkbox') : '') +
+      (o ? '<h3>New Year offer</h3>' + pick('offer', '1', st.offer, 'add offer', '<span class="box"></span><span><b>Pay ' + usd(o.price[size()]) + ' for this ' + (p.group === 'ceramic' ? 'coating' : 'detail') + '</b><span>When you sign up for 6 months of monthly visits at ' + visit + ' each.</span></span><span class="p"><s>' + usd(priceOf(p)) + '</s>' + usd(o.price[size()]) + '</span>', 'checkbox') : '') +
       '<h3' + (o ? '' : ' style="margin-top:22px"') + '>Goes well with ' + e(p.full.replace(' Ceramic Coating', '')) + '</h3><div class="list">' + top.map(addRow).join('') + '</div>' +
       (open ? '<h3>More add-ons</h3><div class="list">' + rest.map(addRow).join('') + '</div>' : '<button type="button" class="link" data-more>See all add-ons</button>') +
       (addons().some(function (a) { return a.trim; }) ? amountHtml() : '');
@@ -259,11 +261,11 @@ h3{font-size:20px;margin:26px 0 12px}
   function summary() {
     var p = pkg(), w = win(), li = [];
     if (st.vehicle || st.size) li.push('<li><div>' + e(st.vehicle || 'Your car') + (st.size ? '<br><span>' + SIZES[st.size][0] + '</span>' : '') + '</div></li>');
-    if (p) li.push('<li><div>' + e(p.full) + (p.trim ? '<br><span>' + AMOUNT[st.trim][0] + '</span>' : st.offer && offerFor() ? '<br><span>With 6 months of visits at ' + usd(menu.visit[st.size]) + '</span>' : '') + '</div><b>' + usd(pkgPrice()) + '</b></li>');
+    if (p) li.push('<li><div>' + e(p.full) + (p.trim ? '<br><span>' + AMOUNT[st.trim][0] + '</span>' : st.offer && offerFor() ? '<br><span>With 6 months of visits at ' + usd(menu.visit[size()]) + '</span>' : '') + '</div><b>' + from() + usd(pkgPrice()) + '</b></li>');
     if (p) addons().forEach(function (a) { li.push('<li><div>' + e(a.name) + (a.trim ? '<br><span>' + AMOUNT[st.trim][0] + '</span>' : '') + '</div><b>' + usd(priceOf(a)) + '</b></li>'); });
     if (w && step > 2) li.push('<li><div>' + fmtDay(st.date) + '<br><span>Arriving ' + fmtWin(w) + '</span></div></li>');
     return '<aside class="sum"><h2>Your booking</h2>' + (li.length ? '<ul>' + li.join('') + '</ul>' : '<p class="fine" style="margin:0">Your car, package and price will show here.</p>') +
-      (p ? '<div class="tot"><span>Total</span><b>' + usd(total()) + '</b></div>' : '') + '<p class="fine">No deposit. You pay after the work is done.' + (step === 4 ? ' Outside our usual area, a travel fee from $40 may apply. We’ll tell you first.' : '') + '</p></aside>';
+      (p ? '<div class="tot"><span>Total</span><b>' + from() + usd(total()) + '</b></div>' : '') + '<p class="fine">No deposit. You pay after the work is done.' + (step === 4 ? ' Outside our usual area, a travel fee from $40 may apply. We’ll tell you first.' : '') + '</p></aside>';
   }
   var nextLabel = function () { return sending ? 'Sending…' : step === 4 ? 'Send my request' : step === 2 && !addons().length && !(st.offer && offerFor()) ? 'Skip add-ons' : 'Continue'; };
 
@@ -273,7 +275,7 @@ h3{font-size:20px;margin:26px 0 12px}
       STEPS.map(function (s, i) { return '<li class="' + (i < step ? 'was' : i === step ? 'now' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><button type="button"' + (i < step ? ' data-go="' + i + '"' : ' tabindex="-1" disabled') + '>' + s + '</button></li>'; }).join('') + '</ol></div></div>' +
       '<div class="w body"><div class="main" tabindex="-1" style="outline:0">' + [carStep, packageStep, addonStep, dayStep, detailStep][step]() +
       '<p class="err" role="alert">' + e(error) + '</p><div class="nav">' + (stuck ? '' : '<button type="button" class="go" data-next' + (sending ? ' disabled' : '') + '>' + nextLabel() + '</button>') + (step ? '<button type="button" class="link" data-go="' + (step - 1) + '">Back</button>' : '') + '</div></div>' + summary() + '</div>' +
-      (stuck ? '' : '<div class="bar"><div>' + (pkg() ? '<b>' + usd(total()) + '</b><span>No deposit</span>' : '<span>Step ' + (step + 1) + ' of 5</span>') + '</div><button type="button" class="go" data-next' + (sending ? ' disabled' : '') + '>' + nextLabel() + '</button></div>');
+      (stuck ? '' : '<div class="bar"><div>' + (pkg() ? '<b>' + from() + usd(total()) + '</b><span>No deposit</span>' : '<span>Step ' + (step + 1) + ' of 5</span>') + '</div><button type="button" class="go" data-next' + (sending ? ' disabled' : '') + '>' + nextLabel() + '</button></div>');
     $$('.err').forEach(function (x) { x.hidden = !error; });
     if (focus) { var el = root.querySelector(focus); if (el) el.focus({ preventScroll: true }); }
   }
