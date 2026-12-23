@@ -529,7 +529,7 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 /* phase 13: networking */
 .tabs a span{font-size:9.5px!important;letter-spacing:-.15px}
 .tabs a svg{width:21px!important;height:21px!important}
-.netadd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.netadd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .netadd .btn{padding:10px 6px;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
 .netadd .btn svg{width:20px;height:20px}
 .pthumb.net{color:var(--sky);background:rgba(175,216,255,.1)}
@@ -3806,8 +3806,8 @@ async function loadJobberClients() {
 }
 
 /* ---------- networking: groups, recurring appointments, 1-on-1s ---------- */
-const NET_KINDS = { group: 'Group', appt: 'Recurring', coffee: '1-on-1' };
-const NET_ICON = { group: 'network', appt: 'refresh', coffee: 'coffee' };
+const NET_KINDS = { event: 'Event', group: 'Group', appt: 'Recurring', coffee: '1-on-1' };
+const NET_ICON = { event: 'calendar', group: 'network', appt: 'refresh', coffee: 'coffee' };
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const netKeyDate = k => new Date(k + 'T12:00:00');
 const dim = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -3838,7 +3838,7 @@ function netIcs(list) {
     const k = (e.repeat ? null : e.date) || e.date, s = netKeyDate(k); const [h, m] = (e.time || '09:00').split(':').map(Number); s.setHours(h, m, 0, 0);
     const end = new Date(s.getTime() + (+e.duration || 60) * 60000), n = Math.ceil(s.getDate() / 7);
     const rule = { weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', monthly: 'FREQ=MONTHLY', nth: 'FREQ=MONTHLY;BYDAY=' + (n >= 5 ? '-1' : n) + BY[s.getDay()] }[e.repeat || ''];
-    const desc = [e.contact, e.members ? 'Members: ' + e.members : '', e.notes].filter(Boolean).join('\n');
+    const desc = [e.contact, e.cost ? 'Cost: ' + e.cost : '', e.url, e.members ? 'Members: ' + e.members : '', e.notes].filter(Boolean).join('\n');
     return ['BEGIN:VEVENT', 'UID:' + e.id + '@cleanshell-network', 'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(s), 'DTEND:' + stamp(end),
       rule ? 'RRULE:' + rule + (e.until ? ';UNTIL=' + e.until.replace(/-/g, '') + 'T235959' : '') : '', ...(e.skips || []).map(x => 'EXDATE:' + x.replace(/-/g, '') + 'T' + p(h) + p(m) + '00'),
       'SUMMARY:' + tx(netTitle(e)), e.location ? 'LOCATION:' + tx(e.location) : '', desc ? 'DESCRIPTION:' + tx(desc) : '',
@@ -3858,6 +3858,44 @@ function bindNetCards(v, list) {
   v.querySelectorAll('[data-nics]').forEach(b => b.onclick = () => { const e = list.find(x => x.id === b.dataset.nics); netToCalendar([e], `network-${slug(netTitle(e))}.ics`); });
 }
 
+// ---- events found for Jax: network-events.json holds networking events checked against the organizer's page.
+// Each one is added once. Deleting it here is remembered (settings.netSeen), and raising its rev in the file updates the saved copy.
+const isPowerCore = e => e.kind === 'group' && (/power\s*core/i.test(e.name || '') || (e.plan || []).some(p => /^np/.test(p.id || '')));
+function netFeedPlan(feed, have, seen, today) {
+  const puts = [], next = { ...seen }, byId = new Map(have.map(e => [e.id, e]));
+  for (const { rev = 1, ...f } of feed) {
+    if (!f.id || !f.date || (seen[f.id] || 0) >= rev) continue;
+    const cur = byId.get(f.id);
+    if (isPowerCore(f) && !cur) { // keep the group he already has; only make sure it's a weekly Wednesday
+      const mine = have.filter(isPowerCore);
+      if (mine.length) {
+        if (!mine.some(e => e.active !== false && e.repeat === 'weekly' && netKeyDate(e.date).getDay() === 3 && (!e.until || e.until >= today)))
+          puts.push({ ...mine[0], date: f.date, time: f.time, duration: f.duration, repeat: f.repeat, until: '', active: true });
+        next[f.id] = rev; continue;
+      }
+    }
+    if (cur) puts.push({ ...cur, ...f, notes: cur.notes || f.notes });
+    else if (!seen[f.id] && (f.repeat || f.date >= today)) puts.push({ active: true, createdAt: Date.now(), ...f });
+    next[f.id] = rev;
+  }
+  return { puts, seen: next };
+}
+const NetFeed = {
+  done: false,
+  // Runs after a sync so changes made on another device (edits, deletes) are known first.
+  async run() {
+    if (this.done || !/^https?:$/.test(location.protocol)) return;
+    this.done = true;
+    try {
+      const r = await fetch('/network-events.json', { cache: 'no-store' }); if (!r.ok) throw new Error('No list');
+      const old = Settings.get().netSeen || {}, { puts, seen } = netFeedPlan((await r.json()).events || [], await DB.all('network'), old, dayKey(new Date()));
+      for (const e of puts) await DB.put('network', e);
+      if (JSON.stringify(seen) !== JSON.stringify(old)) Settings.set({ netSeen: seen });
+      if (puts.length) Sync.refresh();
+    } catch { this.done = false; }
+  },
+};
+
 async function renderNetwork(v) {
   currentJob = null; setHeader('Networking', null); tabbar('network'); headerAdd('#/net/new/coffee', 'New 1-on-1');
   const all = await Promise.all((await DB.all('network')).map(npEnsureSeed)), today = dayKey(new Date());
@@ -3869,10 +3907,10 @@ async function renderNetwork(v) {
     <span class="pmeta">${next ? `<span class="pill">${next === today ? 'Today' : 'Next ' + fmtDate(netKeyDate(next))}</span>` : `<span class="sub">${e.active === false ? 'Paused' : 'Past'}</span>`}${e.kind === 'coffee' && e.coffee ? '<span class="pill coffee">☕ Coffee</span>' : ''}</span></span>
     <span class="chev">${I('chev')}</span></a>`;
   const sec = (kind, title) => { const l = withNext.filter(x => x.e.kind === kind).sort((a, b) => (a.next || '9') .localeCompare(b.next || '9') || String(b.e.date).localeCompare(String(a.e.date))); return l.length ? `<div class="section-h">${title}</div><div class="card plist">${l.map(row).join('')}</div>` : ''; };
-  v.innerHTML = `<div class="netadd"><a class="btn ghost" href="#/net/new/group">${I('network')}Group</a><a class="btn ghost" href="#/net/new/appt">${I('refresh')}Recurring</a><a class="btn ghost" href="#/net/new/coffee">${I('coffee')}1-on-1</a></div>
+  v.innerHTML = `<div class="netadd"><a class="btn ghost" href="#/net/new/event">${I('calendar')}Event</a><a class="btn ghost" href="#/net/new/group">${I('network')}Group</a><a class="btn ghost" href="#/net/new/appt">${I('refresh')}Recurring</a><a class="btn ghost" href="#/net/new/coffee">${I('coffee')}1-on-1</a></div>
     ${week.length ? `<div class="section-h">Next 7 days</div>${week.map(({ e, k }) => `<a class="prow card" style="padding:12px 14px;margin-bottom:8px;grid-template-columns:56px 1fr 20px" href="#/net/${e.id}"><span><b>${esc(netKeyDate(k).toLocaleDateString([], { weekday: 'short' }))}</b><span class="sub" style="display:block">${esc(fmtDate(netKeyDate(k)))}</span></span><span class="pmain"><b>${esc(netTitle(e))}</b><span class="sub">${esc([netWhen(e, k), e.location].filter(Boolean).join(' · '))}</span>${(p => p && p.format !== 'No meeting' ? `<span class="sub npwk">Info minute: ${esc(p.theme || npLabel(p))}${p.pres ? ' · 7-min presentation' : ''}</span>` : '')(e.kind === 'group' && npWeekOf(e, k))}</span><span class="chev">${I('chev')}</span></a>`).join('')}` : ''}
-    ${sec('group', 'Networking groups')}${sec('appt', 'Recurring appointments')}${sec('coffee', '1-on-1s')}
-    ${all.length ? `<button class="btn ghost block" id="nw_all" style="margin-top:14px">${I('calendar')}Add all to calendar</button>` : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('network')}</span><p><b>Nothing here yet</b></p><p class="sub">Add a networking group, a recurring appointment or a coffee 1-on-1.</p></div>`}`;
+    ${sec('group', 'Networking groups')}${sec('event', 'Networking events')}${sec('appt', 'Recurring appointments')}${sec('coffee', '1-on-1s')}
+    ${all.length ? `<button class="btn ghost block" id="nw_all" style="margin-top:14px">${I('calendar')}Add all to calendar</button>` : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('network')}</span><p><b>Nothing here yet</b></p><p class="sub">Add a networking event or group, a recurring appointment or a coffee 1-on-1.</p></div>`}`;
   if ($('#nw_all')) $('#nw_all').onclick = () => netToCalendar(all.filter(e => e.active !== false), 'clean-shell-networking.ics');
 }
 
@@ -3880,13 +3918,13 @@ async function renderNetItem(v, id, kind) {
   tabbar(null);
   const isNew = id === 'new';
   const tmrw = new Date(); tmrw.setDate(tmrw.getDate() + 1);
-  const e = isNew ? { id: uid(), createdAt: Date.now(), kind: NET_KINDS[kind] ? kind : 'coffee', date: dayKey(tmrw), time: kind === 'group' ? '07:30' : '09:00', duration: 60, repeat: kind === 'coffee' ? '' : 'weekly', coffee: kind === 'coffee', active: true } : await npEnsureSeed(await DB.get('network', id));
+  const e = isNew ? { id: uid(), createdAt: Date.now(), kind: NET_KINDS[kind] ? kind : 'coffee', date: dayKey(tmrw), time: kind === 'group' ? '07:30' : '09:00', duration: 60, repeat: kind === 'coffee' || kind === 'event' ? '' : 'weekly', coffee: kind === 'coffee', active: true } : await npEnsureSeed(await DB.get('network', id));
   if (!e) { nav('#/network'); return; }
   const draw = () => {
     setHeader(isNew ? 'New ' + NET_KINDS[e.kind].toLowerCase() : netTitle(e), '#/network');
     const f = (k, label, ph = '', type = 'text') => `<label class="f" for="nt_${k}">${label}</label><input class="t" id="nt_${k}" type="${type}" placeholder="${ph}" value="${esc(e[k])}">`;
-    const nameLabel = { group: ['Group name', 'e.g. BNI Chapter, Chamber breakfast'], appt: ['What is it', 'e.g. Weekly check-in with Mike'], coffee: ['Meeting with', 'Name'] }[e.kind];
-    v.innerHTML = `<div class="sizes k3" id="nt_kind">${Object.entries(NET_KINDS).map(([k, n]) => `<button class="${e.kind === k ? 'on' : ''}" data-kind="${k}">${n}</button>`).join('')}</div>
+    const nameLabel = { event: ['Event name', 'e.g. Chamber Business After Hours'], group: ['Group name', 'e.g. BNI Chapter, Chamber breakfast'], appt: ['What is it', 'e.g. Weekly check-in with Mike'], coffee: ['Meeting with', 'Name'] }[e.kind];
+    v.innerHTML = `<div class="sizes" style="grid-template-columns:repeat(4,1fr)" id="nt_kind">${Object.entries(NET_KINDS).map(([k, n]) => `<button class="${e.kind === k ? 'on' : ''}" data-kind="${k}">${n}</button>`).join('')}</div>
     <div class="card"><h2>Details</h2>
       ${f('name', nameLabel[0], nameLabel[1])}
       ${e.kind === 'coffee' ? `<label class="toggle"><span>☕ Coffee meeting</span><input type="checkbox" id="nt_coffee" ${e.coffee ? 'checked' : ''}><i></i></label>` : ''}
@@ -3895,16 +3933,17 @@ async function renderNetItem(v, id, kind) {
         <div><label class="f" for="nt_repeat">Repeats</label><select class="t" id="nt_repeat">${['', 'weekly', 'biweekly', 'monthly', 'nth'].map(r => `<option value="${r}" ${(e.repeat || '') === r ? 'selected' : ''}>${esc(netRepeatLabel({ ...e, repeat: r }))}</option>`).join('')}</select></div></div>
       ${e.repeat ? f('until', 'Ends (optional)', '', 'date') : ''}
       ${f('location', 'Where', e.kind === 'coffee' ? 'Coffee shop or address' : 'Venue or address')}
-      ${f('contact', e.kind === 'group' ? 'Organizer / contact' : 'Phone or email', '')}
+      ${f('contact', e.kind === 'group' || e.kind === 'event' ? 'Organizer / contact' : 'Phone or email', '')}
+      ${e.kind === 'event' ? f('cost', 'Cost', 'e.g. $25 at the door') : ''}
       ${e.kind === 'group' ? `<label class="f" for="nt_members">Members to know</label><textarea class="t" id="nt_members" placeholder="Names, what they do, referral partners…">${esc(e.members)}</textarea>` : ''}
       <label class="f" for="nt_notes">Notes</label><textarea class="t" id="nt_notes" placeholder="${e.kind === 'coffee' ? 'What to talk about, follow-ups…' : 'Dues, agenda, who to follow up with…'}">${esc(e.notes)}</textarea>
       ${!isNew && e.repeat ? `<label class="toggle"><span>Active</span><input type="checkbox" id="nt_active" ${e.active !== false ? 'checked' : ''}><i></i></label>` : ''}
     </div>
     ${!isNew && e.kind === 'group' ? npSummaryHtml(e) : ''}
-    <div class="row" style="margin-top:4px">${e.location ? '<button class="btn ghost" id="nt_dir">Directions</button>' : ''}<button class="btn ghost" id="nt_ics">${I('calendar')}Add to calendar</button></div>
+    <div class="row" style="margin-top:4px">${e.location ? '<button class="btn ghost" id="nt_dir">Directions</button>' : ''}${/^https:\/\//.test(e.url || '') ? `<a class="btn ghost" style="text-align:center;text-decoration:none" href="${esc(e.url)}" target="_blank" rel="noopener">Event page</a>` : ''}<button class="btn ghost" id="nt_ics">${I('calendar')}Add to calendar</button></div>
     ${isNew ? '<button class="btn block" id="nt_save" style="margin-top:12px">Save</button>' : '<button class="btn danger block" id="nt_del" style="margin-top:12px">Delete</button>'}`;
     const read = () => {
-      for (const k of ['name', 'date', 'time', 'location', 'contact', 'until', 'members', 'notes']) { const i = $('#nt_' + k); if (i) e[k] = i.value.trim(); }
+      for (const k of ['name', 'date', 'time', 'location', 'contact', 'until', 'members', 'cost', 'notes']) { const i = $('#nt_' + k); if (i) e[k] = i.value.trim(); }
       e.duration = +$('#nt_duration').value; e.repeat = $('#nt_repeat').value; if (!e.repeat) e.until = '';
       if ($('#nt_coffee')) e.coffee = $('#nt_coffee').checked; if ($('#nt_active')) e.active = $('#nt_active').checked;
     };
@@ -6212,7 +6251,7 @@ const Sync = {
       if (!this.meta().ready) await this.firstConnect();
       await this.push();
       const n = await this.pull(this.meta().since || 0);
-      this.lastOk = Date.now(); this.lastErr = '';
+      this.lastOk = Date.now(); this.lastErr = ''; NetFeed.run();
       if (n) this.refresh();
     } catch (e) { this.lastErr = e.message || 'Sync failed'; }
     finally { this.busy = false; const st = $('#sy_status'); if (st) st.textContent = this.statusText(); }
@@ -6295,7 +6334,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-20.1';
+const APP_VERSION = '2026-12-23.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
@@ -6322,6 +6361,7 @@ if (/^#\/scout(\/setup)?$/.test(location.hash)) { ROUTE = location.hash; history
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.nav) nav(e.data.nav); });
 Drive.handleRedirect(); // back from the Google Drive sign-in
 render();
+setTimeout(() => { if (!Sync.on()) NetFeed.run(); }, 3000); // synced devices do this after their first sync
 setTimeout(() => Drive.kick(), 3000); // upload anything left waiting
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
