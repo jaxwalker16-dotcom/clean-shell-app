@@ -930,7 +930,22 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .postcta{margin:4px 0 10px;min-height:54px;font-size:16px}.postcta svg{width:18px;height:18px}.pcount{margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(7,28,47,.18);font-size:13px}
 .closefoot{margin:8px 0 24px}.closefoot .btn:disabled{opacity:.55}
 .nextstep:disabled{opacity:.55}
+/* Clients list: room between the search, filters, groups and rows */
+.clientpage .searchrow{gap:12px;margin-bottom:18px}
+.clientpage .tagchips{margin-bottom:12px}
+.clientpage .sortchips{margin-top:0;padding-left:2px;margin-bottom:26px}
+.clientpage .sortlbl{margin-right:4px}
+.clientpage .section-h{margin-bottom:10px}
+.clientpage .group{margin-bottom:30px}
+.clientpage .lrow{gap:14px;padding-top:16px;padding-bottom:16px}
+.clientpage .lmain{gap:5px}
+.clientpage .lside{gap:8px}
+.clientpage .avatar{width:42px;height:42px}
+.clientpage .cinfo span{display:block;overflow:hidden;text-overflow:ellipsis}
+.clientpage .cinfo span+span{margin-top:2px}
 @media (min-width:700px){
+  .clientpage .cinfo span{display:inline}
+  .clientpage .cinfo span+span::before{content:" · "}
   .glance{grid-template-columns:repeat(4,1fr)}
   .kpis4{grid-template-columns:repeat(4,1fr)}
   .rgrid{grid-template-columns:1fr 1fr;align-items:start}
@@ -2330,14 +2345,14 @@ async function renderCustomers(v) {
   const mode = clientSort(), groups = clientGroups(rows, mode);
   const tagCounts = {}; cs.forEach(c => { const t = clientTag(c, custJobs(c, jobs)); tagCounts[t] = (tagCounts[t] || 0) + 1; });
   if (Sms.on()) { try { await Sms.threads(); } catch {} updateTextBadge(); }
-  v.innerHTML = `<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
+  v.innerHTML = `<div class="clientpage"><div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
     <div class="secchips tagchips">${[['', 'All · ' + cs.length], ...Object.entries(CLIENT_TAGS).map(([k, t]) => [k, t.name + (tagCounts[k] ? ' · ' + tagCounts[k] : '')])].map(([k, n]) => `<button class="chip ${(renderCustomers.tag || '') === k ? 'on' : ''}" data-ctag="${k}">${esc(n)}</button>`).join('')}</div>
     <div class="secchips sortchips"><span class="sortlbl">Sort</span>${Object.entries(CLIENT_SORTS).map(([k, n]) => `<button class="chip ${k === mode ? 'on' : ''}" data-csort="${k}">${n}</button>`).join('')}</div>
     ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${mode === 'status' ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${(Object.values(CLIENT_TAGS).find(t => t.name === g) || {}).color}"></i>` : ''}${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(initials(r.c.name))}</span>
-      <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub">${esc([fmtPhone(r.c.phone), [...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.city].filter(Boolean).join(' · '))}</span></span>
+      <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub cinfo">${[fmtPhone(r.c.phone), [...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.city].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</span></span>
       <span class="lside">${tagPill(r.tag)}${r.due && r.due < Date.now() + 7 * DAY ? `<span class="pill warn">Due ${fmtDate(r.due)}</span>` : clientSideHtml(r, mode) ?? (r.spend ? `<span class="lmoney">${money(r.spend)}</span>` : '')}</span>
       <span class="chev">${I('chev')}</span></a>`).join('')}</div>`).join('')
-    : `<div class="empty"><span class="ring">${I('users')}</span><p><b>No clients yet</b></p></div>`}`;
+    : `<div class="empty"><span class="ring">${I('users')}</span><p><b>No clients yet</b></p></div>`}</div>`;
   if ($('#c_jobber')) $('#c_jobber').onclick = loadJobberClients;
   v.querySelectorAll('[data-ctag]').forEach(b => b.onclick = () => { renderCustomers.tag = b.dataset.ctag; renderCustomers(v); });
   v.querySelectorAll('[data-csort]').forEach(b => b.onclick = () => { Settings.set({ clientSort: b.dataset.csort }); renderCustomers(v); });
