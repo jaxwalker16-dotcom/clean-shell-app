@@ -1,18 +1,24 @@
-// Customer portal, online booking and automatic follow-ups. Framework-free so it can be tested.
+// Customer portal, website quote form and automatic follow-ups. Framework-free so it can be tested.
 import crypto from 'node:crypto';
 import { digits, e164 } from './_sms.mjs';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 function safeEqual(a, b) { const x = Buffer.from(a || ''), y = Buffer.from(b || ''); return x.length === y.length && crypto.timingSafeEqual(x, y); }
-const authed = (req, env) => env.APP_KEY && safeEqual(req.headers.get('x-app-key') || '', env.APP_KEY);
+export const authed = (req, env) => env.APP_KEY && safeEqual(req.headers.get('x-app-key') || '', env.APP_KEY);
 const okToken = t => /^[A-Za-z0-9_-]{16,64}$/.test(String(t || ''));
 const clip = (s, n) => String(s ?? '').slice(0, n);
 
-async function pushInbox(store, ev) {
-  const inbox = (await store.get('inbox', { type: 'json' })) || [];
-  inbox.push({ id: crypto.randomUUID(), at: Date.now(), ...ev });
-  await store.setJSON('inbox', inbox.slice(-300));
+// Read, change and save one value without losing someone else's change made at the same moment.
+export async function updateJSON(store, key, empty, change) {
+  for (let i = 0; i < 8; i++) {
+    const cur = await store.getWithMetadata(key, { type: 'json' });
+    const next = change((cur && cur.data) || empty);
+    const r = await store.setJSON(key, next, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+    if (!r || r.modified !== false) return next;
+  }
+  throw new Error('Busy, try again');
 }
+export const pushInbox = (store, ev, id = crypto.randomUUID()) => updateJSON(store, 'inbox', [], inbox => [...inbox, { id, at: Date.now(), ...ev }].slice(-300));
 
 // ---- app → server (needs APP_KEY) ----
 export async function publishHandler(req, { store, env }) {
@@ -20,7 +26,6 @@ export async function publishHandler(req, { store, env }) {
   if (!authed(req, env)) return json({ error: 'Wrong or missing app key' }, 401);
   const body = await req.json().catch(() => null);
   if (!body) return json({ error: 'Bad JSON' }, 400);
-  if (body.booking) { await store.setJSON('booking', body.booking); return json({ ok: true }); }
   if (!okToken(body.token) || !body.doc) return json({ error: 'Missing token or doc' }, 400);
   const s = JSON.stringify(body.doc); if (s.length > 400000) return json({ error: 'Too big' }, 413);
   await store.setJSON('portal/' + body.token, { ...body.doc, publishedAt: Date.now() });
@@ -46,13 +51,12 @@ export async function imageHandler(req, { store, env }) {
 }
 export async function inboxHandler(req, { store, env }) {
   if (!authed(req, env)) return json({ error: 'Wrong or missing app key' }, 401);
-  const inbox = (await store.get('inbox', { type: 'json' })) || [];
   if (req.method === 'POST') { // acknowledge: drop handled events
     const { ids = [] } = await req.json().catch(() => ({}));
-    await store.setJSON('inbox', inbox.filter(e => !ids.includes(e.id)));
+    await updateJSON(store, 'inbox', [], inbox => inbox.filter(e => !ids.includes(e.id)));
     return json({ ok: true });
   }
-  return json({ events: inbox });
+  return json({ events: (await store.get('inbox', { type: 'json' })) || [] });
 }
 
 // ---- customer → server (public, token-guarded) ----
@@ -86,21 +90,6 @@ export async function actionHandler(req, { store }) {
   }
   return json({ error: 'Unknown action' }, 400);
 }
-export async function bookingHandler(req, { store }) {
-  if (req.method === 'GET') { const cfg = await store.get('booking', { type: 'json' }); return cfg ? json(cfg) : json({ error: 'Booking is not set up yet' }, 404); }
-  if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
-  const b = await req.json().catch(() => null);
-  if (!b) return json({ error: 'Bad JSON' }, 400);
-  if (b.website) return json({ ok: true }); // honeypot: bots fill hidden fields
-  const name = clip(b.name, 80).trim(), phone = e164(b.phone);
-  if (!name || !phone) return json({ error: 'Please add your name and a US phone number' }, 400);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '')) return json({ error: 'Pick a day' }, 400);
-  const recent = ((await store.get('inbox', { type: 'json' })) || []).filter(e => e.type === 'booking' && e.phone === phone && Date.now() - e.at < 600000);
-  if (recent.length >= 3) return json({ error: 'Request already received. We\'ll be in touch soon.' }, 429);
-  await pushInbox(store, { type: 'booking', name, phone, email: clip(b.email, 120), service: clip(b.service, 120), size: clip(b.size, 10), vehicle: clip(b.vehicle, 120), address: clip(b.address, 200), city: clip(b.city, 80), date: b.date, time: clip(b.time, 10), notes: clip(b.notes, 1000) });
-  return json({ ok: true });
-}
-
 // ---- automatic follow-ups ----
 export async function followupsSyncHandler(req, { store, env }) {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
@@ -130,9 +119,9 @@ export async function followupsRun({ store, env, now = Date.now(), send }) {
 
 // ---- website quote form (cleanshelldetailing.com → Requests) ----
 const QUOTE_ORIGINS = /^https:\/\/(www\.)?cleanshelldetailing\.com$|^https:\/\/[a-z0-9-]+\.squarespace\.com$/;
-const cors = (req) => { const o = req.headers.get('origin') || ''; return QUOTE_ORIGINS.test(o) ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' } : {}; };
-const cjson = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) } });
-export async function quoteHandler(req, { store }) {
+export const cors = (req) => { const o = req.headers.get('origin') || ''; return QUOTE_ORIGINS.test(o) ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' } : {}; };
+export const cjson = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors(req) } });
+export async function quoteHandler(req, { store, notify }) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== 'POST') return cjson(req, { error: 'POST only' }, 405);
   const fd = await req.formData().catch(() => null);
@@ -161,7 +150,8 @@ export async function quoteHandler(req, { store }) {
   const sentPhotos = fd.getAll('photos').filter(f => f && typeof f.arrayBuffer === 'function' && f.size > 0).length;
   await pushInbox(store, { type: 'quote', name, phone, phoneTyped: clip(g('phone'), 40), email: clip(g('email'), 120), town: clip(g('town'), 80), vehicle: clip(g('vehicle'), 120), service: services.join(', '),
     extraDirt: g('extra') === 'yes', extraRaw: clip(g('extra'), 80), days: fd.getAll('days').map(d => clip(d, 12)).slice(0, 7), notes: clip(g('notes'), 5000), photos,
-    photosSkipped: Math.max(0, sentPhotos - photos.length), fields, page: clip(req.headers.get('referer') || '', 300) });
+    photosSkipped: Math.max(0, sentPhotos - photos.length), fields, page: clip(req.headers.get('referer') || '', 300) }, id);
+  if (notify) await notify({ title: 'New quote request', body: clip([name, services.join(', '), clip(g('vehicle'), 60)].filter(Boolean).join(' · '), 160), url: '/#/request/' + id, tag: 'quote-' + id }).catch(() => {});
   return cjson(req, { ok: true });
 }
 export async function quotePhotoHandler(req, { store }) {

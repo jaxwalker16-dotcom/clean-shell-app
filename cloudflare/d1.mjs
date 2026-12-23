@@ -137,3 +137,11 @@ export async function syncHandlerD1(req, { db, env, now = () => Date.now() }) {
   const applied = await upsertSync(db, rows, now());
   return json({ ok: true, applied, now: now() });
 }
+
+// What the public booking page needs to know which times are open: jobs (deleted ones as rec: null), networking events and settings.
+export const scheduleReader = db => async () => {
+  await ensureSchema(db);
+  const { results } = await db.prepare("SELECT s, id, rec, del FROM sync WHERE s IN ('jobs', 'network') OR (s = 'kv' AND id = 'settings')").all();
+  const rows = results.map(r => ({ s: r.s, id: r.id, rec: r.del || !r.rec ? null : JSON.parse(r.rec) }));
+  return { jobs: rows.filter(r => r.s === 'jobs'), network: rows.filter(r => r.s === 'network' && r.rec).map(r => r.rec), settings: (rows.find(r => r.s === 'kv') || {}).rec || {} };
+};

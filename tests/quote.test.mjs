@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { quoteHandler, quotePhotoHandler } from '../netlify/functions/_portal.mjs';
 const m = new Map();
-const store = { async get(k) { return m.has(k) ? JSON.parse(m.get(k)) : null; }, async setJSON(k, v) { m.set(k, JSON.stringify(v)); }, async set(k, d, o) { m.set(k, { d, o }); }, async getWithMetadata(k) { const x = m.get(k); return x ? { data: x.d, metadata: x.o.metadata } : null; } };
+const store = { async get(k) { return m.has(k) ? JSON.parse(m.get(k)) : null; }, async setJSON(k, v) { m.set(k, JSON.stringify(v)); }, async set(k, d, o) { m.set(k, { d, o }); }, async getWithMetadata(k) { const x = m.get(k); return !x ? null : typeof x === "string" ? { data: JSON.parse(x), etag: "1" } : { data: x.d, metadata: x.o.metadata }; } };
 const O = { origin: 'https://www.cleanshelldetailing.com' };
 const pre = await quoteHandler(new Request('https://x/api/quote', { method: 'OPTIONS', headers: O }), { store });
 assert.equal(pre.status, 204); assert.equal(pre.headers.get('access-control-allow-origin'), O.origin);

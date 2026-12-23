@@ -530,7 +530,7 @@ select option,select optgroup{background:#0E2A45;color:#F2F4F1}
 /* phase 13: networking */
 .tabs a span{font-size:9.5px!important;letter-spacing:-.15px}
 .tabs a svg{width:21px!important;height:21px!important}
-.netadd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.netadd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .netadd .btn{padding:10px 6px;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
 .netadd .btn svg{width:20px;height:20px}
 .pthumb.net{color:var(--sky);background:rgba(175,216,255,.1)}
@@ -931,7 +931,22 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .postcta{margin:4px 0 10px;min-height:54px;font-size:16px}.postcta svg{width:18px;height:18px}.pcount{margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(7,28,47,.18);font-size:13px}
 .closefoot{margin:8px 0 24px}.closefoot .btn:disabled{opacity:.55}
 .nextstep:disabled{opacity:.55}
+/* Clients list: room between the search, filters, groups and rows */
+.clientpage .searchrow{gap:12px;margin-bottom:18px}
+.clientpage .tagchips{margin-bottom:12px}
+.clientpage .sortchips{margin-top:0;padding-left:2px;margin-bottom:26px}
+.clientpage .sortlbl{margin-right:4px}
+.clientpage .section-h{margin-bottom:10px}
+.clientpage .group{margin-bottom:30px}
+.clientpage .lrow{gap:14px;padding-top:16px;padding-bottom:16px}
+.clientpage .lmain{gap:5px}
+.clientpage .lside{gap:8px}
+.clientpage .avatar{width:42px;height:42px}
+.clientpage .cinfo span{display:block;overflow:hidden;text-overflow:ellipsis}
+.clientpage .cinfo span+span{margin-top:2px}
 @media (min-width:700px){
+  .clientpage .cinfo span{display:inline}
+  .clientpage .cinfo span+span::before{content:" · "}
   .glance{grid-template-columns:repeat(4,1fr)}
   .kpis4{grid-template-columns:repeat(4,1fr)}
   .rgrid{grid-template-columns:1fr 1fr;align-items:start}
@@ -1048,7 +1063,7 @@ const DB = (() => {
     });
   }
   return {
-    put: (s, v) => run(s, 'readwrite', st => st.put(v)).then(r => { if (s === 'jobs' && typeof queueFollowupSync === 'function') { queueFollowupSync(); queueBookingPublish(); } return r; }),
+    put: (s, v) => run(s, 'readwrite', st => st.put(v)).then(r => { if (s === 'jobs' && typeof queueFollowupSync === 'function') { queueFollowupSync(); } return r; }),
     get: (s, k) => run(s, 'readonly', st => st.get(k)),
     del: (s, k) => run(s, 'readwrite', st => st.delete(k)),
     all: s => run(s, 'readonly', st => st.getAll()),
@@ -1768,7 +1783,7 @@ async function renderClose(v, id) {
   job.drafts = job.drafts || {};
   // Captions are written for you the first time you open this, so posting is just tap, paste, next.
   if (!Object.keys(job.drafts).length) { const cap = templateCaptions(job); for (const p of PLATFORMS) job.drafts[p.key] = { caption: cap[p.key] || '', posted: false }; await DB.put('jobs', job); }
-  const prog = closeoutProgress(job), done = stageIdx(job) >= 6;
+  const prog = closeoutProgress(job), done = workStage(job) >= 6;
 
   v.innerHTML = `
   <div class="closehead card"><div><span class="stepno">Step 6 of 6 · Close out</span><h2>${esc(job.customer || 'Job')}</h2><div class="sub">${esc([job.vehicle, job.services].filter(Boolean).join(' · '))}</div></div>
@@ -2083,9 +2098,11 @@ function jobTotal(j) {
   const items = j.items || [];
   let sub = items.reduce((a, i) => a + (+i.price || 0) * (+i.qty || 1), 0);
   if (!items.length && j.price) sub = parseFloat(String(j.price).replace(/[^0-9.]/g, '')) || 0;
-  const disc = +j.discount || 0, rate = +(Settings.get().taxRate || 0);
-  const tax = Math.max(0, sub - disc) * rate / 100;
-  return { sub, disc, tax, total: Math.max(0, sub - disc + tax) };
+  const disc = +j.discount || 0, rate = +(Settings.get().taxRate || 0), base = Math.max(0, sub - disc);
+  // Referral savings: $25 off a new friend's first detail, and credit that covers up to half of a visit.
+  const friend = j.friendOff && base >= 200 ? 25 : 0, credit = Math.min(+j.credit || 0, Math.floor(base / 2));
+  const net = Math.max(0, base - friend - credit), tax = net * rate / 100;
+  return { sub, disc, friend, credit, tax, total: net + tax };
 }
 function billStatus(j) { return (j.billing && j.billing.status) || (j.items && j.items.length ? 'quote' : 'none'); }
 function billPill(j) {
@@ -2130,7 +2147,7 @@ function docText(job, kind) {
   return [`Clean Shell Detailing · ${kind === 'invoice' ? 'Invoice' : 'Quote'}`,
     [job.customer, job.vehicle, fmtDate(jobDate(job))].filter(Boolean).join(' · '), '',
     ...lines, '',
-    t.disc ? `Discount: -${money(t.disc)}` : '', t.tax ? `Tax: ${money(t.tax)}` : '',
+    t.disc ? `Discount: -${money(t.disc)}` : '', t.friend ? `New friend discount: -${money(t.friend)}` : '', t.credit ? `Referral credit: -${money(t.credit)}` : '', t.tax ? `Tax: ${money(t.tax)}` : '',
     `Total: ${money(t.total)}`, depositPaid(job) && kind === 'invoice' ? `Deposit paid: -${money(depositPaid(job))}\nBalance due: ${money(balanceDue(job))}` : '', '',
     kind === 'invoice' && pay ? `Pay here: ${pay}` : '',
     kind === 'invoice' ? 'Thank you for choosing Clean Shell!' : 'Reply to approve and I\'ll get you scheduled.',
@@ -2139,7 +2156,7 @@ function docText(job, kind) {
 async function docImage(job, kind) {
   try { await document.fonts.load('700 40px Inter'); } catch {}
   const items = job.items || [], t = jobTotal(job), b = Biz.get(), pay = Settings.get().payLink;
-  const W = 1080, rowH = 74, H = 640 + items.length * rowH + (t.disc ? 60 : 0) + (t.tax ? 60 : 0) + (kind === 'invoice' && pay ? 80 : 0);
+  const W = 1080, rowH = 74, H = 640 + items.length * rowH + (t.disc ? 60 : 0) + (t.friend ? 60 : 0) + (t.credit ? 60 : 0) + (t.tax ? 60 : 0) + (kind === 'invoice' && pay ? 80 : 0);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const F = (w, s) => `${w} ${s}px Inter, -apple-system, system-ui, sans-serif`;
   x.fillStyle = '#F2F4F1'; x.fillRect(0, 0, W, H);
@@ -2160,6 +2177,8 @@ async function docImage(job, kind) {
   const line = (label, val, bold) => { x.textAlign = 'left'; x.fillStyle = bold ? '#071C2F' : '#4A5866'; x.font = F(bold ? 700 : 500, bold ? 40 : 28); x.fillText(label, 64, y); x.textAlign = 'right'; x.fillText(val, W - 64, y); y += bold ? 70 : 54; };
   y += 20;
   if (t.disc) line('Discount', '-' + money(t.disc));
+  if (t.friend) line('New friend discount', '-' + money(t.friend));
+  if (t.credit) line('Referral credit', '-' + money(t.credit));
   if (t.tax) line('Tax', money(t.tax));
   line('Total', money(t.total), true);
   if (kind === 'invoice' && pay) { x.textAlign = 'left'; x.fillStyle = '#071C2F'; x.font = F(600, 28); x.fillText('Pay: ' + pay, 64, y); y += 60; }
@@ -2184,11 +2203,14 @@ function quoteCardHtml(job, mode = 'full') {
     <div class="totals">
       <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
       ${lock && !t.disc ? '' : `<div><span>Discount</span>${lock ? `<span>-${money(t.disc)}</span>` : `<input class="t money" id="q_disc" inputmode="decimal" value="${job.discount || ''}" placeholder="$0">`}</div>`}
+      ${t.friend ? `<div><span>New friend discount${lock ? '' : ' <button class="linkbtn inl" id="q_froff">Remove</button>'}</span><span>-${money(t.friend)}</span></div>` : ''}
+      ${t.credit ? `<div><span>Referral credit${lock ? '' : ' <button class="linkbtn inl" id="q_croff">Remove</button>'}</span><span>-${money(t.credit)}</span></div>` : ''}
       ${rate ? `<div><span>Tax (${rate}%)</span><span>${money(t.tax)}</span></div>` : ''}
       <div class="grand"><span>Total</span><span>${money(t.total)}</span></div>
       ${depositPaid(job) ? `<div><span>Deposit paid${job.deposit.method ? ' · ' + esc(job.deposit.method) : ''}</span><span>-${money(depositPaid(job))}</span></div>${paid ? '' : `<div><span><b>Balance</b></span><span><b>${money(balanceDue(job))}</b></span></div>`}`
         : !lock && t.total ? `<div><span>Deposit</span><input class="t money" id="q_dep" inputmode="decimal" value="${depositDue(job) || ''}" placeholder="$0"></div>` : ''}
     </div>
+    ${lock ? '' : '<div id="q_rw"></div>'}
     ${job.approval ? `<div class="signed">${job.approval.sig && /^data:image\/png/.test(job.approval.sig) ? `<img src="${job.approval.sig}" alt="Signature">` : ''}<span>${I('check')}Approved by ${esc(job.approval.name)} · ${fmtDate(job.approval.at)}${job.approval.via === 'in person' ? '' : ' · online'}</span></div>` : ''}
     ${!lock && !job.approval && mode !== 'pay' ? `<div class="row" style="margin-top:12px">
       <button class="btn" id="q_send" ${t.total ? '' : 'disabled'}>${job.quoteSentAt ? 'Resend quote' : 'Send quote'}</button>
@@ -2229,6 +2251,9 @@ function bindQuote(v, job) {
     if (!job.billing) job.billing = { status: 'quote' };
     await save(); rerender();
   };
+  if ($('#q_froff')) $('#q_froff').onclick = async () => { job.friendOff = false; await save(); rerender(); };
+  if ($('#q_croff')) $('#q_croff').onclick = async () => { job.credit = 0; job.creditAt = null; await save(); rerender(); };
+  if ($('#q_rw')) fillRewardOffers(job, save, rerender);
   if ($('#q_disc')) $('#q_disc').onchange = async e => { job.discount = parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0; await save(); rerender(); };
   v.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => openDoc(job, b.dataset.doc));
   v.querySelectorAll('[data-opt]').forEach(b => b.onclick = async () => { ensureOpts(job); switchOpt(job, +b.dataset.opt); await save(); rerender(); });
@@ -2321,14 +2346,14 @@ async function renderCustomers(v) {
   const mode = clientSort(), groups = clientGroups(rows, mode);
   const tagCounts = {}; cs.forEach(c => { const t = clientTag(c, custJobs(c, jobs)); tagCounts[t] = (tagCounts[t] || 0) + 1; });
   if (Sms.on()) { try { await Sms.threads(); } catch {} updateTextBadge(); }
-  v.innerHTML = `<div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
+  v.innerHTML = `<div class="clientpage"><div class="searchrow"><input class="t search" id="c_q" type="search" placeholder="Search name, phone or vehicle" value="${esc(renderCustomers.q || '')}"><a class="btn" id="c_add" href="#/customer/new" aria-label="Add client" style="text-decoration:none">${I('plus')}Add</a></div>
     <div class="secchips tagchips">${[['', 'All · ' + cs.length], ...Object.entries(CLIENT_TAGS).map(([k, t]) => [k, t.name + (tagCounts[k] ? ' · ' + tagCounts[k] : '')])].map(([k, n]) => `<button class="chip ${(renderCustomers.tag || '') === k ? 'on' : ''}" data-ctag="${k}">${esc(n)}</button>`).join('')}</div>
     <div class="secchips sortchips"><span class="sortlbl">Sort</span>${Object.entries(CLIENT_SORTS).map(([k, n]) => `<button class="chip ${k === mode ? 'on' : ''}" data-csort="${k}">${n}</button>`).join('')}</div>
     ${rows.length ? groups.map(([g, rs]) => `${g ? `<div class="section-h">${mode === 'status' ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:${(Object.values(CLIENT_TAGS).find(t => t.name === g) || {}).color}"></i>` : ''}${esc(g)}<span class="count"> · ${rs.length}</span></div>` : ''}<div class="group">${rs.map(r => `<a class="lrow" href="#/customer/${r.c.id}"><span class="avatar">${esc(initials(r.c.name))}</span>
-      <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub">${esc([fmtPhone(r.c.phone), [...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.city].filter(Boolean).join(' · '))}</span></span>
+      <span class="lmain"><b>${esc(r.c.name || 'Customer')}</b><span class="sub cinfo">${[fmtPhone(r.c.phone), [...new Set([...r.mine.map(j => j.vehicle), r.c.vehicle].filter(Boolean))].join(', ') || r.c.city].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</span></span>
       <span class="lside">${tagPill(r.tag)}${r.due && r.due < Date.now() + 7 * DAY ? `<span class="pill warn">Due ${fmtDate(r.due)}</span>` : clientSideHtml(r, mode) ?? (r.spend ? `<span class="lmoney">${money(r.spend)}</span>` : '')}</span>
       <span class="chev">${I('chev')}</span></a>`).join('')}</div>`).join('')
-    : `<div class="empty"><span class="ring">${I('users')}</span><p><b>No clients yet</b></p></div>`}`;
+    : `<div class="empty"><span class="ring">${I('users')}</span><p><b>No clients yet</b></p></div>`}</div>`;
   if ($('#c_jobber')) $('#c_jobber').onclick = loadJobberClients;
   v.querySelectorAll('[data-ctag]').forEach(b => b.onclick = () => { renderCustomers.tag = b.dataset.ctag; renderCustomers(v); });
   v.querySelectorAll('[data-csort]').forEach(b => b.onclick = () => { Settings.set({ clientSort: b.dataset.csort }); renderCustomers(v); });
@@ -2338,10 +2363,12 @@ async function renderCustomers(v) {
 
 async function renderNewClient(v) {
   setHeader('New client', '#/customers'); tabbar(null);
+  const known = await DB.all('customers');
   const f = (k, label, type = 'text', ph = '', ac = '') => `<label class="f" for="nc_${k}">${label}</label><input class="t" id="nc_${k}" type="${type}" placeholder="${ph}" autocomplete="${ac}">`;
   v.innerHTML = `<div class="card">${f('name', 'Name', 'text', 'Full name', 'name')}${f('phone', 'Phone', 'tel', '(555) 555-5555', 'tel')}${f('email', 'Email', 'email', 'Optional', 'email')}
     ${f('address', 'Address', 'text', 'Start typing to look it up', 'off')}${f('city', 'City', 'text', 'e.g. Canton', 'address-level2')}${f('vehicle', 'Vehicle', 'text', 'e.g. 2021 Tahoe, black')}
     <label class="f" for="nc_ref">Referral source</label>${referralSelectHtml('nc_ref', '')}
+    <label class="f" for="nc_by">Sent by a client?</label>${whoSentHtml('nc_by', known)}
     <label class="f" for="nc_notes">Notes</label><textarea class="t" id="nc_notes" placeholder="Gate code, preferences…"></textarea></div>
     <button class="btn block" id="nc_save">Save client</button>`;
   $('#nc_name').focus();
@@ -2353,14 +2380,14 @@ async function renderNewClient(v) {
     const all = await DB.all('customers'), d = digits(val('phone'));
     const dupe = all.find(c => (d.length >= 7 && digits(c.phone) === d) || (name && (c.name || '').trim().toLowerCase() === name.toLowerCase()));
     if (dupe && !(await confirmAsk(`${dupe.name || 'A client'} already has ${d && digits(dupe.phone) === d ? 'that phone number' : 'that name'}. Save anyway?`))) { nav('#/customer/' + dupe.id); return; }
-    const c = { id: uid(), createdAt: Date.now(), name, phone: val('phone'), email: val('email'), address: val('address'), city: val('city'), vehicle: val('vehicle'), referral: val('ref'), notes: val('notes'), interval: 0 };
+    const c = { id: uid(), createdAt: Date.now(), name, phone: val('phone'), email: val('email'), address: val('address'), city: val('city'), vehicle: val('vehicle'), referral: val('ref') || (val('by') ? 'Friend or family' : ''), referredBy: val('by') || null, notes: val('notes'), interval: 0 };
     await DB.put('customers', c); toast('Client added'); nav('#/customer/' + c.id);
   };
 }
 async function renderCustomer(v, id) {
   if (id === 'new') return renderNewClient(v);
   const c = await DB.get('customers', id); if (!c) { nav('#/customers'); return; }
-  const jobs = await DB.all('jobs'); const mine = custJobs(c, jobs); const due = nextDue(c, jobs);
+  const [jobs, cs] = await Promise.all([DB.all('jobs'), DB.all('customers')]); const mine = custJobs(c, jobs); const due = nextDue(c, jobs);
   setHeader(c.name || 'Client', '#/customers'); tabbar(null);
   const editing = renderCustomer.edit === id;
   const todayK = dayKey(new Date());
@@ -2395,6 +2422,7 @@ async function renderCustomer(v, id) {
     ${past.length ? `<div class="hsub">Past</div>${past.map(jobRow).join('')}` : ''}
     ${mine.length ? '' : '<div class="sub">No jobs yet.</div>'}</div>
   ${memberCardHtml(c, jobs)}
+  ${rewardCardHtml(c, cs, jobs)}
   <div class="card"><h2>Repeat reminder<span class="count">${due ? (due < Date.now() ? 'was due ' : 'due ') + fmtDate(due) : ''}</span></h2>
     <div class="payrow"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>${c.interval ? '<button class="btn ghost" id="cu_copy">Copy text</button>' : ''}</div></div>
   <div class="card"><h2>Messages<span class="count"><a href="#/msgs/${c.id}">See all</a></span></h2>
@@ -2409,6 +2437,7 @@ async function renderCustomer(v, id) {
     $('#cu_tag').onchange = async e => { c.tag = e.target.value || null; await DB.put('customers', c); };
     $('#cu_del').onclick = async () => {
       if (!(await confirmAsk(`Delete ${c.name || 'this client'}?${mine.length ? ` Their ${mine.length} job${mine.length === 1 ? '' : 's'} stay in your Jobs and Money history.` : ''}`))) return;
+      await keepReferralCredit(c, cs, jobs);
       for (const j of mine) { j.customerId = 'removed'; await DB.put('jobs', j); }
       await DB.del('customers', c.id); renderCustomer.edit = null; toast('Client deleted'); nav('#/customers');
     };
@@ -2423,6 +2452,7 @@ async function renderCustomer(v, id) {
     bindReferral($('#cu_ref'), async val => { c.referral = val; await DB.put('customers', c); });
   }
   bindMember(v, c, () => renderCustomer(v, id));
+  bindRewardCard(c, cs, jobs, () => renderCustomer(v, id));
   $('#cu_int').onchange = async e => { c.interval = +e.target.value; c.intervalSince = c.interval ? Date.now() : null; await DB.put('customers', c); renderCustomer(v, id); };
   if ($('#cu_copy')) $('#cu_copy').onclick = () => Platform.copy(reminderText(c, jobs));
   $('#cu_view').onclick = () => previewPortal(c, () => renderCustomer(v, id));
@@ -2613,7 +2643,7 @@ const ETAS = ['10 min', '15 min', '20 min', '30 min', '45 min', '1 hour'];
 function fillMsg(tpl, job, eta, link) {
   const s = Settings.get(), t = jobTotal(job), lk = link || job.portalLink || '';
   const st = typeof jobStart === 'function' && job.date ? jobStart(job) : null;
-  tpl = tpl.replace(/\{when\}/g, st ? st.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + (job.time ? ' at ' + fmtTime(st) : '') : 'your appointment')
+  tpl = tpl.replace(/\{when\}/g, st ? st.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + (job.time ? arriveTo(job) ? ' between ' + fmtWindow(job.time, arriveTo(job)).replace(' to ', ' and ') : ' at ' + fmtTime(st) : '') : 'your appointment')
     .replace(/\{time\}/g, st && job.time ? fmtTime(st) : 'the scheduled time')
     .replace(/\{where\}/g, job.address || 'your place')
     .replace(/\{balance\}/g, money(typeof balanceDue === 'function' ? balanceDue(job) : t.total))
@@ -3020,17 +3050,17 @@ function upNextHtml(jobs) {
   return `<div class="section-h">Up next · ${when}</div>${agendaCardHtml(j)}`;
 }
 
-/* ---------- work week: one source for schedule, job form and booking page ---------- */
+/* ---------- work week: one source for schedule and job form (online booking has its own days, see BookCfg) ---------- */
 const Work = {
   get() { const s = Settings.get(), b = s.booking || {}; return { days: (s.work && s.work.days) || b.days || [1, 2, 3, 4, 5, 6], start: s.workStart || '08:00', end: s.workEnd || '18:00', off: s.offDates || [], extra: s.extraDates || [] }; },
-  set(p) { const w = { ...this.get(), ...p }; Settings.set({ work: { days: w.days }, workStart: w.start, workEnd: w.end }); if (typeof queueBookingPublish === 'function') queueBookingPublish(); },
+  set(p) { const w = { ...this.get(), ...p }; Settings.set({ work: { days: w.days }, workStart: w.start, workEnd: w.end }); },
   isWorkDay(k) { const w = this.get(), dow = new Date(k + 'T12:00:00').getDay(); if (w.extra.includes(k)) return true; if (w.off.includes(k)) return false; return w.days.includes(dow); },
   toggleDay(k) {
     const s = Settings.get(), w = this.get(), dow = new Date(k + 'T12:00:00').getDay(), weekly = w.days.includes(dow);
     let off = (s.offDates || []).filter(x => x !== k), extra = (s.extraDates || []).filter(x => x !== k);
     if (this.isWorkDay(k)) { if (weekly) off.push(k); } else { if (!weekly) extra.push(k); }
     const today = dayKey(new Date()); off = off.filter(x => x >= today).sort(); extra = extra.filter(x => x >= today).sort();
-    Settings.set({ offDates: off, extraDates: extra }); if (typeof queueBookingPublish === 'function') queueBookingPublish();
+    Settings.set({ offDates: off, extraDates: extra });
   },
 };
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -3057,7 +3087,7 @@ const SC_HOUR = 56; // pixels per hour in the time grid
 const SC_MODES = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['list', 'List']];
 // Color group for a job: same meaning as the stage pills (booked, on the way, working, wrapping up, complete, unpaid).
 function scTone(j) {
-  const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total;
+  const i = stageIdx(j), unpaid = workStage(j) >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
   if (i >= 6) return unpaid ? 'unpaid' : 'done';
   if (i === 5 && unpaid) return 'unpaid';
   return 's' + i;
@@ -3792,8 +3822,8 @@ async function loadJobberClients() {
 }
 
 /* ---------- networking: groups, recurring appointments, 1-on-1s ---------- */
-const NET_KINDS = { group: 'Group', appt: 'Recurring', coffee: '1-on-1' };
-const NET_ICON = { group: 'network', appt: 'refresh', coffee: 'coffee' };
+const NET_KINDS = { event: 'Event', group: 'Group', appt: 'Recurring', coffee: '1-on-1' };
+const NET_ICON = { event: 'calendar', group: 'network', appt: 'refresh', coffee: 'coffee' };
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const netKeyDate = k => new Date(k + 'T12:00:00');
 const dim = d => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
@@ -3824,7 +3854,7 @@ function netIcs(list) {
     const k = (e.repeat ? null : e.date) || e.date, s = netKeyDate(k); const [h, m] = (e.time || '09:00').split(':').map(Number); s.setHours(h, m, 0, 0);
     const end = new Date(s.getTime() + (+e.duration || 60) * 60000), n = Math.ceil(s.getDate() / 7);
     const rule = { weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', monthly: 'FREQ=MONTHLY', nth: 'FREQ=MONTHLY;BYDAY=' + (n >= 5 ? '-1' : n) + BY[s.getDay()] }[e.repeat || ''];
-    const desc = [e.contact, e.members ? 'Members: ' + e.members : '', e.notes].filter(Boolean).join('\n');
+    const desc = [e.contact, e.cost ? 'Cost: ' + e.cost : '', e.url, e.members ? 'Members: ' + e.members : '', e.notes].filter(Boolean).join('\n');
     return ['BEGIN:VEVENT', 'UID:' + e.id + '@cleanshell-network', 'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(s), 'DTEND:' + stamp(end),
       rule ? 'RRULE:' + rule + (e.until ? ';UNTIL=' + e.until.replace(/-/g, '') + 'T235959' : '') : '', ...(e.skips || []).map(x => 'EXDATE:' + x.replace(/-/g, '') + 'T' + p(h) + p(m) + '00'),
       'SUMMARY:' + tx(netTitle(e)), e.location ? 'LOCATION:' + tx(e.location) : '', desc ? 'DESCRIPTION:' + tx(desc) : '',
@@ -3844,6 +3874,44 @@ function bindNetCards(v, list) {
   v.querySelectorAll('[data-nics]').forEach(b => b.onclick = () => { const e = list.find(x => x.id === b.dataset.nics); netToCalendar([e], `network-${slug(netTitle(e))}.ics`); });
 }
 
+// ---- events found for Jax: network-events.json holds networking events checked against the organizer's page.
+// Each one is added once. Deleting it here is remembered (settings.netSeen), and raising its rev in the file updates the saved copy.
+const isPowerCore = e => e.kind === 'group' && (/power\s*core/i.test(e.name || '') || (e.plan || []).some(p => /^np/.test(p.id || '')));
+function netFeedPlan(feed, have, seen, today) {
+  const puts = [], next = { ...seen }, byId = new Map(have.map(e => [e.id, e]));
+  for (const { rev = 1, ...f } of feed) {
+    if (!f.id || !f.date || (seen[f.id] || 0) >= rev) continue;
+    const cur = byId.get(f.id);
+    if (isPowerCore(f) && !cur) { // keep the group he already has; only make sure it's a weekly Wednesday
+      const mine = have.filter(isPowerCore);
+      if (mine.length) {
+        if (!mine.some(e => e.active !== false && e.repeat === 'weekly' && netKeyDate(e.date).getDay() === 3 && (!e.until || e.until >= today)))
+          puts.push({ ...mine[0], date: f.date, time: f.time, duration: f.duration, repeat: f.repeat, until: '', active: true });
+        next[f.id] = rev; continue;
+      }
+    }
+    if (cur) puts.push({ ...cur, ...f, notes: cur.notes || f.notes });
+    else if (!seen[f.id] && (f.repeat || f.date >= today)) puts.push({ active: true, createdAt: Date.now(), ...f });
+    next[f.id] = rev;
+  }
+  return { puts, seen: next };
+}
+const NetFeed = {
+  done: false,
+  // Runs after a sync so changes made on another device (edits, deletes) are known first.
+  async run() {
+    if (this.done || !/^https?:$/.test(location.protocol)) return;
+    this.done = true;
+    try {
+      const r = await fetch('/network-events.json', { cache: 'no-store' }); if (!r.ok) throw new Error('No list');
+      const old = Settings.get().netSeen || {}, { puts, seen } = netFeedPlan((await r.json()).events || [], await DB.all('network'), old, dayKey(new Date()));
+      for (const e of puts) await DB.put('network', e);
+      if (JSON.stringify(seen) !== JSON.stringify(old)) Settings.set({ netSeen: seen });
+      if (puts.length) Sync.refresh();
+    } catch { this.done = false; }
+  },
+};
+
 async function renderNetwork(v) {
   currentJob = null; setHeader('Networking', null); tabbar('network'); headerAdd('#/net/new/coffee', 'New 1-on-1');
   const all = await Promise.all((await DB.all('network')).map(npEnsureSeed)), today = dayKey(new Date());
@@ -3855,10 +3923,10 @@ async function renderNetwork(v) {
     <span class="pmeta">${next ? `<span class="pill">${next === today ? 'Today' : 'Next ' + fmtDate(netKeyDate(next))}</span>` : `<span class="sub">${e.active === false ? 'Paused' : 'Past'}</span>`}${e.kind === 'coffee' && e.coffee ? '<span class="pill coffee">☕ Coffee</span>' : ''}</span></span>
     <span class="chev">${I('chev')}</span></a>`;
   const sec = (kind, title) => { const l = withNext.filter(x => x.e.kind === kind).sort((a, b) => (a.next || '9') .localeCompare(b.next || '9') || String(b.e.date).localeCompare(String(a.e.date))); return l.length ? `<div class="section-h">${title}</div><div class="card plist">${l.map(row).join('')}</div>` : ''; };
-  v.innerHTML = `<div class="netadd"><a class="btn ghost" href="#/net/new/group">${I('network')}Group</a><a class="btn ghost" href="#/net/new/appt">${I('refresh')}Recurring</a><a class="btn ghost" href="#/net/new/coffee">${I('coffee')}1-on-1</a></div>
+  v.innerHTML = `<div class="netadd"><a class="btn ghost" href="#/net/new/event">${I('calendar')}Event</a><a class="btn ghost" href="#/net/new/group">${I('network')}Group</a><a class="btn ghost" href="#/net/new/appt">${I('refresh')}Recurring</a><a class="btn ghost" href="#/net/new/coffee">${I('coffee')}1-on-1</a></div>
     ${week.length ? `<div class="section-h">Next 7 days</div>${week.map(({ e, k }) => `<a class="prow card" style="padding:12px 14px;margin-bottom:8px;grid-template-columns:56px 1fr 20px" href="#/net/${e.id}"><span><b>${esc(netKeyDate(k).toLocaleDateString([], { weekday: 'short' }))}</b><span class="sub" style="display:block">${esc(fmtDate(netKeyDate(k)))}</span></span><span class="pmain"><b>${esc(netTitle(e))}</b><span class="sub">${esc([netWhen(e, k), e.location].filter(Boolean).join(' · '))}</span>${(p => p && p.format !== 'No meeting' ? `<span class="sub npwk">Info minute: ${esc(p.theme || npLabel(p))}${p.pres ? ' · 7-min presentation' : ''}</span>` : '')(e.kind === 'group' && npWeekOf(e, k))}</span><span class="chev">${I('chev')}</span></a>`).join('')}` : ''}
-    ${sec('group', 'Networking groups')}${sec('appt', 'Recurring appointments')}${sec('coffee', '1-on-1s')}
-    ${all.length ? `<button class="btn ghost block" id="nw_all" style="margin-top:14px">${I('calendar')}Add all to calendar</button>` : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('network')}</span><p><b>Nothing here yet</b></p><p class="sub">Add a networking group, a recurring appointment or a coffee 1-on-1.</p></div>`}`;
+    ${sec('group', 'Networking groups')}${sec('event', 'Networking events')}${sec('appt', 'Recurring appointments')}${sec('coffee', '1-on-1s')}
+    ${all.length ? `<button class="btn ghost block" id="nw_all" style="margin-top:14px">${I('calendar')}Add all to calendar</button>` : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('network')}</span><p><b>Nothing here yet</b></p><p class="sub">Add a networking event or group, a recurring appointment or a coffee 1-on-1.</p></div>`}`;
   if ($('#nw_all')) $('#nw_all').onclick = () => netToCalendar(all.filter(e => e.active !== false), 'clean-shell-networking.ics');
 }
 
@@ -3866,13 +3934,13 @@ async function renderNetItem(v, id, kind) {
   tabbar(null);
   const isNew = id === 'new';
   const tmrw = new Date(); tmrw.setDate(tmrw.getDate() + 1);
-  const e = isNew ? { id: uid(), createdAt: Date.now(), kind: NET_KINDS[kind] ? kind : 'coffee', date: dayKey(tmrw), time: kind === 'group' ? '07:30' : '09:00', duration: 60, repeat: kind === 'coffee' ? '' : 'weekly', coffee: kind === 'coffee', active: true } : await npEnsureSeed(await DB.get('network', id));
+  const e = isNew ? { id: uid(), createdAt: Date.now(), kind: NET_KINDS[kind] ? kind : 'coffee', date: dayKey(tmrw), time: kind === 'group' ? '07:30' : '09:00', duration: 60, repeat: kind === 'coffee' || kind === 'event' ? '' : 'weekly', coffee: kind === 'coffee', active: true } : await npEnsureSeed(await DB.get('network', id));
   if (!e) { nav('#/network'); return; }
   const draw = () => {
     setHeader(isNew ? 'New ' + NET_KINDS[e.kind].toLowerCase() : netTitle(e), '#/network');
     const f = (k, label, ph = '', type = 'text') => `<label class="f" for="nt_${k}">${label}</label><input class="t" id="nt_${k}" type="${type}" placeholder="${ph}" value="${esc(e[k])}">`;
-    const nameLabel = { group: ['Group name', 'e.g. BNI Chapter, Chamber breakfast'], appt: ['What is it', 'e.g. Weekly check-in with Mike'], coffee: ['Meeting with', 'Name'] }[e.kind];
-    v.innerHTML = `<div class="sizes k3" id="nt_kind">${Object.entries(NET_KINDS).map(([k, n]) => `<button class="${e.kind === k ? 'on' : ''}" data-kind="${k}">${n}</button>`).join('')}</div>
+    const nameLabel = { event: ['Event name', 'e.g. Chamber Business After Hours'], group: ['Group name', 'e.g. BNI Chapter, Chamber breakfast'], appt: ['What is it', 'e.g. Weekly check-in with Mike'], coffee: ['Meeting with', 'Name'] }[e.kind];
+    v.innerHTML = `<div class="sizes" style="grid-template-columns:repeat(4,1fr)" id="nt_kind">${Object.entries(NET_KINDS).map(([k, n]) => `<button class="${e.kind === k ? 'on' : ''}" data-kind="${k}">${n}</button>`).join('')}</div>
     <div class="card"><h2>Details</h2>
       ${f('name', nameLabel[0], nameLabel[1])}
       ${e.kind === 'coffee' ? `<label class="toggle"><span>☕ Coffee meeting</span><input type="checkbox" id="nt_coffee" ${e.coffee ? 'checked' : ''}><i></i></label>` : ''}
@@ -3881,16 +3949,17 @@ async function renderNetItem(v, id, kind) {
         <div><label class="f" for="nt_repeat">Repeats</label><select class="t" id="nt_repeat">${['', 'weekly', 'biweekly', 'monthly', 'nth'].map(r => `<option value="${r}" ${(e.repeat || '') === r ? 'selected' : ''}>${esc(netRepeatLabel({ ...e, repeat: r }))}</option>`).join('')}</select></div></div>
       ${e.repeat ? f('until', 'Ends (optional)', '', 'date') : ''}
       ${f('location', 'Where', e.kind === 'coffee' ? 'Coffee shop or address' : 'Venue or address')}
-      ${f('contact', e.kind === 'group' ? 'Organizer / contact' : 'Phone or email', '')}
+      ${f('contact', e.kind === 'group' || e.kind === 'event' ? 'Organizer / contact' : 'Phone or email', '')}
+      ${e.kind === 'event' ? f('cost', 'Cost', 'e.g. $25 at the door') : ''}
       ${e.kind === 'group' ? `<label class="f" for="nt_members">Members to know</label><textarea class="t" id="nt_members" placeholder="Names, what they do, referral partners…">${esc(e.members)}</textarea>` : ''}
       <label class="f" for="nt_notes">Notes</label><textarea class="t" id="nt_notes" placeholder="${e.kind === 'coffee' ? 'What to talk about, follow-ups…' : 'Dues, agenda, who to follow up with…'}">${esc(e.notes)}</textarea>
       ${!isNew && e.repeat ? `<label class="toggle"><span>Active</span><input type="checkbox" id="nt_active" ${e.active !== false ? 'checked' : ''}><i></i></label>` : ''}
     </div>
     ${!isNew && e.kind === 'group' ? npSummaryHtml(e) : ''}
-    <div class="row" style="margin-top:4px">${e.location ? '<button class="btn ghost" id="nt_dir">Directions</button>' : ''}<button class="btn ghost" id="nt_ics">${I('calendar')}Add to calendar</button></div>
+    <div class="row" style="margin-top:4px">${e.location ? '<button class="btn ghost" id="nt_dir">Directions</button>' : ''}${/^https:\/\//.test(e.url || '') ? `<a class="btn ghost" style="text-align:center;text-decoration:none" href="${esc(e.url)}" target="_blank" rel="noopener">Event page</a>` : ''}<button class="btn ghost" id="nt_ics">${I('calendar')}Add to calendar</button></div>
     ${isNew ? '<button class="btn block" id="nt_save" style="margin-top:12px">Save</button>' : '<button class="btn danger block" id="nt_del" style="margin-top:12px">Delete</button>'}`;
     const read = () => {
-      for (const k of ['name', 'date', 'time', 'location', 'contact', 'until', 'members', 'notes']) { const i = $('#nt_' + k); if (i) e[k] = i.value.trim(); }
+      for (const k of ['name', 'date', 'time', 'location', 'contact', 'until', 'members', 'cost', 'notes']) { const i = $('#nt_' + k); if (i) e[k] = i.value.trim(); }
       e.duration = +$('#nt_duration').value; e.repeat = $('#nt_repeat').value; if (!e.repeat) e.until = '';
       if ($('#nt_coffee')) e.coffee = $('#nt_coffee').checked; if ($('#nt_active')) e.active = $('#nt_active').checked;
     };
@@ -4064,7 +4133,7 @@ const AVAIL = { open: 'Open', some: 'Mostly open', busy: 'Filling up', full: 'Bo
 function confirmAsk(m) { return typeof ask === 'function' ? ask(m) : Promise.resolve(false); }
 
 /*PORTAL-CORE-START*/
-/* Shared customer-facing pages: portal (quotes, signature, deposit, invoice, condition report, membership) and booking. */
+/* Shared customer-facing pages: portal (quotes, signature, deposit, invoice, condition report, membership). */
 const PortalUI = (() => {
   const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $m = n => { n = Math.round((+n || 0) * 100) / 100; return '$' + n.toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
@@ -4107,7 +4176,7 @@ const PortalUI = (() => {
     const iv = job.invoice;
     return `<div class="pcard"><h2>${iv.paid ? 'Paid. Thank you!' : 'Invoice'}</h2><div class="muted">${e([job.vehicle, fmtDay(job.date)].filter(Boolean).join(' · '))}</div>
       <div class="rows">${(iv.items || []).map(it => `<div><span>${e(it.name)}</span><span>${$m(it.amount)}</span></div>`).join('')}
-        ${iv.discount ? `<div><span>Discount</span><span>-${$m(iv.discount)}</span></div>` : ''}${iv.tax ? `<div><span>Tax</span><span>${$m(iv.tax)}</span></div>` : ''}
+        ${iv.discount ? `<div><span>Discount</span><span>-${$m(iv.discount)}</span></div>` : ''}${iv.friend ? `<div><span>New friend discount</span><span>-${$m(iv.friend)}</span></div>` : ''}${iv.credit ? `<div><span>Referral credit</span><span>-${$m(iv.credit)}</span></div>` : ''}${iv.tax ? `<div><span>Tax</span><span>${$m(iv.tax)}</span></div>` : ''}
         ${iv.depositPaid ? `<div><span>Deposit paid</span><span>-${$m(iv.depositPaid)}</span></div>` : ''}
         <div class="big"><span>${iv.paid ? 'Total' : 'Balance due'}</span><span>${$m(iv.paid ? iv.total : iv.balance)}</span></div></div>
       ${!iv.paid && safe(b.payLink) ? `<a class="btn alt" href="${e(safe(b.payLink))}" target="_blank" rel="noopener">Pay ${$m(iv.balance)}</a>` : ''}
@@ -4129,6 +4198,9 @@ const PortalUI = (() => {
       ${next ? `<p>Next detail: ${e(fmtDay(next.date, next.time))}</p>` : ''}</div><div class="pw">
       ${jobs.map(j => (j.quote && (j.quote.options || []).length && !(j.invoice && j.invoice.paid) ? quoteCard(j, b) : '') + (j.invoice ? invoiceCard(j, b) : '') + (j.report ? reportCard(j) : '')).join('')}
       ${doc.membership ? `<div class="pcard"><h2>${e(doc.membership.plan)}</h2><div class="muted">${$m(doc.membership.price)} every ${e(doc.membership.interval)} weeks${doc.membership.next ? ' · next visit around ' + e(fmtDay(doc.membership.next)) : ''}</div>${doc.membership.includes ? `<div class="note">${e(doc.membership.includes)}</div>` : ''}</div>` : ''}
+      ${doc.credit ? `<div class="pcard"><h2>${doc.credit.balance ? 'Your credit: ' + $m(doc.credit.balance) : 'Send a friend, get $50 off'}</h2>
+        ${doc.credit.balance ? `<div class="muted">As of ${e(fmtDay(doc.credit.asOf))}. Covers up to half of a visit.${doc.credit.next ? ' ' + $m(doc.credit.next.amt) + ' expires ' + e(new Date(doc.credit.next.date + 'T12:00:00').toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })) + '.' : ''}</div>` : ''}
+        <div class="note">When a new friend's first detail is $200 or more, they get $25 off and you get $50 credit. At $600 or more, you get $100. Have them give us your name when they book.</div></div>` : ''}
       ${doc.bookUrl ? `<a class="btn line" href="${e(doc.bookUrl)}">Book another detail</a>` : ''}
       <footer><p>${e([b.phone, b.link].filter(Boolean).join(' · '))}</p></footer></div></div>`;
     root.querySelectorAll('[data-job]').forEach(card => {
@@ -4147,52 +4219,7 @@ const PortalUI = (() => {
     });
   }
 
-  function renderBooking(root, cfg, submit) {
-    const b = cfg.business || {}, svcs = cfg.services || [], hours = cfg.hours || { start: '08:00', end: '17:00', days: [1, 2, 3, 4, 5, 6] };
-    const dur = (+cfg.duration || 3) * 60, step = 60, lead = +cfg.leadDays || 1, span = +cfg.maxDays || 21;
-    const st = { svc: 0, size: 'M', date: null, time: null };
-    const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, toT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-    const days = []; for (let i = lead; i < lead + span; i++) { const d = new Date(); d.setDate(d.getDate() + i); const k = lkey(d); if (((hours.days || []).includes(d.getDay()) && !(hours.off || []).includes(k)) || (hours.extra || []).includes(k)) days.push(k); }
-    const slots = date => { const out = [], busy = (cfg.busy || []).filter(x => x.date === date); for (let m = toMin(hours.start); m + dur <= toMin(hours.end); m += step) { const clash = busy.some(x => m < toMin(x.end) && m + dur > toMin(x.start)); out.push({ t: toT(m), ok: !clash }); } return out; };
-    const priceOf = (s, size) => s.prices ? s.prices[size] : s.price;
-    const draw = () => {
-      const s = svcs[st.svc] || {};
-      root.innerHTML = `<div class="pc"><div class="ph"><small>${e(b.name || 'Clean Shell Detailing')}</small><h1>Book a detail</h1><p>We come to you.</p></div><div class="pw">
-        <div class="pcard"><h2>Service</h2><div class="opts">${svcs.map((x, i) => `<button type="button" class="opt ${i === st.svc ? 'on' : ''}" data-svc="${i}"><span class="top"><b>${e(x.name)}</b><span class="price">${priceOf(x, st.size) != null ? (x.prices ? 'from ' : '') + $m(x.prices ? Math.min(...Object.values(x.prices).filter(v => v != null)) : x.price) : ''}</span></span>${x.desc ? `<ul style="list-style:none;padding:0"><li>${e(x.desc)}</li></ul>` : ''}</button>`).join('')}</div>
-          ${s.prices ? `<label>Vehicle size</label><div class="chips">${[['S', 'Small'], ['M', 'Medium'], ['L', 'Large']].map(([k, n]) => `<button type="button" class="chip ${st.size === k ? 'on' : ''}" data-size="${k}">${n}${s.prices[k] != null ? ' · ' + $m(s.prices[k]) : ''}</button>`).join('')}</div>` : ''}</div>
-        <div class="pcard"><h2>Day</h2><div class="days">${days.map(d => { const x = new Date(d + 'T12:00:00'); return `<button type="button" class="day ${d === st.date ? 'on' : ''}" data-day="${d}"><small>${x.toLocaleDateString([], { weekday: 'short' })}</small><b>${x.getDate()}</b></button>`; }).join('')}</div>
-          ${st.date ? `<label>Start time</label><div class="chips">${slots(st.date).map(x => `<button type="button" class="chip ${x.t === st.time ? 'on' : ''}" data-time="${x.t}" ${x.ok ? '' : 'disabled'}>${new Date('2000-01-01T' + x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</button>`).join('')}</div>` : ''}</div>
-        <div class="pcard"><h2>Your details</h2>
-          <label>Vehicle</label><input id="bk_vehicle" placeholder="Year, make, model">
-          <label>Address</label><input id="bk_address" autocomplete="street-address" placeholder="Where should we come?">
-          <label>City</label><input id="bk_city" autocomplete="address-level2">
-          <div class="two"><div><label>Name</label><input id="bk_name" autocomplete="name"></div><div><label>Phone</label><input id="bk_phone" type="tel" autocomplete="tel"></div></div>
-          <label>Email (optional)</label><input id="bk_email" type="email" autocomplete="email">
-          <label>Anything we should know?</label><textarea id="bk_notes" rows="3" placeholder="Pet hair, stains, gate code…"></textarea>
-          <input class="hp" id="bk_website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="button" class="btn" id="bk_go">Request this time</button><div class="err" id="bk_err"></div>
-          <p class="muted" style="margin-top:10px">We'll text to confirm.</p></div>
-        <footer>${e([b.phone, b.link].filter(Boolean).join(' · '))}</footer></div></div>`;
-      const keep = ['vehicle', 'address', 'city', 'name', 'phone', 'email', 'notes'];
-      keep.forEach(k => { const i = root.querySelector('#bk_' + k); if (draw.v && draw.v[k]) i.value = draw.v[k]; i.oninput = () => { draw.v = draw.v || {}; draw.v[k] = i.value; }; });
-      root.querySelectorAll('[data-svc]').forEach(x => x.onclick = () => { st.svc = +x.dataset.svc; draw(); });
-      root.querySelectorAll('[data-size]').forEach(x => x.onclick = () => { st.size = x.dataset.size; draw(); });
-      root.querySelectorAll('[data-day]').forEach(x => x.onclick = () => { st.date = x.dataset.day; st.time = null; draw(); });
-      root.querySelectorAll('[data-time]').forEach(x => x.onclick = () => { st.time = x.dataset.time; draw(); });
-      root.querySelector('#bk_go').onclick = async ev => {
-        const v = Object.fromEntries(keep.map(k => [k, root.querySelector('#bk_' + k).value.trim()])), err = root.querySelector('#bk_err');
-        if (!st.date || !st.time) { err.textContent = 'Pick a day and time.'; return; }
-        if (!v.name || !v.phone) { err.textContent = 'Add your name and phone.'; return; }
-        ev.target.disabled = true; ev.target.textContent = 'Sending…';
-        try {
-          await submit({ ...v, service: s.name, size: s.prices ? st.size : '', date: st.date, time: st.time, website: root.querySelector('#bk_website').value });
-          root.innerHTML = `<div class="pc"><div class="ph"><small>${e(b.name || 'Clean Shell Detailing')}</small><h1>Request sent</h1></div><div class="pw"><div class="pcard done"><span class="ok">✓</span><h2 style="margin-top:14px">Thanks, ${e(v.name.split(' ')[0])}!</h2><p class="muted">${e(s.name)} · ${e(fmtDay(st.date, st.time))}</p><p class="muted">We'll text you shortly to confirm.</p></div></div></div>`;
-        } catch (x) { err.textContent = x.message || 'Could not send. Please try again.'; ev.target.disabled = false; ev.target.textContent = 'Request this time'; }
-      };
-    };
-    draw();
-  }
-  return { render, renderBooking, sigPad };
+  return { render, sigPad };
 })();
 
 /*PORTAL-CORE-END*/
@@ -4278,12 +4305,135 @@ document.addEventListener('visibilitychange', checkSquare);
 window.addEventListener('focus', checkSquare);
 setTimeout(checkSquare, 1500);
 
+/* ---------- Referrals and credit: 1 point = $1 ----------
+   Balances are worked out from paid jobs every time, never stored, so undoing a payment also undoes its points.
+   On a client: referredBy = id of the client who sent them, referredName = the name they typed when booking,
+   creditAdj = [{ id, at, amt, note }] changes made by hand. On a job: friendOff, credit, creditAt. */
+const REWARDS = { start: new Date(2026, 11, 23).getTime(), min: 200, big: 600, pay: 50, payBig: 100, friend: 25, per100: 5, days: 365 };
+const paidOn = j => (j.billing && j.billing.paidAt) || jobDate(j);
+const priceBeforeRewards = j => { const t = jobTotal(j); return Math.max(0, t.sub - t.disc); };
+const isMemberVisit = j => !!j.member && (j.items || []).some(i => / visit$/.test(i.name || ''));
+function paidJobsOf(c, jobs) { return jobs.filter(j => j.customerId === c.id && billStatus(j) === 'paid' && priceBeforeRewards(j) > 0).sort((a, b) => paidOn(a) - paidOn(b)); }
+// What sending this friend is worth: { state: 'waiting' | 'old' | 'low' | 'second' | 'earned', amt, at }
+function referralReward(friend, jobs) {
+  const paid = paidJobsOf(friend, jobs), first = paid[0], m = friend.membership;
+  if (!first) return { state: 'waiting', amt: 0 };
+  if (paidOn(first) < REWARDS.start) return { state: 'old', amt: 0 };
+  const price = priceBeforeRewards(first);
+  if (price >= REWARDS.big) return { state: 'earned', amt: REWARDS.payBig, at: paidOn(first) };
+  if (isMemberVisit(first) || (m && (m.since || 0) <= paidOn(first))) return paid[1] ? { state: 'earned', amt: REWARDS.pay, at: paidOn(paid[1]) } : { state: 'second', amt: 0 };
+  return price >= REWARDS.min ? { state: 'earned', amt: REWARDS.pay, at: paidOn(first) } : { state: 'low', amt: 0 };
+}
+function rewardLedger(c, cs, jobs, now = Date.now()) {
+  const rows = [];
+  for (const f of cs) if (f.referredBy === c.id && f.id !== c.id) { const r = referralReward(f, jobs); if (r.amt) rows.push({ at: r.at, amt: r.amt, kind: 'ref', label: 'Sent ' + (f.name || 'a friend') }); }
+  for (const j of paidJobsOf(c, jobs)) {
+    if (paidOn(j) < REWARDS.start || isMemberVisit(j)) continue;
+    const t = jobTotal(j), amt = Math.floor((t.total - t.tax) * REWARDS.per100 / 100 + 1e-9);
+    if (amt > 0) rows.push({ at: paidOn(j), amt, kind: 'own', label: 'Own detail' });
+  }
+  for (const a of c.creditAdj || []) if (+a.amt) rows.push({ at: a.at, amt: +a.amt, kind: 'adj', label: a.note || (a.amt > 0 ? 'Added by hand' : 'Taken off by hand') });
+  for (const j of jobs) if (j.customerId === c.id) { const u = jobTotal(j).credit; if (u) rows.push({ at: j.creditAt || paidOn(j), amt: -u, kind: 'use', label: billStatus(j) === 'paid' ? 'Used on a detail' : 'Set aside for an unpaid job', jobId: j.id }); }
+  rows.sort((a, b) => a.at - b.at || b.amt - a.amt);
+  // Spend the oldest credit first; anything left after a year is gone.
+  const lots = [];
+  for (const r of rows) {
+    if (r.amt > 0) { lots.push({ left: r.amt, ends: r.at + REWARDS.days * DAY }); continue; }
+    let need = -r.amt;
+    for (const l of lots) { if (l.ends <= r.at || !need) continue; const x = Math.min(l.left, need); l.left -= x; need -= x; }
+  }
+  const live = lots.filter(l => l.left > 0 && l.ends > now), expired = lots.filter(l => l.ends <= now).reduce((a, l) => a + l.left, 0);
+  return { balance: live.reduce((a, l) => a + l.left, 0), next: live[0] || null, expired, rows: rows.reverse() };
+}
+// The most credit this job could use, counting what's already on it.
+function creditRoom(job, balance) { const t = jobTotal(job); return Math.max(0, Math.min(balance + t.credit, Math.floor(priceBeforeRewards(job) / 2))); }
+function canGetFriendOff(c, job, jobs) {
+  return !!c.referredBy && !job.friendOff && !(c.membership && c.membership.active) && priceBeforeRewards(job) >= REWARDS.min
+    && !paidJobsOf(c, jobs).some(j => j.id !== job.id) && !jobs.some(j => j.id !== job.id && j.customerId === c.id && j.friendOff);
+}
+async function fillRewardOffers(job, save, rerender) {
+  if (!job.customerId) return;
+  const [cs, saved] = await Promise.all([DB.all('customers'), DB.all('jobs')]), c = cs.find(x => x.id === job.customerId), box = $('#q_rw');
+  if (!c || !box) return;
+  const jobs = [...saved.filter(j => j.id !== job.id), job], led = rewardLedger(c, cs, jobs), room = creditRoom(job, led.balance), t = jobTotal(job), by = cs.find(x => x.id === c.referredBy);
+  const friend = canGetFriendOff(c, job, jobs), more = room > t.credit;
+  box.innerHTML = (friend ? `<button class="btn ghost block" id="q_fron" style="margin-top:10px">Take ${money(REWARDS.friend)} off, sent by ${esc((by && by.name) || 'a client')}</button><div class="sub" style="margin-top:4px">Skip this if they're using another new-customer offer.</div>` : '')
+    + (more ? `<button class="btn ghost block" id="q_cron" style="margin-top:10px">Use ${money(room)} of their credit</button>` : '')
+    + (more && led.balance + t.credit > room ? `<div class="sub" style="margin-top:4px">They have ${money(led.balance + t.credit)}. Credit covers up to half of a visit.</div>` : '');
+  if ($('#q_fron')) $('#q_fron').onclick = async () => { job.friendOff = true; await save(); rerender(); };
+  if ($('#q_cron')) $('#q_cron').onclick = async () => { job.credit = room; job.creditAt = Date.now(); await save(); rerender(); };
+}
+function whoSentHtml(id, cs, c = {}) {
+  const list = cs.filter(x => x.id !== c.id && x.name && x.referredBy !== (c.id || '-')).sort((a, b) => a.name.localeCompare(b.name));
+  return `<select class="t" id="${id}"><option value="">Nobody picked</option>${list.map(x => `<option value="${esc(x.id)}" ${x.id === c.referredBy ? 'selected' : ''}>${esc(x.name)}${digits(x.phone) ? ' · ' + esc(digits(x.phone).slice(-4)) : ''}</option>`).join('')}</select>`;
+}
+// A name typed on the booking page only links itself when exactly one client has that name.
+function matchReferrer(name, cs, selfId) {
+  const n = String(name || '').trim().toLowerCase().replace(/\s+/g, ' '); if (!n) return null;
+  const hits = cs.filter(x => x.id !== selfId && (x.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === n);
+  return hits.length === 1 ? hits[0] : null;
+}
+const REF_STATE = { waiting: 'No paid detail yet', old: 'Already a client before the program', low: 'First detail was under $200', second: 'Member, earns after the 2nd paid visit' };
+function rewardCardHtml(c, cs, jobs) {
+  const L = rewardLedger(c, cs, jobs), sent = cs.filter(f => f.referredBy === c.id && f.id !== c.id);
+  return `<div class="card" id="rwCard"><h2>Referrals &amp; credit<span class="count">${money(L.balance)} credit</span></h2>
+    ${L.next ? `<div class="sub">${money(L.next.left)} of it expires ${fmtDate(L.next.ends)}</div>` : ''}
+    <label class="f" for="rw_by">Who sent them</label>${whoSentHtml('rw_by', cs, c)}
+    ${c.referredName && !c.referredBy ? `<div class="sub" style="margin-top:6px">They wrote "${esc(c.referredName)}" when they booked. Pick that client here.</div>` : ''}
+    ${sent.length ? `<div class="hsub">Friends they sent</div>${sent.map(f => { const r = referralReward(f, jobs); return `<a class="hist" href="#/customer/${f.id}"><span><b>${esc(f.name || 'Client')}</b><span class="sub">${r.amt ? 'Earned ' + fmtDate(r.at) : REF_STATE[r.state]}</span></span>${r.amt ? `<span class="pill done">+${money(r.amt)}</span>` : ''}</a>`; }).join('')}` : ''}
+    ${L.rows.length ? `<details class="fold"><summary>Credit history</summary>${L.rows.slice(0, 20).map(r => `<div class="kv"><span>${fmtDate(r.at)} · ${esc(r.label)}</span><b>${r.amt > 0 ? '+' : '-'}${money(Math.abs(r.amt))}</b></div>`).join('')}${L.expired ? `<div class="kv"><span>Expired</span><b>-${money(L.expired)}</b></div>` : ''}</details>` : ''}
+    <details class="fold"><summary>Add or remove credit</summary><div class="two"><div><label class="f" for="rw_amt">Amount</label><input class="t" id="rw_amt" inputmode="decimal" placeholder="$"></div><div><label class="f" for="rw_note">Reason</label><input class="t" id="rw_note" placeholder="Optional"></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="rw_sub">Remove</button><button class="btn" id="rw_add">Add</button></div></details></div>`;
+}
+function bindRewardCard(c, cs, jobs, rerender) {
+  $('#rw_by').onchange = async e => { c.referredBy = e.target.value || null; if (c.referredBy && !c.referral) c.referral = 'Friend or family'; await DB.put('customers', c); rerender(); };
+  const adj = async sign => {
+    const n = Math.round((parseFloat($('#rw_amt').value.replace(/[^0-9.]/g, '')) || 0) * 100) / 100; if (!n) { toast('Enter an amount'); return; }
+    if (sign < 0 && n > rewardLedger(c, cs, jobs).balance) { toast('That\'s more than they have'); return; }
+    c.creditAdj = [...(c.creditAdj || []), { id: uid(), at: Date.now(), amt: sign * n, note: $('#rw_note').value.trim() }];
+    await DB.put('customers', c); toast(sign > 0 ? 'Credit added' : 'Credit removed'); rerender();
+  };
+  $('#rw_add').onclick = () => adj(1); $('#rw_sub').onclick = () => adj(-1);
+}
+// Deleting a friend unlinks their jobs, so keep what the client who sent them already earned.
+async function keepReferralCredit(friend, cs, jobs) {
+  const r = referralReward(friend, jobs), by = r.amt && cs.find(x => x.id === friend.referredBy); if (!by) return;
+  by.creditAdj = [...(by.creditAdj || []), { id: uid(), at: r.at, amt: r.amt, note: 'Sent ' + (friend.name || 'a friend') }];
+  await DB.put('customers', by);
+}
+function rewardText(by, friend, amt, balance) {
+  const first = n => (n || '').trim().split(/\s+/)[0];
+  return `Hi ${first(by.name) || 'there'}, thank you for sending ${first(friend.name) || 'your friend'} my way! You earned ${money(amt)} off a future detail.${balance > amt ? ` You have ${money(balance)} in credit now.` : ''} It's good for 12 months and covers up to half of a visit. Just tell me when you want to use it.`;
+}
+function rewardTasks(cs, jobs, now = Date.now()) {
+  const out = [];
+  for (const f of cs) {
+    const by = f.referredBy && f.referredBy !== f.id && cs.find(x => x.id === f.referredBy); if (!by || f.refThankedAt) continue;
+    const r = referralReward(f, jobs); if (!r.amt || now - r.at > 30 * DAY) continue;
+    out.push({ f, by, amt: r.amt, at: r.at });
+  }
+  return out;
+}
+function rewardReport(cs, jobs, from) {
+  const by = {}; let revenue = 0, unused = 0;
+  for (const c of cs) unused += rewardLedger(c, cs, jobs).balance;
+  for (const f of cs) {
+    const s = f.referredBy && f.referredBy !== f.id && cs.find(x => x.id === f.referredBy); if (!s) continue;
+    const mine = paidJobsOf(f, jobs).filter(j => paidOn(j) >= from), r = referralReward(f, jobs), got = r.amt && r.at >= from ? r.amt : 0;
+    if (!mine.length && !got) continue;
+    const x = by[s.id] = by[s.id] || { id: s.id, name: s.name || 'Client', n: 0, sum: 0, earned: 0 }, sum = mine.reduce((a, j) => a + (j.billing.amount ?? jobTotal(j).total), 0);
+    x.n++; x.sum += sum; x.earned += got; revenue += sum;
+  }
+  return { top: Object.values(by).sort((a, b) => b.sum - a.sum), revenue, unused };
+}
+
 // ---- quote options (Good / Better / Best) ----
 function ensureOpts(job) { if (!job.opts) { job.opts = [{ label: optLabelGuess(job.items) || 'Option 1', items: job.items || [], discount: +job.discount || 0 }]; job.optIdx = 0; } }
 function optLabelGuess(items) { const n = (items || [])[0] && items[0].name; return n ? n.replace(/ \((Small|Medium|Large)\)$/, '').replace(/ Package$/, '') : ''; }
 function syncOpt(job) { if (job.opts) { const o = job.opts[job.optIdx || 0]; if (o) { o.items = job.items || []; o.discount = +job.discount || 0; } } }
 function switchOpt(job, i) { syncOpt(job); job.optIdx = i; job.items = job.opts[i].items || []; job.discount = job.opts[i].discount || 0; }
-function optTotal(job, o) { return jobTotal({ items: o.items || [], discount: o.discount || 0 }).total; }
+function optTotal(job, o) { return optTotals(job, o).total; }
+function optTotals(job, o) { return jobTotal({ items: o.items || [], discount: o.discount || 0, friendOff: job.friendOff, credit: job.credit }); }
 
 // ---- deposits ----
 function depositDue(job) {
@@ -4339,13 +4489,13 @@ async function buildPortalDoc(c, imageUrl) {
     if ((j.items || []).length && st !== 'paid' && (j.quoteSentAt || j.approval)) {
       if (j.opts) syncOpt(j);
       const opts = j.opts && j.opts.length > 1 ? j.opts : [{ label: j.opts ? j.opts[0].label : 'Quote', items: j.items, discount: j.discount }];
-      d.quote = { options: opts.map(o => ({ label: o.label, items: (o.items || []).map(i => ({ name: i.name })), discount: +o.discount || 0, total: optTotal(j, o) })), pick: j.optIdx || 0,
+      d.quote = { options: opts.map(o => ({ label: o.label, items: (o.items || []).map(i => ({ name: i.name })), discount: (t => t.disc + t.friend + t.credit)(optTotals(j, o)), total: optTotal(j, o) })), pick: j.optIdx || 0,
         approved: j.approval ? { at: j.approval.at, option: j.approval.option, name: j.approval.name } : null,
         deposit: depositDue(j) ? { amount: depositPaid(j) || depositDue(j), pct: j.depositAmt == null ? (s.depositPct ?? 25) : null, paid: !!depositPaid(j) } : null };
     }
     if (st === 'invoiced' || st === 'paid') {
       const t = jobTotal(j);
-      d.invoice = { items: (j.items || []).map(i => ({ name: i.name, amount: (+i.price || 0) * (+i.qty || 1) })), discount: t.disc, tax: t.tax, total: t.total, depositPaid: depositPaid(j), balance: balanceDue(j), paid: st === 'paid' };
+      d.invoice = { items: (j.items || []).map(i => ({ name: i.name, amount: (+i.price || 0) * (+i.qty || 1) })), discount: t.disc, friend: t.friend, credit: t.credit, tax: t.tax, total: t.total, depositPaid: depositPaid(j), balance: balanceDue(j), paid: st === 'paid' };
     }
     if (j.reportShared) {
       const media = await DB.byJob(j.id);
@@ -4362,6 +4512,7 @@ async function buildPortalDoc(c, imageUrl) {
     customer: { name: c.name, first: (c.name || '').split(/\s+/)[0] },
     jobs: out,
     membership: plan ? { plan: plan.name + (c.membership.option ? ' · ' + c.membership.option : ''), price: c.membership.price ?? plan.price, interval: plan.weeks, includes: plan.includes, next: (() => { const n = nextDue(c, jobs); return n ? dayKey(new Date(n)) : null; })() } : null,
+    credit: await (async () => { const L = rewardLedger(c, await DB.all('customers'), await DB.all('jobs')); return { balance: L.balance, asOf: dayKey(new Date()), next: L.next ? { amt: L.next.left, date: dayKey(new Date(L.next.ends)) } : null }; })(),
     bookUrl: Server.on() ? bookUrl() : (Server.available ? '' : '#'),
   };
 }
@@ -4488,8 +4639,9 @@ function computeFollowups(jobs) {
   for (const j of jobs) { const key = j.customerId || digits(j.phone); if (!key) continue; if (j.status === 'Done') { const l = latest.get(key); if (!l || jobDate(j) > jobDate(l)) latest.set(key, j); } else if (j.date && jobDate(j) >= now - DAY) upcoming.add(key); }
   for (const j of jobs) {
     if (!digits(j.phone) || digits(j.phone).length !== 10) continue;
-    const st = billStatus(j);
+    const st = billStatus(j), old = isOldJob(j);
     for (const r of rules) {
+      if (old && r.trigger !== 'lapsed') continue; // no quote, payment or review texts for old jobs that were cleared
       const span = (+r.amount || 0) * (FU_UNITS[r.unit] || DAY), shift = (t, sign) => r.unit === 'hours' ? t + sign * span : atHour(t + sign * span, r.hour);
       let t = null;
       if (r.trigger === 'before') { if (j.date && j.time && ['Scheduled', 'On the way'].includes(j.status)) { t = r.unit === 'hours' ? jobStart(j).getTime() - span : atHour(new Date(j.date + 'T12:00:00').getTime() - span, r.hour ?? 9); if (t <= now - 3600000) t = null; } }
@@ -4545,7 +4697,7 @@ function followupsDueHtml(items) {
 const Requests = {
   get() { try { return JSON.parse(localStorage.getItem('cs_requests') || '[]'); } catch { return []; } },
   set(r) { try { localStorage.setItem('cs_requests', JSON.stringify(r)); } catch {} setTimeout(updateJobsBadge, 0); },
-  newCount() { return this.get().filter(r => r.type === 'quote' && !r.seen).length; },
+  newCount() { return this.get().filter(r => (r.type === 'quote' && !r.seen) || r.type === 'booking').length; },
 };
 function updateJobsBadge() {
   const a = document.querySelector('#tabs [data-tab="jobs"]'); if (!a) return;
@@ -4556,6 +4708,7 @@ function updateJobsBadge() {
 }
 async function pollInbox() {
   if (!Server.on() || document.hidden) return;
+  BookDecisions.send();
   let evs; try { evs = (await Server.api('portal-inbox')).events || []; } catch { return; }
   if (!evs.length) return;
   const reqs = Requests.get(), done = [];
@@ -4577,20 +4730,17 @@ async function pollInbox() {
 }
 setInterval(pollInbox, 30000);
 document.addEventListener('visibilitychange', pollInbox);
-function requestsHtml() {
-  const r = Requests.get(); if (!r.length) return '';
-  return `<div class="section-h">Requests</div><div class="group">${r.map(x => x.type === 'quote' ? quoteReqHtml(x) : x.type === 'booking'
-    ? `<div class="lrow"><span class="lmain"><b>${esc(x.name)}</b><span class="sub">${esc([x.service, x.size && SIZES_V[x.size], x.vehicle].filter(Boolean).join(' · '))}</span><span class="sub">${esc(new Date(x.date + 'T' + (x.time || '12:00')).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}${x.city ? ' · ' + esc(x.city) : ''}</span></span>
-      <span class="lside" style="flex-direction:row;gap:6px"><button class="chip" data-rqx="${esc(x.id)}">Dismiss</button><button class="chip on" data-rqok="${esc(x.id)}">Book</button></span></div>`
-    : `<div class="lrow"><span class="lmain"><b>Note from customer</b><span class="sub">${esc(x.text)}</span></span><span class="lside"><button class="chip" data-rqx="${esc(x.id)}">Done</button></span></div>`).join('')}</div>`;
+// End of the promised arrival window. Only counts while the job is still at the time that was booked.
+const arriveTo = j => j.arrive && j.arrive.from === j.time ? j.arrive.to : '';
+// "8 to 9 AM"
+function fmtWindow(a, b) {
+  const t = k => { const [h, m] = k.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : ''); }, half = k => +k.slice(0, 2) < 12 ? 'AM' : 'PM';
+  return !a ? '' : !b ? t(a) + ' ' + half(a) : `${t(a)}${half(a) !== half(b) ? ' ' + half(a) : ''} to ${t(b)} ${half(b)}`;
 }
-function quoteReqHtml(x) {
-  const line = [x.service, x.vehicle].filter(Boolean).join(' · '), line2 = [x.town, x.days && x.days.length && 'Prefers ' + x.days.join(', '), x.extraDirt && 'Pet hair / stains / odor'].filter(Boolean).join(' · ');
-  const when = x.at ? fmtAgo(x.at) : '', n = (x.photos || []).length;
-  return `<div class="lrow" style="flex-wrap:wrap"><a class="lmain" href="#/request/${esc(x.id)}" style="color:inherit;text-decoration:none;flex-basis:100%"><b>${x.seen ? '' : '<span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:#FF7A6E;margin-right:6px;vertical-align:middle"></span>'}Quote request: ${esc(x.name)}</b><span class="sub">${esc(line)}</span><span class="sub">${esc(line2)}</span>${x.notes ? `<span class="sub">${esc(x.notes)}</span>` : ''}
-    <span class="sub" style="color:var(--sky)">${esc([when, n && n + ' photo' + (n > 1 ? 's' : ''), 'Tap to see everything'].filter(Boolean).join(' · '))}</span></a>
-    <span class="lside" style="flex-direction:row;gap:6px;margin:6px 0 2px auto"><button class="chip" data-rqx="${esc(x.id)}">Dismiss</button><a class="chip" href="tel:${esc(x.phone)}">Call</a><a class="chip on" href="${esc(quoteReqSms(x))}">Text</a><a class="chip on" href="#/request/${esc(x.id)}">Open</a></span></div>`;
-}
+const fmtReqDay = (x, o) => new Date(x.date + 'T12:00:00').toLocaleDateString([], o || { weekday: 'long', month: 'short', day: 'numeric' });
+const reqTrim = x => x.trim ? { S: 'Minimal', M: 'Moderate', L: 'Extensive' }[x.trim] + ' trim' : '';
+// A lead's booking request, while it still needs a yes or no.
+const bookingToApprove = l => l.kind === 'booking' && l.reqId ? Requests.get().find(r => r.id === l.reqId && r.type === 'booking') : null;
 function quoteReqSms(x) { return 'sms:' + x.phone + '?&body=' + encodeURIComponent(`Hi ${(x.name || '').split(' ')[0]}, it's Jax with Clean Shell Detailing. Thanks for the quote request on your ${x.vehicle || 'vehicle'}!`); }
 function fmtAgo(t) {
   const m = Math.round((Date.now() - t) / 60000);
@@ -4600,64 +4750,90 @@ function fmtAgo(t) {
 function fieldLabel(k) { const t = String(k).replace(/[_\-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
 function initials(n) { const w = String(n || '').replace(/\([^)]*\)/g, ' ').split(/\s+/).map(x => x.replace(/[^A-Za-z]/g, '')).filter(Boolean); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
 function fmtPhone(p) { const d = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(p || ''); }
-function renderRequest(v, id) {
+async function renderRequest(v, id, retried) {
   const x = Requests.get().find(r => r.id === id);
-  if (!x) { setHeader('Request', '#/'); v.innerHTML = '<div class="card"><div class="sub">This request was dismissed or is no longer here.</div></div>'; return; }
-  setHeader(x.type === 'quote' ? 'Quote request' : 'Request', '#/');
+  // Opened from a notification before this phone picked the request up: fetch it, then look again.
+  if (!x && !retried && Server.on()) { setHeader('Request', '#/'); v.innerHTML = '<div class="card"><div class="sub">Loading…</div></div>'; await pollInbox(); if (ROUTE_IS('#/request/' + id)) renderRequest(v, id, true); return; }
+  if (!x) { setHeader('Request', '#/'); v.innerHTML = '<div class="card"><div class="sub">This request was already handled, or it was dismissed.</div></div>'; return; }
+  setHeader(x.type === 'quote' ? 'Quote request' : x.type === 'booking' ? 'Booking request' : 'Request', '#/');
   if (!x.seen) { x.seen = Date.now(); Requests.set(Requests.get().map(r => r.id === x.id ? { ...r, seen: x.seen } : r)); }
   const row = (label, val, html) => val || html ? `<div class="hist" style="align-items:flex-start;gap:14px"><span class="sub" style="flex:none;min-width:96px">${esc(label)}</span><span style="text-align:right;white-space:pre-wrap;word-break:break-word">${html || esc(val)}</span></div>` : '';
   const when = x.at ? new Date(x.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const extra = x.extraDirt ? 'Yes, pet hair / stains / odor' : x.extraRaw && !/^(no|)$/i.test(x.extraRaw) ? x.extraRaw : x.type === 'quote' ? 'No' : '';
-  const photos = x.photos || [];
-  v.innerHTML = `<div class="card"><h2 style="margin-bottom:2px">${esc(x.name || 'Customer')}</h2><div class="sub">${esc(when)}${x.at ? ' · ' + esc(fmtAgo(x.at)) : ''}</div>
+  const photos = x.photos || [], isBk = x.type === 'booking';
+  const sameDay = isBk ? (await DB.all('jobs')).filter(j => j.date === x.date).sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''))) : [];
+  const decide = isBk ? `<div class="card" id="rq_decide"><h2>${esc(fmtReqDay(x))}</h2><div style="font-size:20px;font-weight:700;margin:2px 0 8px">Arrive ${esc(fmtWindow(x.time, x.timeEnd))}</div>
+      ${(x.items || []).map(i => row(i.name, money(i.price))).join('') || row('Service', x.service)}${x.total ? row('Total', '', `<b>${money(x.total)}</b>`) : ''}${x.mins ? row('Time blocked', x.mins / 60 + ' hr') : ''}
+      ${x.offer ? `<div class="sub" style="margin-top:8px"><b>New Year offer:</b> they want 6 months of monthly visits. This price is only good with that.</div>` : ''}
+      ${row('Also that day', sameDay.map(j => [j.time ? fmtTime(jobStart(j)) + '–' + fmtTime(jobEnd(j)) : 'Any time', j.customer].filter(Boolean).join(' ')).join('\n') || 'Nothing else')}
+      <button class="btn block" id="rq_ok" style="margin-top:12px">Approve booking</button>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="rq_other">Offer another time</button><button class="btn ghost" id="rq_no">Decline</button></div>
+      <div class="sub" style="margin-top:8px">Each one opens a text to ${esc((x.name || 'them').split(' ')[0])} for you to send. This time stays held until you decide.</div></div>` : '';
+  if (!ROUTE_IS('#/request/' + id)) return;
+  v.innerHTML = decide + `<div class="card"><h2 style="margin-bottom:2px">${esc(x.name || 'Customer')}</h2><div class="sub">${esc(when)}${x.at ? ' · ' + esc(fmtAgo(x.at)) : ''}</div>
       <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">${x.phone ? `<a class="btn" style="text-decoration:none" href="${esc(quoteReqSms(x))}">Text</a><a class="btn ghost" style="text-decoration:none" href="tel:${esc(x.phone)}">Call</a>` : ''}${x.email ? `<a class="btn ghost" style="text-decoration:none" href="mailto:${esc(x.email)}">Email</a>` : ''}</div></div>
     <div class="card"><h2>Contact</h2>
       ${row('Phone', '', x.phone ? `<a href="tel:${esc(x.phone)}">${esc(fmtPhone(x.phone))}</a>` : '')}
       ${row('Email', '', x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : '')}
       ${row('Town', x.town || x.city)}${row('Address', x.address)}</div>
     <div class="card"><h2>What they want</h2>
-      ${row('Vehicle', x.vehicle)}${row('Size', x.size && (typeof SIZES_V !== 'undefined' ? SIZES_V[x.size] : x.size))}${row('Service', x.service)}
-      ${row('Extra dirty', extra)}${row('Best days', (x.days || []).join(', '))}
-      ${x.date ? row('Asked for', new Date(x.date + 'T' + (x.time || '12:00')).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}
+      ${row('Vehicle', x.vehicle)}${row('Size', x.size && (typeof SIZES_V !== 'undefined' ? SIZES_V[x.size] : x.size))}${row('Service', isBk ? '' : x.service)}${row('Trim', reqTrim(x))}
+      ${row('Extra dirty', isBk && x.dirty ? 'Yes, pet hair / stains / heavy dirt' : extra)}${row('Heard about you', [x.heard, x.heardNote].filter(Boolean).join(': '))}${row('Sent by', x.referredBy)}${row('Spigot and power', { yes: 'Yes', unsure: 'Not sure' }[x.utilities])}${row('Best days', (x.days || []).join(', '))}
       ${(x.fields || []).map(f => row(fieldLabel(f.k), f.v)).join('')}</div>
     <div class="card"><h2>Their message</h2><div style="white-space:pre-wrap;word-break:break-word;line-height:1.45">${x.notes || x.text ? esc(x.notes || x.text) : '<span class="sub">No message.</span>'}</div></div>
     ${photos.length || x.photosSkipped ? `<div class="card"><h2>Photos<span class="count">${photos.length}</span></h2>
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${photos.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block"></a>`).join('')}</div>
       ${x.photosSkipped ? `<div class="sub" style="margin-top:8px">${x.photosSkipped} more photo${x.photosSkipped > 1 ? 's were' : ' was'} too large or not a JPG/PNG/WebP, so it couldn't be saved. Ask them to text it.</div>` : ''}</div>` : ''}
     ${x.page ? `<div class="card"><h2>Sent from</h2><div class="sub" style="word-break:break-all">${esc(x.page)}</div></div>` : ''}
-    <div class="row" style="margin:6px 0 24px"><button class="btn ghost" id="rq_dismiss">Dismiss request</button></div>`;
+    ${isBk ? '' : '<div class="row" style="margin:6px 0 24px"><button class="btn ghost" id="rq_dismiss">Dismiss request</button></div>'}`;
+  if (isBk) { $('#rq_ok').onclick = e => { e.target.disabled = true; acceptBooking(x); }; $('#rq_other').onclick = () => declineBooking(x, true); $('#rq_no').onclick = () => declineBooking(x, false); return; }
   $('#rq_dismiss').onclick = () => { Requests.set(Requests.get().filter(r => r.id !== x.id)); nav('#/'); };
 }
+// Tells the server what was decided, so the booking page frees or keeps that time. Saved until it goes through.
+const BookDecisions = {
+  get() { try { return JSON.parse(localStorage.getItem('cs_bkdecide') || '[]'); } catch { return []; } },
+  set(l) { try { localStorage.setItem('cs_bkdecide', JSON.stringify(l)); } catch {} },
+  add(d) { this.set([...this.get(), d]); return this.send(); },
+  async send() { if (!Server.on()) return; for (const d of this.get()) { try { await Server.api('booking-decide', { method: 'POST', body: JSON.stringify(d) }); this.set(this.get().filter(x => x.id !== d.id)); } catch { return; } } },
+};
 async function acceptBooking(x) {
-  const cat = Catalog.get(), svc = cat.find(c => c.name === x.service), size = x.size || 'M';
-  const job = { id: uid(), createdAt: Date.now(), status: 'Scheduled', date: x.date, time: x.time || '09:00', duration: 3, size, customer: x.name, phone: x.phone, email: x.email || '', vehicle: x.vehicle || '', address: x.address || '', city: x.city || '', notes: x.notes || '', services: x.service || '', source: 'online booking',
-    items: svc ? [{ svc: svc.id, name: svc.prices ? `${svc.name} (${SIZES_V[size]})` : svc.name, price: svc.prices ? svc.prices[size] ?? 0 : svc.price ?? 0, qty: 1 }] : [] };
-  if (job.items.length) job.billing = { status: 'quote' };
-  await DB.put('jobs', job); await linkCustomer(job);
+  if (!Requests.get().some(r => r.id === x.id)) return; // already decided (double tap, or on another phone)
   Requests.set(Requests.get().filter(r => r.id !== x.id));
-  queueFollowupSync(); queueBookingPublish();
+  const cat = Catalog.get(), size = x.size || 'M', first = (x.name || '').trim().split(/\s+/)[0] || 'there';
+  const items = (x.items || [{ name: x.service, price: 0 }]).map(i => { const svc = cat.find(c => c.name === i.name); return { svc: svc ? svc.id : null, name: i.name + (i.sized ? ` (${SIZES_V[size]})` : i.trim ? ` (${reqTrim(x)})` : ''), price: i.price, qty: 1 }; });
+  const notes = [x.notes, x.heardNote && 'Heard about us: ' + x.heardNote, x.dirty && 'Pet hair, stains or heavy dirt (said it can add to the price)', x.utilities === 'unsure' && 'Not sure about the spigot and power outlet', x.offer && 'New Year offer: price needs 6 months of monthly visits'].filter(Boolean).join(' · ');
+  const job = { id: uid(), createdAt: Date.now(), status: 'Scheduled', date: x.date, time: x.time || '09:00', arrive: x.timeEnd ? { from: x.time, to: x.timeEnd } : null, duration: x.mins ? x.mins / 60 : 3, size, customer: x.name, phone: x.phone, email: x.email || '', vehicle: x.vehicle || '', address: x.address || '', city: x.city || '', notes, services: x.service || '', source: 'online booking', items, billing: { status: 'quote' } };
+  await DB.put('jobs', job); const c = await linkCustomer(job);
+  if (c && x.referredBy && !c.referredBy) {
+    const by = matchReferrer(x.referredBy, await DB.all('customers'), c.id);
+    c.referredName = x.referredBy; if (by) c.referredBy = by.id;
+    if (!c.referral || c.referral === 'Online booking') c.referral = 'Friend or family';
+    await DB.put('customers', c);
+  }
+  if (c && x.heard && (!c.referral || c.referral === 'Online booking')) { c.referral = x.heard; await DB.put('customers', c); }
+  if (c && x.offer) { c.offer = { ...(c.offer || {}), kind: x.offer, status: 'yes', at: Date.now() }; await DB.put('customers', c); }
+  BookDecisions.add({ id: x.id, status: 'approved', jobId: job.id }); queueFollowupSync();
   nav('#/job/' + job.id);
-  setTimeout(() => openComposer(job, 'confirm'), 400);
+  setTimeout(() => openComposer(job, 'confirm', `Hi ${first}, it's Jax with Clean Shell Detailing. You're booked for ${fmtReqDay(x)}. I'll arrive between ${fmtWindow(x.time, x.timeEnd).replace(' to ', ' and ')} for your ${x.service}${x.total ? ', ' + money(x.total) : ''}. I'll text when I'm on the way.`), 400);
+}
+async function declineBooking(x, other) {
+  if (!(await confirmAsk(other ? `Free up ${fmtReqDay(x)} and text ${x.name} about another time?` : `Decline ${x.name}'s booking and free up that time?`))) return;
+  const lead = Leads.get().find(l => l.reqId === x.id), first = (x.name || '').trim().split(/\s+/)[0] || 'there';
+  if (lead) Leads.stage(lead.id, other ? 'contacted' : 'lost'); else Leads.add({ ...leadFromRequest(x), stage: other ? 'contacted' : 'lost' });
+  Requests.set(Requests.get().filter(r => r.id !== x.id)); BookDecisions.add({ id: x.id, status: 'declined' });
+  nav('#/');
+  const when = `${fmtReqDay(x)}, ${fmtWindow(x.time, x.timeEnd)}`;
+  setTimeout(() => openComposer({ customer: x.name, phone: x.phone, vehicle: x.vehicle }, 'confirm', other ? `Hi ${first}, it's Jax with Clean Shell Detailing. Thanks for booking your ${x.vehicle}! ${when} doesn't work on my end. Would another day or time work for you?` : `Hi ${first}, it's Jax with Clean Shell Detailing. Thanks for reaching out about your ${x.vehicle}. I'm not able to take this one on, sorry about that.`), 400);
 }
 
 // ---- online booking config ----
+// The server reads these from the synced settings (bookingConfig in netlify/functions/_booking.mjs, which has the same defaults).
 const BookCfg = {
-  get() { const w = Work.get(); return { on: false, lead: 1, max: 21, duration: 3, services: null, ...(Settings.get().booking || {}), start: w.start, end: w.end, days: w.days, offDates: w.off, extraDates: w.extra }; },
-  set(p) { const { start, end, days, offDates, extraDates, ...rest } = p; Settings.set({ booking: { ...(Settings.get().booking || {}), ...rest } }); queueBookingPublish(); },
+  get() { const b = Settings.get().booking || {}; return { on: b.on !== false, bookDays: b.bookDays || [0, 3, 5], windows: b.windows && b.windows.length ? b.windows : [{ start: '08:00', end: '09:00' }, { start: '12:00', end: '13:00' }, { start: '16:00', end: '17:00' }] }; },
+  set(p) { Settings.set({ booking: { ...(Settings.get().booking || {}), ...p } }); },
 };
-let bkTimer = null;
-function queueBookingPublish() { clearTimeout(bkTimer); bkTimer = setTimeout(publishBooking, 2000); }
-async function publishBooking() {
-  const cfg = BookCfg.get(); if (!Server.on() || !cfg.on) return;
-  const cat = Catalog.get(), chosen = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id);
-  const today = dayKey(new Date()), until = dayKey(new Date(Date.now() + (cfg.max + 2) * DAY));
-  const busy = (await DB.all('jobs')).filter(j => j.date >= today && j.date <= until && j.time && j.status !== 'Done').map(j => ({ date: j.date, start: j.time, end: toLocalInput(jobEnd(j)).slice(11, 16) }));
-  const b = Biz.get();
-  try { await Server.api('portal-publish', { method: 'POST', body: JSON.stringify({ booking: { business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link }, services: cat.filter(c => chosen.includes(c.id)).map(c => ({ name: c.name, prices: c.prices, price: c.price })), hours: { start: cfg.start, end: cfg.end, days: cfg.days, off: cfg.offDates, extra: cfg.extraDates }, busy, leadDays: cfg.lead, maxDays: cfg.max, duration: cfg.duration } }) }); } catch {}
-}
 function onlineSettingsHtml() {
-  const s = Settings.get(), cfg = BookCfg.get(), fu = { ...FU_DEFAULT, ...(s.fu || {}) }, plans = Plans.get(), cat = Catalog.get();
-  const chosen = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id);
+  const s = Settings.get(), cfg = BookCfg.get(), fu = { ...FU_DEFAULT, ...(s.fu || {}) }, plans = Plans.get();
   const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   return `<div class="card"><h2>Deposits</h2>
       <div class="two"><div><label class="f" for="dp_pct">Deposit %</label><input class="t" id="dp_pct" inputmode="decimal" value="${esc(s.depositPct ?? 25)}"></div><div><label class="f" for="dp_min">On jobs over</label><input class="t" id="dp_min" inputmode="decimal" value="${esc(s.depositMin ?? 300)}"></div></div></div>
@@ -4667,10 +4843,12 @@ function onlineSettingsHtml() {
       ${Sms.on() ? '' : '<div class="sub" style="margin-top:8px">Due follow-ups show on Jobs for one-tap sending until business texting is on.</div>'}</div>
     <div class="card"><h2>Online booking</h2>
       <label class="toggle"><span>Accept booking requests</span><input type="checkbox" id="bk_on" ${cfg.on ? 'checked' : ''}><i></i></label>
-      <div class="sub" style="margin-top:6px">Open on your work week (${(w => w.days.map(d => WEEKDAYS[d]).join(', ') + ' · ' + fmtTime(new Date('2000-01-01T' + w.start)) + '–' + fmtTime(new Date('2000-01-01T' + w.end)))(Work.get())}). Change it on the Schedule tab.</div>
-      <label class="f">Bookable services</label><div class="etas" style="margin-top:0">${cat.map(c => `<button class="chip ${chosen.includes(c.id) ? 'on' : ''}" data-bksvc="${c.id}">${esc(c.name)}</button>`).join('')}</div>
-      ${Server.on() ? `<div class="linkrow"><span>${esc(bookUrl())}</span><button class="chip" id="bk_copy">Copy</button></div>` : ''}
-      <button class="btn ghost block" id="bk_prev" style="margin-top:12px">Preview booking page</button></div>
+      <label class="f">Days people can book</label><div class="sizes wk7">${WEEKDAYS.map((d, i) => `<button class="${cfg.bookDays.includes(i) ? 'on' : ''}" data-bkday="${i}">${d}</button>`).join('')}</div>
+      <label class="f">Arrival windows</label>${cfg.windows.map((w, i) => `<div class="plopt" style="grid-template-columns:1fr 1fr auto"><input class="t" type="time" data-bkw="${i}:start" value="${esc(w.start)}" aria-label="Window start"><input class="t" type="time" data-bkw="${i}:end" value="${esc(w.end)}" aria-label="Window end">${cfg.windows.length > 1 ? `<button class="x" data-bkwdel="${i}" aria-label="Remove window">${I('x')}</button>` : '<span></span>'}</div>`).join('')}
+      <button class="chip" id="bk_wadd" style="margin-top:8px">+ Add window</button>
+      <div class="sub" style="margin-top:10px">Times already taken by a job, a networking event or a request waiting on you don't show. Mark a day off on the Schedule tab to close it. Each request needs your OK.</div>
+      ${Server.on() ? `<div class="linkrow"><span>${esc(bookUrl())}</span><button class="chip" id="bk_copy">Copy</button></div>
+      <a class="btn ghost block" style="text-decoration:none;margin-top:12px" href="${esc(bookUrl())}" target="_blank" rel="noopener">Open the booking page</a>` : ''}</div>
     <div class="card"><h2>Website gallery</h2>
       <div class="sub">Jobs you publish from Close out (Your website) show up in a Recent work gallery. Add it to your website once: in Squarespace, edit the page, tap <b>+</b>, pick <b>Code</b>, and paste the code below.</div>
       ${Server.on() ? `<div class="linkrow" style="margin-top:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(webEmbedCode())}</span><button class="chip" id="wg_copy">Copy code</button></div>
@@ -4692,18 +4870,13 @@ function bindOnlineSettings(v) {
   v.querySelectorAll('[data-fuedit]').forEach(b => b.onclick = () => followUpSheet(b.dataset.fuedit, () => render()));
   $('#fu_add').onclick = () => followUpSheet(null, () => render());
   $('#bk_on').onchange = e => BookCfg.set({ on: e.target.checked });
-  v.querySelectorAll('[data-bksvc]').forEach(b => b.onclick = () => { const cat = Catalog.get(), cfg = BookCfg.get(), cur = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id), id = b.dataset.bksvc; BookCfg.set({ services: cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id] }); b.classList.toggle('on'); });
+  v.querySelectorAll('[data-bkday]').forEach(b => b.onclick = () => { const d = +b.dataset.bkday, cur = BookCfg.get().bookDays; BookCfg.set({ bookDays: cur.includes(d) ? cur.filter(x => x !== d) : [...cur, d].sort() }); b.classList.toggle('on'); });
+  v.querySelectorAll('[data-bkw]').forEach(i => i.onchange = () => { const [n, k] = i.dataset.bkw.split(':'), ws = BookCfg.get().windows.map(w => ({ ...w })); ws[+n][k] = i.value; if (!(ws[+n].end > ws[+n].start)) { toast('The window has to end after it starts'); i.value = BookCfg.get().windows[+n][k]; return; } BookCfg.set({ windows: ws }); });
+  v.querySelectorAll('[data-bkwdel]').forEach(b => b.onclick = () => { BookCfg.set({ windows: BookCfg.get().windows.filter((_, i) => i !== +b.dataset.bkwdel) }); render(); });
+  $('#bk_wadd').onclick = () => { BookCfg.set({ windows: [...BookCfg.get().windows, { start: '14:00', end: '15:00' }] }); render(); };
   if ($('#bk_copy')) $('#bk_copy').onclick = () => Platform.copy(bookUrl());
   if ($('#wg_copy')) $('#wg_copy').onclick = () => Platform.copy(webEmbedCode());
   if ($('#wg_link')) $('#wg_link').onclick = () => Platform.copy(webGalleryUrl());
-  $('#bk_prev').onclick = async () => {
-    const cfg = BookCfg.get(), cat = Catalog.get(), chosen = cfg.services || cat.filter(c => c.prices || c.price != null).map(c => c.id), b = Biz.get();
-    let box = $('#portalPrev'); if (!box) { box = document.createElement('div'); box.id = 'portalPrev'; document.body.appendChild(box); }
-    box.innerHTML = `<div class="pp-bar"><span>Booking page</span><button class="x" id="pp_x" aria-label="Close">${I('x')}</button></div><div class="pp-body" id="ppBody"></div>`; box.classList.add('on');
-    $('#pp_x').onclick = () => box.classList.remove('on');
-    PortalUI.renderBooking($('#ppBody'), { business: { name: 'Clean Shell Detailing', phone: b.phone, link: b.link }, services: cat.filter(c => chosen.includes(c.id)).map(c => ({ name: c.name, prices: c.prices, price: c.price })), hours: { start: cfg.start, end: cfg.end, days: cfg.days, off: cfg.offDates, extra: cfg.extraDates }, busy: [], leadDays: cfg.lead, maxDays: cfg.max, duration: cfg.duration },
-      async d => { if (Server.on()) return; const r = Requests.get(); r.unshift({ id: uid(), at: Date.now(), type: 'booking', ...d }); Requests.set(r); });
-  };
   const plans = Plans.get();
   v.querySelectorAll('[data-pn]').forEach(i => i.onchange = () => { plans[+i.dataset.pn].name = i.value.trim(); Plans.set(plans); });
   const optsOf = n => { const p = plans[n]; if (!Array.isArray(p.options) || !p.options.length) p.options = planOpts(p).map(o => ({ ...o })); return p.options; };
@@ -4906,7 +5079,16 @@ const STAGES = [
 ];
 const STATUS_IDX = { 'Scheduled': 0, 'On the way': 1, 'Arrived': 2, 'In progress': 3, 'Done': 4 };
 // 0-5 = the step the job is on, 6 = complete. Jobs saved before steps existed get theirs from status and payment.
-function stageIdx(j) {
+function stageIdx(j) { return isOldJob(j) ? 6 : workStage(j); }
+// Fresh start (Jax, Dec 23 2026): jobs dated before this day that were never finished in the CRM don't need closing out.
+// They stay in the client's history with status and payment untouched. Reopening one, or moving it to a new date, brings it back.
+const FRESH_START = { day: '2026-12-23', at: Date.UTC(2026, 11, 23, 21, 35) };
+function isOldJob(j) {
+  if (j.reopenedAt || (j.createdAt || 0) >= FRESH_START.at || workStage(j) >= 6) return false;
+  return j.date ? j.date < FRESH_START.day : !!j.createdAt && workStage(j) >= 4;
+}
+// The step a job really reached, even if it's an old job that was cleared.
+function workStage(j) {
   if (j.stage === 'complete') return 6;
   const s = j.stage ? STAGES.findIndex(x => x.k === j.stage) : -1;
   let f = STATUS_IDX[j.status] ?? 0;
@@ -4922,7 +5104,8 @@ async function setStage(job, i) {
   await DB.put('jobs', job);
 }
 function stagePill(j) {
-  const i = stageIdx(j), unpaid = i >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
+  const i = stageIdx(j), unpaid = workStage(j) >= 4 && billStatus(j) !== 'paid' && jobTotal(j).total;
+  if (isOldJob(j) && !unpaid && billStatus(j) !== 'paid') return '<span class="pill muted">Old job</span>';
   if (i >= 6) return unpaid ? `<span class="pill warn">Unpaid ${money(jobTotal(j).total)}</span>` : (billPill(j) || '<span class="pill done">Complete</span>');
   if (unpaid && i === 5) return `<span class="pill warn">Unpaid ${money(jobTotal(j).total)}</span>`;
   return `<span class="pill stage s${i}">${esc(STAGES[i].n)}</span>`;
@@ -4956,7 +5139,7 @@ async function renderJob(v, id) {
   const befores = all.filter(m => m.kind === 'before').sort((a, b) => a.n - b.n);
   const mkts = all.filter(m => m.kind === 'marketing').sort((a, b) => a.n - b.n);
   const cloud = m => m.driveId ? '<span class="cloud" title="In Drive">' + I('check') + '</span>' : '';
-  const cur = stageIdx(job), open = jobOpenStep[id] ?? Math.min(cur, 5);
+  const old = isOldJob(job), cur = stageIdx(job), open = jobOpenStep[id] ?? Math.min(workStage(job), 5);
   const t = jobTotal(job), paid = billStatus(job) === 'paid';
   const missingAfters = befores.filter(b => !latestAfter(all, b.id)).length;
   const exps = await DB.all('expenses');
@@ -5007,10 +5190,11 @@ async function renderJob(v, id) {
       ${open === cur && cur === 5 ? (closeoutProgress(job).ready ? `<button class="btn alt block nextstep" id="nextStep">${I('check')}Mark job complete</button>` : `<button class="btn alt block nextstep" disabled>${I('check')}Post the job to complete it</button>`) : ''}`,
   ];
   v.innerHTML = driveBannerHtml() + clientMiniHtml(job, c)
-    + (cur >= 6 ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}${paid ? ' · paid ' + money(job.billing.amount ?? t.total) : t.total ? ' · ' + money(t.total) + ' unpaid' : ''}</span></span></div>` : '')
-    + stepperHtml(cur, open)
-    + `<div class="card steppanel"><div class="stephead"><span class="stepno">Step ${open + 1} of 6</span><h2>${esc(STAGES[open].n)}</h2>${open < cur ? '<span class="pill done">Done</span>' : open === cur ? '<span class="pill">Now</span>' : '<span class="pill muted">Up next</span>'}</div>${body[open]()}</div>`
+    + (old ? `<div class="donebar">${I('check')}<span style="flex:1"><b>Old job, nothing to close out</b><span class="sub">From before your fresh start</span></span><button class="btn ghost" id="reopenJob">Reopen</button></div>` : cur >= 6 ? `<div class="donebar">${I('check')}<span><b>Job complete</b><span class="sub">${job.closedAt ? fmtDate(job.closedAt) : ''}${paid ? ' · paid ' + money(job.billing.amount ?? t.total) : t.total ? ' · ' + money(t.total) + ' unpaid' : ''}</span></span></div>` : '')
+    + stepperHtml(workStage(job), open)
+    + `<div class="card steppanel"><div class="stephead"><span class="stepno">Step ${open + 1} of 6</span><h2>${esc(STAGES[open].n)}</h2>${old ? '' : open < cur ? '<span class="pill done">Done</span>' : open === cur ? '<span class="pill">Now</span>' : '<span class="pill muted">Up next</span>'}</div>${body[open]()}</div>`
     + `<div class="sub center" style="margin:4px 0 16px">${job.msgLog && job.msgLog.length ? `${job.msgLog.filter(l => !l.skipped).length} text${job.msgLog.length === 1 ? '' : 's'} sent · <a href="#/msgs/${job.customerId || 'p' + digits(job.phone)}">see texts</a> · ` : ''}<a href="#/job/${job.id}/info">All job details</a></div>`;
+  if ($('#reopenJob')) $('#reopenJob').onclick = async () => { job.reopenedAt = Date.now(); await DB.put('jobs', job); delete jobOpenStep[id]; toast('Job reopened'); renderJob(v, id); };
   v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { jobOpenStep[id] = +b.dataset.step; renderJob(v, id); });
   if ($('#nextStep')) $('#nextStep').onclick = async () => { if (cur === 5 && !closeoutProgress(job).ready) return; await setStage(job, cur + 1); delete jobOpenStep[id]; if (cur + 1 >= 6) { toast('Job complete'); } renderJob(v, id); window.scrollTo(0, 0); };
   if ($('#payLater')) $('#payLater').onclick = async () => { if (t.total && billStatus(job) !== 'invoiced') job.billing = { ...(job.billing || {}), status: 'invoiced', sentAt: job.billing && job.billing.sentAt || Date.now() }; await setStage(job, 5); delete jobOpenStep[id]; toast('Kept on your Unpaid list'); renderJob(v, id); };
@@ -5294,7 +5478,7 @@ async function bindScoutPush() {
   const box = $('#su_push'); if (!box) return;
   const s = await ScoutPush.sub().catch(() => null);
   const ios = /iPhone|iPad/.test(navigator.userAgent);
-  box.innerHTML = `<h2>Phone notifications</h2><div class="sub">${s ? '✓ On for this device. You get a ping for every new Scout post, from any source.' : 'Get a ping on this phone for every new Scout post: Nextdoor, Facebook, Reddit, Google Alerts and the Nextdoor watcher.'}${!s && ios && !ScoutPush.standalone() ? ' On iPhone, open the app from its Home Screen icon first.' : ''}</div>
+  box.innerHTML = `<h2>Phone notifications</h2><div class="sub">${s ? '✓ On for this device. You get a ping for every booking request, quote request and new Scout post.' : 'Get a ping on this phone for every booking request, quote request and new Scout post: Nextdoor, Facebook, Reddit, Google Alerts and the Nextdoor watcher.'}${!s && ios && !ScoutPush.standalone() ? ' On iPhone, open the app from its Home Screen icon first.' : ''}</div>
     <div class="row" style="gap:8px;margin-top:10px">${s ? '<button class="btn ghost" id="sp_test" style="flex:1">Send a test</button><button class="btn ghost" id="sp_off" style="flex:1">Turn off</button>' : `<button class="btn block" id="sp_on" ${Server.on() ? '' : 'disabled'}>Turn on notifications</button>`}</div>`;
   if ($('#sp_on')) $('#sp_on').onclick = async () => { try { await ScoutPush.enable(); toast('Notifications on'); await Server.api('leads', { method: 'POST', body: JSON.stringify({ testPush: true }) }).catch(() => {}); } catch (e) { toast(e.message, 4000); } bindScoutPush(); };
   if ($('#sp_test')) $('#sp_test').onclick = async () => { try { const r = await Server.api('leads', { method: 'POST', body: JSON.stringify({ testPush: true }) }); toast(r.sent ? 'Sent. It should arrive in a few seconds' : 'Couldn\'t reach this device. Turn it off and on again'); } catch (e) { toast(e.message); } };
@@ -5513,7 +5697,7 @@ async function leadsReconcile() {
 }
 async function leadClient(l) {
   if (l.customerId) { const c = await DB.get('customers', l.customerId); if (c) return c; }
-  const c = { id: uid(), createdAt: Date.now(), name: l.name || 'New lead', phone: l.phone || '', email: l.email || '', address: l.address || '', city: l.town || '', vehicle: l.vehicle || '', interval: 0, notes: l.notes || '', referral: leadReferral(l.source), tag: 'lead' };
+  const c = { id: uid(), createdAt: Date.now(), name: l.name || 'New lead', phone: l.phone || '', email: l.email || '', address: l.address || '', city: l.town || '', vehicle: l.vehicle || '', interval: 0, notes: l.notes || '', referral: (l.req && l.req.heard) || leadReferral(l.source), tag: 'lead' };
   await DB.put('customers', c); Leads.update(l.id, { customerId: c.id }, 'Saved to Clients');
   return c;
 }
@@ -5528,8 +5712,8 @@ function leadReferral(src) {
 function leadSms(l) { const first = (l.name || '').split(' ')[0]; return 'sms:' + digits(l.phone) + '?&body=' + encodeURIComponent(`Hi ${first || 'there'}, it's ${Settings.get().myName || 'Jax'} with Clean Shell Detailing. Thanks for reaching out about your ${l.vehicle || 'vehicle'}!`); }
 const leadAge = l => fmtAgo(l.at || Date.now());
 function leadRowHtml(l) {
-  const line = [l.service, l.vehicle, l.town].filter(Boolean).join(' · ');
-  return `<a class="lrow leadrow" href="#/lead/${esc(l.id)}"><span class="avatar">${esc(initials(l.name || '?'))}</span><span class="lmain"><b>${l.stage === 'new' ? '<i class="newdot"></i>' : ''}${esc(l.name || 'Unknown')}</b><span class="sub">${esc(line || l.notes || '—')}</span><span class="sub"><span class="srctag">${esc(l.source || 'Other')}</span> ${esc(leadAge(l))}${l.stage === 'won' && l.value ? ' · ' + money(l.value) : ''}${l.stage === 'lost' && l.lostWhy ? ' · ' + esc(l.lostWhy) : ''}</span></span><span class="lside">${leadPill(l)}</span><span class="chev">${I('chev')}</span></a>`;
+  const bk = bookingToApprove(l), line = [bk && fmtReqDay(bk, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + fmtWindow(bk.time, bk.timeEnd), l.service, l.vehicle, l.town].filter(Boolean).join(' · ');
+  return `<a class="lrow leadrow" href="${bk ? '#/request/' + esc(bk.id) : '#/lead/' + esc(l.id)}"><span class="avatar">${esc(initials(l.name || '?'))}</span><span class="lmain"><b>${l.stage === 'new' ? '<i class="newdot"></i>' : ''}${esc(l.name || 'Unknown')}</b><span class="sub">${esc(line || l.notes || '—')}</span><span class="sub"><span class="srctag">${esc(l.source || 'Other')}</span> ${esc(leadAge(l))}${l.stage === 'won' && l.value ? ' · ' + money(l.value) : ''}${l.stage === 'lost' && l.lostWhy ? ' · ' + esc(l.lostWhy) : ''}</span></span><span class="lside">${bk ? '<span class="pill warn">Approve?</span>' : leadPill(l)}</span><span class="chev">${I('chev')}</span></a>`;
 }
 function leadStats(list, now = Date.now()) {
   const d90 = now - 90 * DAY, mStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
@@ -5589,7 +5773,7 @@ async function renderLead(v, id) {
   const job = l.jobId ? await DB.get('jobs', l.jobId) : null;
   const daysOpen = Math.max(0, Math.round(((LEAD_OPEN.includes(l.stage) ? Date.now() : (l.stageAt || Date.now())) - (l.at || Date.now())) / DAY));
   v.innerHTML = `<div class="card profile"><div class="prow"><span class="avatar lg">${esc(initials(l.name || '?'))}</span><span class="lmain"><b class="pname">${esc(l.name || 'Unknown')}</b><span class="sub">${esc(l.source || 'Lead')} · ${esc(leadAge(l))}</span></span>${leadPill(l)}</div>
-      <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="${esc(leadSms(l))}" data-contact="1">${I('chat')}<span>Text</span></a>` : ''}${l.email ? `<a class="qa" href="mailto:${esc(l.email)}" data-contact="1">${I('mail')}<span>Email</span></a>` : ''}<button class="qa" id="ld_book">${I('calendar')}<span>${l.kind === 'booking' && liveReq ? 'Book it' : 'Book job'}</span></button>${l.customerId ? `<a class="qa" href="#/customer/${esc(l.customerId)}">${I('users')}<span>Client</span></a>` : `<button class="qa" id="ld_client">${I('users')}<span>Save client</span></button>`}</div></div>
+      <div class="qacts">${ph ? `<a class="qa" href="tel:${ph}">${I('phone')}<span>Call</span></a><a class="qa" href="${esc(leadSms(l))}" data-contact="1">${I('chat')}<span>Text</span></a>` : ''}${l.email ? `<a class="qa" href="mailto:${esc(l.email)}" data-contact="1">${I('mail')}<span>Email</span></a>` : ''}<button class="qa" id="ld_book">${I('calendar')}<span>${l.kind === 'booking' && liveReq ? 'Review' : 'Book job'}</span></button>${l.customerId ? `<a class="qa" href="#/customer/${esc(l.customerId)}">${I('users')}<span>Client</span></a>` : `<button class="qa" id="ld_client">${I('users')}<span>Save client</span></button>`}</div></div>
     <div class="card"><h2>Stage<span class="count">${esc(leadStage(l.stage).hint)}</span></h2>
       <div class="stagebar">${LEAD_STAGES.map(s => `<button class="${s.k === l.stage ? 'on' : ''} ls-${s.k}" data-lstage="${s.k}">${esc(s.n)}</button>`).join('')}</div>
       ${l.stage === 'lost' ? `<label class="f" for="ld_why">Why it was lost</label><select class="t" id="ld_why"><option value="">Not set</option>${LOST_WHY.map(w => `<option ${l.lostWhy === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>` : ''}
@@ -5620,8 +5804,8 @@ async function renderLead(v, id) {
   $('#ld_follow').onchange = e => { Leads.update(id, { followOn: e.target.value }, e.target.value ? 'Follow-up set for ' + tdDay(e.target.value) : 'Follow-up cleared'); toast(e.target.value ? 'On your to-do list for ' + tdDay(e.target.value) : 'Follow-up cleared'); };
   if ($('#ld_client')) $('#ld_client').onclick = async () => { const c = await leadClient(Leads.find(id)); toast('Saved to Clients'); nav('#/customer/' + c.id); };
   $('#ld_book').onclick = async () => {
-    const cur = Leads.find(id), live = cur.reqId && Requests.get().find(x => x.id === cur.reqId);
-    if (cur.kind === 'booking' && live) return acceptBooking(live);
+    const cur = Leads.find(id), bk = bookingToApprove(cur);
+    if (bk) return nav('#/request/' + bk.id);
     const c = await leadClient(cur); nav('#/new/' + c.id);
   };
   $('#ld_del').onclick = async () => { if (!(await confirmAsk('Delete this lead? Their client record (if any) stays.'))) return; Leads.remove(id); nav('#/leads'); };
@@ -5756,8 +5940,10 @@ async function collectTasks() {
   for (const t of Todos.get()) out.push({ key: 't:' + t.id, src: 'mine', id: t.id, title: t.text, sub: '', date: t.date || '', time: t.time || '', done: !!t.done, doneAt: t.doneAt, at: t.at });
   // Leads to reach out to, and follow-ups you set on a lead
   for (const l of leads) {
-    if (l.stage === 'new') push({ key: 'lead:' + l.id, src: 'lead', title: (l.kind === 'booking' ? 'Confirm booking: ' : 'Reach out to ') + (l.name || 'new lead'), sub: [l.source, l.service || l.vehicle].filter(Boolean).join(' · '), date: dayKey(new Date(l.at || now)), href: '#/lead/' + l.id,
-      act: l.kind === 'booking' && Requests.get().some(r => r.id === l.reqId) ? { label: 'Book', run: () => acceptBooking(Requests.get().find(r => r.id === l.reqId)) } : digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l), run: () => Leads.stage(l.id, 'contacted') } : null,
+    const bk = bookingToApprove(l);
+    if (bk) push({ key: 'lead:' + l.id, src: 'lead', title: 'Approve booking: ' + (l.name || 'new lead'), sub: [fmtReqDay(bk) + ', ' + fmtWindow(bk.time, bk.timeEnd), l.service].filter(Boolean).join(' · '), date: dayKey(new Date(l.at || now)), href: '#/request/' + bk.id, act: { label: 'Review', href: '#/request/' + bk.id } });
+    else if (l.stage === 'new') push({ key: 'lead:' + l.id, src: 'lead', title: 'Reach out to ' + (l.name || 'new lead'), sub: [l.source, l.service || l.vehicle].filter(Boolean).join(' · '), date: dayKey(new Date(l.at || now)), href: '#/lead/' + l.id,
+      act: digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l), run: () => Leads.stage(l.id, 'contacted') } : null,
       check: () => Leads.stage(l.id, 'contacted') });
     if (LEAD_OPEN.includes(l.stage) && l.followOn) push({ key: 'lfu:' + l.id + ':' + l.followOn, src: 'lead', title: 'Follow up with ' + (l.name || 'lead'), sub: leadStage(l.stage).n + (l.service ? ' · ' + l.service : ''), date: l.followOn, href: '#/lead/' + l.id, act: digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l) } : null });
     else if (l.stage === 'quoted' && now - (l.stageAt || now) > 2 * DAY) push({ key: 'lq:' + l.id + ':' + (l.stageAt || 0), src: 'lead', title: 'Check in on quote: ' + (l.name || 'lead'), sub: 'Quoted ' + fmtAgo(l.stageAt), date: dayKey(new Date((l.stageAt || now) + 2 * DAY)), href: '#/lead/' + l.id, act: digits(l.phone).length === 10 ? { label: 'Text', href: leadSms(l) } : null });
@@ -5779,8 +5965,12 @@ async function collectTasks() {
     const mine = custJobs(c, jobs); if (mine.some(j => j.date && j.date >= todayK && stageIdx(j) < 6)) continue;
     push({ key: 'due:' + c.id + ':' + dayKey(new Date(due)), src: 'client', title: 'Book ' + ((c.name || 'client').split(' ')[0]) + '\'s next visit', sub: (c.interval ? 'Every ' + c.interval + ' weeks' : 'Repeat client') + ' · due ' + fmtDate(due), date: dayKey(new Date(due)), href: '#/customer/' + c.id, act: { label: 'Copy text', run: () => Platform.copy(reminderText(c, jobs)) } });
   }
+  // Clients who just earned credit for sending a friend
+  for (const { f, by, amt, at } of rewardTasks(cs, jobs, now)) push({ key: 'ref:' + f.id, src: 'client', title: 'Thank ' + (by.name || 'a client') + ' for sending ' + (f.name || 'a friend'), sub: 'They earned ' + money(amt) + ' in credit', date: dayKey(new Date(at)), href: '#/customer/' + by.id,
+    act: { label: 'Text', run: () => { if (Server.on() && by.token) publishPortal(by).catch(() => {}); openComposer({ customerId: by.id, customer: by.name, phone: by.phone }, 'custom', rewardText(by, f, amt, rewardLedger(by, cs, jobs).balance), null, { onLog: async () => { const x = await DB.get('customers', f.id); if (x) { x.refThankedAt = Date.now(); await DB.put('customers', x); } } }); } } });
   // Jobs that still need closing out (posts, review) or paying
   for (const j of jobs) {
+    if (isOldJob(j)) continue;
     const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (i >= 4 || billStatus(j) === 'invoiced');
     if (i < 6 && ((j.date && j.date < todayK) || i >= 4)) {
       const posts = closeoutProgress(j);
@@ -5961,7 +6151,7 @@ function reportData(jobs, cs, leads, exps, range) {
   const timed = jobs.filter(j => j.stageAt && j.stageAt.checkin && j.stageAt.finish && j.stageAt.finish > j.stageAt.checkin && jobDate(j) >= from);
   const hours = timed.reduce((a, j) => a + (j.stageAt.finish - j.stageAt.checkin) / 3600000, 0);
   const timedRev = timed.reduce((a, j) => a + (jobTotal(j).total || 0), 0);
-  const unpaid = jobs.filter(j => billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (stageIdx(j) >= 4 || billStatus(j) === 'invoiced'));
+  const unpaid = jobs.filter(j => billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (workStage(j) >= 4 || billStatus(j) === 'invoiced'));
   const aging = { '0-7 days': 0, '8-30 days': 0, '31+ days': 0 }; for (const j of unpaid) { const d = (now - jobDate(j)) / DAY; aging[d <= 7 ? '0-7 days' : d <= 30 ? '8-30 days' : '31+ days'] += balanceDue(j); }
   const expSum = exps.filter(e => new Date(e.date + 'T12:00:00').getTime() >= from).reduce((a, e) => a + expAmt(e), 0);
   const methods = {}; for (const j of paid) { const m = (j.billing && j.billing.method) || 'Not set'; methods[m] = (methods[m] || 0) + amt(j); }
@@ -5975,7 +6165,7 @@ async function renderReports(v) {
   const [jobs, cs, exps] = await Promise.all([DB.all('jobs'), DB.all('customers'), DB.all('expenses')]);
   const leads = await leadsReconcile();
   if (!ROUTE_IS('#/reports')) return;
-  const range = renderReports.r || '90', R = reportData(jobs, cs, leads, exps, range);
+  const range = renderReports.r || '90', R = reportData(jobs, cs, leads, exps, range), RW = rewardReport(cs, jobs, range === 'all' ? 0 : Date.now() - (+range) * DAY);
   const bars = (o, n = 8, fmt = x => money(x.sum), sub = x => x.n + ' job' + (x.n === 1 ? '' : 's')) => {
     const e = Object.entries(o).sort((a, b) => (b[1].sum ?? b[1]) - (a[1].sum ?? a[1])).slice(0, n); const max = Math.max(1, ...e.map(([, x]) => x.sum ?? x));
     return e.length ? `<div class="rbars">${e.map(([k, x]) => `<div class="rbar"><span class="rl">${esc(k)}</span><span class="rt"><i style="width:${((x.sum ?? x) / max * 100).toFixed(1)}%"></i></span><b>${fmt(x)}</b>${sub ? `<small>${sub(x)}</small>` : ''}</div>`).join('')}</div>` : '<div class="sub">No data in this range yet.</div>';
@@ -5997,6 +6187,7 @@ async function renderReports(v) {
     <div class="rgrid">
       <div class="card"><h2>Revenue by lead source</h2>${bars(R.bySrc)}<div class="sub" style="margin-top:8px">From "How they found you" on each client.</div></div>
       <div class="card"><h2>Leads by source</h2>${L.length ? `<table class="rtable"><tr><th>Source</th><th>Leads</th><th>Booked</th><th>Rate</th><th>Value</th></tr>${L.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${x.n}</td><td>${x.won}</td><td>${pct(x.won, x.won + x.lost)}</td><td>${x.val ? money(x.val) : '–'}</td></tr>`).join('')}</table>` : '<div class="sub">No leads in this range yet.</div>'}</div>
+      <div class="card"><h2>Referrals<span class="count">${money(RW.revenue)}</span></h2>${RW.top.length ? `<table class="rtable"><tr><th>Sent by</th><th>Friends</th><th>Revenue</th><th>Earned</th></tr>${RW.top.slice(0, 8).map(x => `<tr><td><a href="#/customer/${x.id}">${esc(x.name)}</a></td><td>${x.n}</td><td>${money(x.sum)}</td><td>${money(x.earned)}</td></tr>`).join('')}</table>` : '<div class="sub">No referrals in this range yet. Set "Who sent them" on a client to start.</div>'}<div class="kv"><span>Unused credit, all clients</span><b>${money(RW.unused)}</b></div></div>
       <div class="card"><h2>Top services</h2>${bars(R.bySvc, 8, x => money(x.sum), x => x.n + '×')}</div>
       <div class="card"><h2>Revenue by town</h2>${bars(R.byCity)}</div>
       <div class="card"><h2>Best clients</h2>${bars(R.byClient, 8)}</div>
@@ -6177,7 +6368,7 @@ const Sync = {
       if (!this.meta().ready) await this.firstConnect();
       await this.push();
       const n = await this.pull(this.meta().since || 0);
-      this.lastOk = Date.now(); this.lastErr = '';
+      this.lastOk = Date.now(); this.lastErr = ''; NetFeed.run();
       if (n) this.refresh();
     } catch (e) { this.lastErr = e.message || 'Sync failed'; }
     finally { this.busy = false; const st = $('#sy_status'); if (st) st.textContent = this.statusText(); }
@@ -6260,7 +6451,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-23.1';
+const APP_VERSION = '2026-12-23.7';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
@@ -6279,14 +6470,15 @@ setTimeout(checkUpdate, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 /* ---------- boot ---------- */
-setTimeout(() => { pollInbox(); queueBookingPublish(); queueFollowupSync(); }, 2500);
+setTimeout(() => { pollInbox(); queueFollowupSync(); }, 2500);
 setTimeout(pollTexts, 1500);
 $('#tabs').innerHTML = TAB_LIST.map(([k, ic, n, h, cls]) => `<a href="${h}" data-tab="${k}" class="${cls || ''}">${I(ic)}<span>${n}</span></a>`).join('');
 $('#searchBtn').innerHTML = I('search'); $('#searchBtn').onclick = () => nav('#/search'); $('#backBtn').innerHTML = I('back'); $('#addBtn').innerHTML = I('plus'); $('#settingsBtn').innerHTML = I('gear'); $('#syncBtn').innerHTML = I('cloud');
-if (/^#\/scout(\/setup)?$/.test(location.hash)) { ROUTE = location.hash; history.replaceState(null, '', location.pathname); } // opened from a notification
+if (/^#\/(scout(\/setup)?|request\/[\w-]+)$/.test(location.hash)) { ROUTE = location.hash; history.replaceState(null, '', location.pathname); } // opened from a notification
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.nav) nav(e.data.nav); });
 Drive.handleRedirect(); // back from the Google Drive sign-in
 render();
+setTimeout(() => { if (!Sync.on()) NetFeed.run(); }, 3000); // synced devices do this after their first sync
 setTimeout(() => Drive.kick(), 3000); // upload anything left waiting
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
