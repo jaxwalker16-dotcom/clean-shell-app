@@ -1,0 +1,33 @@
+{
+  "events": [
+    { "id": "ev-powercore-wed", "kind": "group", "name": "PowerCore", "date": "2026-12-30", "time": "07:00", "duration": 90, "repeat": "weekly",
+      "skips": ["2027-07-07", "2027-11-24", "2027-12-22", "2027-12-29"] },
+    { "id": "ev-woodstock-business-club", "kind": "event", "name": "Woodstock Business Club", "date": "2027-01-07", "time": "08:30", "duration": 60, "repeat": "weekly", "skips": ["2027-02-04"],
+      "location": "Reformation Brewery, 105 Elm St, Woodstock, GA 30188", "cost": "$50 a year to join. Visitor cost isn't posted.",
+      "url": "https://woodstockbusinessclub.com/", "notes": "Open weekly group, no RSVP needed. First Thursday is the member spotlight." },
+    { "id": "ev-aba-lunch-2027-01", "kind": "event", "name": "Acworth Business Association luncheon", "date": "2027-01-07", "time": "11:30", "duration": 90, "repeat": "",
+      "location": "Acworth Community Center, 4361 Cherokee St, Acworth, GA 30101", "cost": "Ticket price isn't posted. $5 more at the door.",
+      "url": "https://www.acworthbusiness.org/monthly-luncheon", "notes": "Register online by 2 PM on Wednesday, January 6." },
+    { "id": "ev-roswell-coffee-2027-01", "kind": "event", "name": "Roswell Inc Coffee Connect", "date": "2027-01-08", "time": "08:00", "duration": 60, "repeat": "",
+      "location": "Nexus Roswell, 675 Mansell Rd, Roswell, GA 30076", "cost": "Check the ticket page",
+      "url": "https://events.humanitix.com/roswell-inc-coffee-connect-january-at-nexus", "notes": "For Roswell businesses, local professionals and community leaders." },
+    { "id": "ev-cherokee-bah-2027-01", "kind": "event", "name": "Cherokee Chamber Business After Hours", "date": "2027-01-12", "time": "16:30", "duration": 90, "repeat": "",
+      "location": "Hampton Inn by Hilton, 450 Parkway 575, Woodstock, GA 30188", "cost": "$25 for non-members. Members $10 early, $15 regular.",
+      "url": "https://widgets.cherokeechamber.com/feeds/events/event.aspx?id=4515&wid=701&cid=94", "notes": "Networking only, no program. Register by 3 PM Monday, January 11 for a printed name tag, or pay at the event." },
+    { "id": "ev-cherokee-power-hour-2027-01", "kind": "event", "name": "Cherokee Chamber Power Hour", "date": "2027-01-26", "time": "10:00", "duration": 60, "repeat": "",
+      "location": "Cherokee County Chamber, 3605 Marietta Hwy, Canton, GA 30114", "cost": "$10 for non-members, $5 for members",
+      "url": "https://widgets.cherokeechamber.com/feeds/events/event.aspx?id=4520&wid=701&cid=94", "notes": "Everyone gets a turn to share about their business. You can register at the door.", "contact": "Deana Tepsic, 770-345-0400" },
+    { "id": "ev-kennesaw-networking-2027-01", "kind": "event", "name": "Kennesaw Business Networking Event", "date": "2027-01-27", "time": "08:30", "duration": 120, "repeat": "",
+      "location": "Honeysuckle Biscuits and Bakery, 2825 S Main St #100A, Kennesaw, GA 30144", "cost": "No cost listed",
+      "url": "https://www.kennesaw-ga.gov/kennesaw-event/business-networking-event-2/2027-01-27/", "notes": "Wednesday, runs until 10:30, so you can go straight from PowerCore." },
+    { "id": "ev-cherokee-gmc-2027-02", "kind": "event", "name": "Good Morning Cherokee breakfast", "date": "2027-02-04", "time": "06:30", "duration": 150, "repeat": "",
+      "location": "Cherokee County Conference Center, 1130 Bluffs Pkwy, Canton, GA 30114", "cost": "$40 for non-members. Members $25 early, $30 regular.",
+      "url": "https://widgets.cherokeechamber.com/feeds/events/event.aspx?id=4501&wid=701&cid=94", "notes": "Networking 6:30 to 7:30, program at 7:30, more networking 8:30 to 9:00. Register by 3 PM Tuesday, February 2 for a printed name tag, or pay at the event." },
+    { "id": "ev-cherokee-power-hour-2027-02", "kind": "event", "name": "Cherokee Chamber Power Hour", "date": "2027-02-25", "time": "10:00", "duration": 60, "repeat": "",
+      "location": "Cherokee County Chamber, 3605 Marietta Hwy, Canton, GA 30114", "cost": "$10 for non-members, $5 for members",
+      "url": "https://widgets.cherokeechamber.com/feeds/events/event.aspx?id=4521&wid=701&cid=94", "notes": "Everyone gets a turn to share about their business. You can register at the door." },
+    { "id": "ev-aba-lunch-2027-03", "kind": "event", "name": "Acworth Business Association luncheon", "date": "2027-03-04", "time": "11:30", "duration": 90, "repeat": "",
+      "location": "Acworth Community Center, 4361 Cherokee St, Acworth, GA 30101", "cost": "Ticket price isn't posted. $5 more at the door.",
+      "url": "https://www.acworthbusiness.org/monthly-luncheon", "notes": "Register online by 2 PM on Wednesday, March 3." }
+  ]
+}
