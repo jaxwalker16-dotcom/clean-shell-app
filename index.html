@@ -369,6 +369,7 @@ main{padding:10px 16px calc(var(--safe-b) + 110px)}
 .card h2{font-size:17px;font-weight:600}
 .section-h{font-size:13px;font-weight:500;color:var(--mute);margin:0 16px 7px;letter-spacing:0}
 .group{background:var(--card);border-radius:14px;margin-bottom:22px;overflow:hidden}
+button.lrow{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit}
 .lrow{display:flex;align-items:center;gap:12px;padding:11px 14px 11px 16px;color:var(--shell);text-decoration:none;font-weight:400;position:relative;min-height:60px}
 .lrow+.lrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
 .lrow:active{background:rgba(255,255,255,.05)}
@@ -5680,7 +5681,7 @@ async function renderOffers(v) {
   const shown = people.filter(p => offerStatus(p) === f);
   const row = p => {
     const o = p.offer || {}, when = f === 'todo' ? (p.group === 'past' ? (p.last ? 'Last visit ' + fmtDate(p.last) : '') : p.last ? 'Asked ' + fmtDate(p.last) : '') : f === 'joined' ? (p.ended ? 'Membership ended' : 'Until ' + fmtDate(o.until)) : fmtAgo(o.at);
-    return `<button class="lrow leadrow" data-op="${esc(p.key)}" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit"><span class="avatar">${esc(initials(p.name || '?'))}</span><span class="lmain"><b>${esc(p.name || 'Unknown')}</b><span class="sub">${esc([p.vehicle, when].filter(Boolean).join(' · '))}</span></span><span class="chev">${I('chev')}</span></button>`;
+    return `<button class="lrow leadrow" data-op="${esc(p.key)}"><span class="avatar">${esc(initials(p.name || '?'))}</span><span class="lmain"><b>${esc(p.name || 'Unknown')}</b><span class="sub">${esc([p.vehicle, when].filter(Boolean).join(' · '))}</span></span><span class="chev">${I('chev')}</span></button>`;
   };
   const groups = [['past', 'Past clients'], ['warm', 'Leads']].map(([k, t]) => [t, shown.filter(p => p.group === k)]).filter(g => g[1].length);
   const empty = { todo: 'Everyone has been asked', texted: 'Nobody is waiting on a reply', yes: 'No one yet', joined: 'No one yet', no: 'Nobody here' }[f];
