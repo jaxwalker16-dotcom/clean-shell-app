@@ -97,7 +97,7 @@ export async function bookingHandler(req, { store }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '')) return json({ error: 'Pick a day' }, 400);
   const recent = ((await store.get('inbox', { type: 'json' })) || []).filter(e => e.type === 'booking' && e.phone === phone && Date.now() - e.at < 600000);
   if (recent.length >= 3) return json({ error: 'Request already received. We\'ll be in touch soon.' }, 429);
-  await pushInbox(store, { type: 'booking', name, phone, email: clip(b.email, 120), service: clip(b.service, 120), size: clip(b.size, 10), vehicle: clip(b.vehicle, 120), address: clip(b.address, 200), city: clip(b.city, 80), date: b.date, time: clip(b.time, 10), notes: clip(b.notes, 1000) });
+  await pushInbox(store, { type: 'booking', name, phone, email: clip(b.email, 120), service: clip(b.service, 120), size: clip(b.size, 10), vehicle: clip(b.vehicle, 120), address: clip(b.address, 200), city: clip(b.city, 80), date: b.date, time: clip(b.time, 10), referredBy: clip(b.referredBy, 80).trim(), notes: clip(b.notes, 1000) });
   return json({ ok: true });
 }
 

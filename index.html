@@ -2082,9 +2082,11 @@ function jobTotal(j) {
   const items = j.items || [];
   let sub = items.reduce((a, i) => a + (+i.price || 0) * (+i.qty || 1), 0);
   if (!items.length && j.price) sub = parseFloat(String(j.price).replace(/[^0-9.]/g, '')) || 0;
-  const disc = +j.discount || 0, rate = +(Settings.get().taxRate || 0);
-  const tax = Math.max(0, sub - disc) * rate / 100;
-  return { sub, disc, tax, total: Math.max(0, sub - disc + tax) };
+  const disc = +j.discount || 0, rate = +(Settings.get().taxRate || 0), base = Math.max(0, sub - disc);
+  // Referral savings: $25 off a new friend's first detail, and credit that covers up to half of a visit.
+  const friend = j.friendOff && base >= 200 ? 25 : 0, credit = Math.min(+j.credit || 0, Math.floor(base / 2));
+  const net = Math.max(0, base - friend - credit), tax = net * rate / 100;
+  return { sub, disc, friend, credit, tax, total: net + tax };
 }
 function billStatus(j) { return (j.billing && j.billing.status) || (j.items && j.items.length ? 'quote' : 'none'); }
 function billPill(j) {
@@ -2129,7 +2131,7 @@ function docText(job, kind) {
   return [`Clean Shell Detailing · ${kind === 'invoice' ? 'Invoice' : 'Quote'}`,
     [job.customer, job.vehicle, fmtDate(jobDate(job))].filter(Boolean).join(' · '), '',
     ...lines, '',
-    t.disc ? `Discount: -${money(t.disc)}` : '', t.tax ? `Tax: ${money(t.tax)}` : '',
+    t.disc ? `Discount: -${money(t.disc)}` : '', t.friend ? `New friend discount: -${money(t.friend)}` : '', t.credit ? `Referral credit: -${money(t.credit)}` : '', t.tax ? `Tax: ${money(t.tax)}` : '',
     `Total: ${money(t.total)}`, depositPaid(job) && kind === 'invoice' ? `Deposit paid: -${money(depositPaid(job))}\nBalance due: ${money(balanceDue(job))}` : '', '',
     kind === 'invoice' && pay ? `Pay here: ${pay}` : '',
     kind === 'invoice' ? 'Thank you for choosing Clean Shell!' : 'Reply to approve and I\'ll get you scheduled.',
@@ -2138,7 +2140,7 @@ function docText(job, kind) {
 async function docImage(job, kind) {
   try { await document.fonts.load('700 40px Inter'); } catch {}
   const items = job.items || [], t = jobTotal(job), b = Biz.get(), pay = Settings.get().payLink;
-  const W = 1080, rowH = 74, H = 640 + items.length * rowH + (t.disc ? 60 : 0) + (t.tax ? 60 : 0) + (kind === 'invoice' && pay ? 80 : 0);
+  const W = 1080, rowH = 74, H = 640 + items.length * rowH + (t.disc ? 60 : 0) + (t.friend ? 60 : 0) + (t.credit ? 60 : 0) + (t.tax ? 60 : 0) + (kind === 'invoice' && pay ? 80 : 0);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const F = (w, s) => `${w} ${s}px Inter, -apple-system, system-ui, sans-serif`;
   x.fillStyle = '#F2F4F1'; x.fillRect(0, 0, W, H);
@@ -2159,6 +2161,8 @@ async function docImage(job, kind) {
   const line = (label, val, bold) => { x.textAlign = 'left'; x.fillStyle = bold ? '#071C2F' : '#4A5866'; x.font = F(bold ? 700 : 500, bold ? 40 : 28); x.fillText(label, 64, y); x.textAlign = 'right'; x.fillText(val, W - 64, y); y += bold ? 70 : 54; };
   y += 20;
   if (t.disc) line('Discount', '-' + money(t.disc));
+  if (t.friend) line('New friend discount', '-' + money(t.friend));
+  if (t.credit) line('Referral credit', '-' + money(t.credit));
   if (t.tax) line('Tax', money(t.tax));
   line('Total', money(t.total), true);
   if (kind === 'invoice' && pay) { x.textAlign = 'left'; x.fillStyle = '#071C2F'; x.font = F(600, 28); x.fillText('Pay: ' + pay, 64, y); y += 60; }
@@ -2183,11 +2187,14 @@ function quoteCardHtml(job, mode = 'full') {
     <div class="totals">
       <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
       ${lock && !t.disc ? '' : `<div><span>Discount</span>${lock ? `<span>-${money(t.disc)}</span>` : `<input class="t money" id="q_disc" inputmode="decimal" value="${job.discount || ''}" placeholder="$0">`}</div>`}
+      ${t.friend ? `<div><span>New friend discount${lock ? '' : ' <button class="linkbtn inl" id="q_froff">Remove</button>'}</span><span>-${money(t.friend)}</span></div>` : ''}
+      ${t.credit ? `<div><span>Referral credit${lock ? '' : ' <button class="linkbtn inl" id="q_croff">Remove</button>'}</span><span>-${money(t.credit)}</span></div>` : ''}
       ${rate ? `<div><span>Tax (${rate}%)</span><span>${money(t.tax)}</span></div>` : ''}
       <div class="grand"><span>Total</span><span>${money(t.total)}</span></div>
       ${depositPaid(job) ? `<div><span>Deposit paid${job.deposit.method ? ' · ' + esc(job.deposit.method) : ''}</span><span>-${money(depositPaid(job))}</span></div>${paid ? '' : `<div><span><b>Balance</b></span><span><b>${money(balanceDue(job))}</b></span></div>`}`
         : !lock && t.total ? `<div><span>Deposit</span><input class="t money" id="q_dep" inputmode="decimal" value="${depositDue(job) || ''}" placeholder="$0"></div>` : ''}
     </div>
+    ${lock ? '' : '<div id="q_rw"></div>'}
     ${job.approval ? `<div class="signed">${job.approval.sig && /^data:image\/png/.test(job.approval.sig) ? `<img src="${job.approval.sig}" alt="Signature">` : ''}<span>${I('check')}Approved by ${esc(job.approval.name)} · ${fmtDate(job.approval.at)}${job.approval.via === 'in person' ? '' : ' · online'}</span></div>` : ''}
     ${!lock && !job.approval && mode !== 'pay' ? `<div class="row" style="margin-top:12px">
       <button class="btn" id="q_send" ${t.total ? '' : 'disabled'}>${job.quoteSentAt ? 'Resend quote' : 'Send quote'}</button>
@@ -2228,6 +2235,9 @@ function bindQuote(v, job) {
     if (!job.billing) job.billing = { status: 'quote' };
     await save(); rerender();
   };
+  if ($('#q_froff')) $('#q_froff').onclick = async () => { job.friendOff = false; await save(); rerender(); };
+  if ($('#q_croff')) $('#q_croff').onclick = async () => { job.credit = 0; job.creditAt = null; await save(); rerender(); };
+  if ($('#q_rw')) fillRewardOffers(job, save, rerender);
   if ($('#q_disc')) $('#q_disc').onchange = async e => { job.discount = parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0; await save(); rerender(); };
   v.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => openDoc(job, b.dataset.doc));
   v.querySelectorAll('[data-opt]').forEach(b => b.onclick = async () => { ensureOpts(job); switchOpt(job, +b.dataset.opt); await save(); rerender(); });
@@ -2337,10 +2347,12 @@ async function renderCustomers(v) {
 
 async function renderNewClient(v) {
   setHeader('New client', '#/customers'); tabbar(null);
+  const known = await DB.all('customers');
   const f = (k, label, type = 'text', ph = '', ac = '') => `<label class="f" for="nc_${k}">${label}</label><input class="t" id="nc_${k}" type="${type}" placeholder="${ph}" autocomplete="${ac}">`;
   v.innerHTML = `<div class="card">${f('name', 'Name', 'text', 'Full name', 'name')}${f('phone', 'Phone', 'tel', '(555) 555-5555', 'tel')}${f('email', 'Email', 'email', 'Optional', 'email')}
     ${f('address', 'Address', 'text', 'Start typing to look it up', 'off')}${f('city', 'City', 'text', 'e.g. Canton', 'address-level2')}${f('vehicle', 'Vehicle', 'text', 'e.g. 2021 Tahoe, black')}
     <label class="f" for="nc_ref">Referral source</label>${referralSelectHtml('nc_ref', '')}
+    <label class="f" for="nc_by">Sent by a client?</label>${whoSentHtml('nc_by', known)}
     <label class="f" for="nc_notes">Notes</label><textarea class="t" id="nc_notes" placeholder="Gate code, preferences…"></textarea></div>
     <button class="btn block" id="nc_save">Save client</button>`;
   $('#nc_name').focus();
@@ -2352,14 +2364,14 @@ async function renderNewClient(v) {
     const all = await DB.all('customers'), d = digits(val('phone'));
     const dupe = all.find(c => (d.length >= 7 && digits(c.phone) === d) || (name && (c.name || '').trim().toLowerCase() === name.toLowerCase()));
     if (dupe && !(await confirmAsk(`${dupe.name || 'A client'} already has ${d && digits(dupe.phone) === d ? 'that phone number' : 'that name'}. Save anyway?`))) { nav('#/customer/' + dupe.id); return; }
-    const c = { id: uid(), createdAt: Date.now(), name, phone: val('phone'), email: val('email'), address: val('address'), city: val('city'), vehicle: val('vehicle'), referral: val('ref'), notes: val('notes'), interval: 0 };
+    const c = { id: uid(), createdAt: Date.now(), name, phone: val('phone'), email: val('email'), address: val('address'), city: val('city'), vehicle: val('vehicle'), referral: val('ref') || (val('by') ? 'Friend or family' : ''), referredBy: val('by') || null, notes: val('notes'), interval: 0 };
     await DB.put('customers', c); toast('Client added'); nav('#/customer/' + c.id);
   };
 }
 async function renderCustomer(v, id) {
   if (id === 'new') return renderNewClient(v);
   const c = await DB.get('customers', id); if (!c) { nav('#/customers'); return; }
-  const jobs = await DB.all('jobs'); const mine = custJobs(c, jobs); const due = nextDue(c, jobs);
+  const [jobs, cs] = await Promise.all([DB.all('jobs'), DB.all('customers')]); const mine = custJobs(c, jobs); const due = nextDue(c, jobs);
   setHeader(c.name || 'Client', '#/customers'); tabbar(null);
   const editing = renderCustomer.edit === id;
   const todayK = dayKey(new Date());
@@ -2394,6 +2406,7 @@ async function renderCustomer(v, id) {
     ${past.length ? `<div class="hsub">Past</div>${past.map(jobRow).join('')}` : ''}
     ${mine.length ? '' : '<div class="sub">No jobs yet.</div>'}</div>
   ${memberCardHtml(c, jobs)}
+  ${rewardCardHtml(c, cs, jobs)}
   <div class="card"><h2>Repeat reminder<span class="count">${due ? (due < Date.now() ? 'was due ' : 'due ') + fmtDate(due) : ''}</span></h2>
     <div class="payrow"><select class="t" id="cu_int">${[0, 2, 4, 6, 8, 12, 13, 26].map(w => `<option value="${w}" ${(+c.interval || 0) === w ? 'selected' : ''}>${w ? 'Every ' + w + ' weeks' : 'Off'}</option>`).join('')}</select>${c.interval ? '<button class="btn ghost" id="cu_copy">Copy text</button>' : ''}</div></div>
   <div class="card"><h2>Messages<span class="count"><a href="#/msgs/${c.id}">See all</a></span></h2>
@@ -2408,6 +2421,7 @@ async function renderCustomer(v, id) {
     $('#cu_tag').onchange = async e => { c.tag = e.target.value || null; await DB.put('customers', c); };
     $('#cu_del').onclick = async () => {
       if (!(await confirmAsk(`Delete ${c.name || 'this client'}?${mine.length ? ` Their ${mine.length} job${mine.length === 1 ? '' : 's'} stay in your Jobs and Money history.` : ''}`))) return;
+      await keepReferralCredit(c, cs, jobs);
       for (const j of mine) { j.customerId = 'removed'; await DB.put('jobs', j); }
       await DB.del('customers', c.id); renderCustomer.edit = null; toast('Client deleted'); nav('#/customers');
     };
@@ -2422,6 +2436,7 @@ async function renderCustomer(v, id) {
     bindReferral($('#cu_ref'), async val => { c.referral = val; await DB.put('customers', c); });
   }
   bindMember(v, c, () => renderCustomer(v, id));
+  bindRewardCard(c, cs, jobs, () => renderCustomer(v, id));
   $('#cu_int').onchange = async e => { c.interval = +e.target.value; c.intervalSince = c.interval ? Date.now() : null; await DB.put('customers', c); renderCustomer(v, id); };
   if ($('#cu_copy')) $('#cu_copy').onclick = () => Platform.copy(reminderText(c, jobs));
   $('#cu_view').onclick = () => previewPortal(c, () => renderCustomer(v, id));
@@ -4106,7 +4121,7 @@ const PortalUI = (() => {
     const iv = job.invoice;
     return `<div class="pcard"><h2>${iv.paid ? 'Paid. Thank you!' : 'Invoice'}</h2><div class="muted">${e([job.vehicle, fmtDay(job.date)].filter(Boolean).join(' · '))}</div>
       <div class="rows">${(iv.items || []).map(it => `<div><span>${e(it.name)}</span><span>${$m(it.amount)}</span></div>`).join('')}
-        ${iv.discount ? `<div><span>Discount</span><span>-${$m(iv.discount)}</span></div>` : ''}${iv.tax ? `<div><span>Tax</span><span>${$m(iv.tax)}</span></div>` : ''}
+        ${iv.discount ? `<div><span>Discount</span><span>-${$m(iv.discount)}</span></div>` : ''}${iv.friend ? `<div><span>New friend discount</span><span>-${$m(iv.friend)}</span></div>` : ''}${iv.credit ? `<div><span>Referral credit</span><span>-${$m(iv.credit)}</span></div>` : ''}${iv.tax ? `<div><span>Tax</span><span>${$m(iv.tax)}</span></div>` : ''}
         ${iv.depositPaid ? `<div><span>Deposit paid</span><span>-${$m(iv.depositPaid)}</span></div>` : ''}
         <div class="big"><span>${iv.paid ? 'Total' : 'Balance due'}</span><span>${$m(iv.paid ? iv.total : iv.balance)}</span></div></div>
       ${!iv.paid && safe(b.payLink) ? `<a class="btn alt" href="${e(safe(b.payLink))}" target="_blank" rel="noopener">Pay ${$m(iv.balance)}</a>` : ''}
@@ -4128,6 +4143,9 @@ const PortalUI = (() => {
       ${next ? `<p>Next detail: ${e(fmtDay(next.date, next.time))}</p>` : ''}</div><div class="pw">
       ${jobs.map(j => (j.quote && (j.quote.options || []).length && !(j.invoice && j.invoice.paid) ? quoteCard(j, b) : '') + (j.invoice ? invoiceCard(j, b) : '') + (j.report ? reportCard(j) : '')).join('')}
       ${doc.membership ? `<div class="pcard"><h2>${e(doc.membership.plan)}</h2><div class="muted">${$m(doc.membership.price)} every ${e(doc.membership.interval)} weeks${doc.membership.next ? ' · next visit around ' + e(fmtDay(doc.membership.next)) : ''}</div>${doc.membership.includes ? `<div class="note">${e(doc.membership.includes)}</div>` : ''}</div>` : ''}
+      ${doc.credit ? `<div class="pcard"><h2>${doc.credit.balance ? 'Your credit: ' + $m(doc.credit.balance) : 'Send a friend, get $50 off'}</h2>
+        ${doc.credit.balance ? `<div class="muted">As of ${e(fmtDay(doc.credit.asOf))}. Covers up to half of a visit.${doc.credit.next ? ' ' + $m(doc.credit.next.amt) + ' expires ' + e(new Date(doc.credit.next.date + 'T12:00:00').toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })) + '.' : ''}</div>` : ''}
+        <div class="note">When a new friend's first detail is $200 or more, they get $25 off and you get $50 credit. At $600 or more, you get $100. Have them give us your name when they book.</div></div>` : ''}
       ${doc.bookUrl ? `<a class="btn line" href="${e(doc.bookUrl)}">Book another detail</a>` : ''}
       <footer><p>${e([b.phone, b.link].filter(Boolean).join(' · '))}</p></footer></div></div>`;
     root.querySelectorAll('[data-job]').forEach(card => {
@@ -4167,12 +4185,13 @@ const PortalUI = (() => {
           <label>City</label><input id="bk_city" autocomplete="address-level2">
           <div class="two"><div><label>Name</label><input id="bk_name" autocomplete="name"></div><div><label>Phone</label><input id="bk_phone" type="tel" autocomplete="tel"></div></div>
           <label>Email (optional)</label><input id="bk_email" type="email" autocomplete="email">
+          <label>Did a friend send you? (optional)</label><input id="bk_referredBy" placeholder="Their first and last name">
           <label>Anything we should know?</label><textarea id="bk_notes" rows="3" placeholder="Pet hair, stains, gate code…"></textarea>
           <input class="hp" id="bk_website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="button" class="btn" id="bk_go">Request this time</button><div class="err" id="bk_err"></div>
           <p class="muted" style="margin-top:10px">We'll text to confirm.</p></div>
         <footer>${e([b.phone, b.link].filter(Boolean).join(' · '))}</footer></div></div>`;
-      const keep = ['vehicle', 'address', 'city', 'name', 'phone', 'email', 'notes'];
+      const keep = ['vehicle', 'address', 'city', 'name', 'phone', 'email', 'referredBy', 'notes'];
       keep.forEach(k => { const i = root.querySelector('#bk_' + k); if (draw.v && draw.v[k]) i.value = draw.v[k]; i.oninput = () => { draw.v = draw.v || {}; draw.v[k] = i.value; }; });
       root.querySelectorAll('[data-svc]').forEach(x => x.onclick = () => { st.svc = +x.dataset.svc; draw(); });
       root.querySelectorAll('[data-size]').forEach(x => x.onclick = () => { st.size = x.dataset.size; draw(); });
@@ -4277,12 +4296,135 @@ document.addEventListener('visibilitychange', checkSquare);
 window.addEventListener('focus', checkSquare);
 setTimeout(checkSquare, 1500);
 
+/* ---------- Referrals and credit: 1 point = $1 ----------
+   Balances are worked out from paid jobs every time, never stored, so undoing a payment also undoes its points.
+   On a client: referredBy = id of the client who sent them, referredName = the name they typed when booking,
+   creditAdj = [{ id, at, amt, note }] changes made by hand. On a job: friendOff, credit, creditAt. */
+const REWARDS = { start: new Date(2026, 11, 23).getTime(), min: 200, big: 600, pay: 50, payBig: 100, friend: 25, per100: 5, days: 365 };
+const paidOn = j => (j.billing && j.billing.paidAt) || jobDate(j);
+const priceBeforeRewards = j => { const t = jobTotal(j); return Math.max(0, t.sub - t.disc); };
+const isMemberVisit = j => !!j.member && (j.items || []).some(i => / visit$/.test(i.name || ''));
+function paidJobsOf(c, jobs) { return jobs.filter(j => j.customerId === c.id && billStatus(j) === 'paid' && priceBeforeRewards(j) > 0).sort((a, b) => paidOn(a) - paidOn(b)); }
+// What sending this friend is worth: { state: 'waiting' | 'old' | 'low' | 'second' | 'earned', amt, at }
+function referralReward(friend, jobs) {
+  const paid = paidJobsOf(friend, jobs), first = paid[0], m = friend.membership;
+  if (!first) return { state: 'waiting', amt: 0 };
+  if (paidOn(first) < REWARDS.start) return { state: 'old', amt: 0 };
+  const price = priceBeforeRewards(first);
+  if (price >= REWARDS.big) return { state: 'earned', amt: REWARDS.payBig, at: paidOn(first) };
+  if (isMemberVisit(first) || (m && (m.since || 0) <= paidOn(first))) return paid[1] ? { state: 'earned', amt: REWARDS.pay, at: paidOn(paid[1]) } : { state: 'second', amt: 0 };
+  return price >= REWARDS.min ? { state: 'earned', amt: REWARDS.pay, at: paidOn(first) } : { state: 'low', amt: 0 };
+}
+function rewardLedger(c, cs, jobs, now = Date.now()) {
+  const rows = [];
+  for (const f of cs) if (f.referredBy === c.id && f.id !== c.id) { const r = referralReward(f, jobs); if (r.amt) rows.push({ at: r.at, amt: r.amt, kind: 'ref', label: 'Sent ' + (f.name || 'a friend') }); }
+  for (const j of paidJobsOf(c, jobs)) {
+    if (paidOn(j) < REWARDS.start || isMemberVisit(j)) continue;
+    const t = jobTotal(j), amt = Math.floor((t.total - t.tax) * REWARDS.per100 / 100 + 1e-9);
+    if (amt > 0) rows.push({ at: paidOn(j), amt, kind: 'own', label: 'Own detail' });
+  }
+  for (const a of c.creditAdj || []) if (+a.amt) rows.push({ at: a.at, amt: +a.amt, kind: 'adj', label: a.note || (a.amt > 0 ? 'Added by hand' : 'Taken off by hand') });
+  for (const j of jobs) if (j.customerId === c.id) { const u = jobTotal(j).credit; if (u) rows.push({ at: j.creditAt || paidOn(j), amt: -u, kind: 'use', label: billStatus(j) === 'paid' ? 'Used on a detail' : 'Set aside for an unpaid job', jobId: j.id }); }
+  rows.sort((a, b) => a.at - b.at || b.amt - a.amt);
+  // Spend the oldest credit first; anything left after a year is gone.
+  const lots = [];
+  for (const r of rows) {
+    if (r.amt > 0) { lots.push({ left: r.amt, ends: r.at + REWARDS.days * DAY }); continue; }
+    let need = -r.amt;
+    for (const l of lots) { if (l.ends <= r.at || !need) continue; const x = Math.min(l.left, need); l.left -= x; need -= x; }
+  }
+  const live = lots.filter(l => l.left > 0 && l.ends > now), expired = lots.filter(l => l.ends <= now).reduce((a, l) => a + l.left, 0);
+  return { balance: live.reduce((a, l) => a + l.left, 0), next: live[0] || null, expired, rows: rows.reverse() };
+}
+// The most credit this job could use, counting what's already on it.
+function creditRoom(job, balance) { const t = jobTotal(job); return Math.max(0, Math.min(balance + t.credit, Math.floor(priceBeforeRewards(job) / 2))); }
+function canGetFriendOff(c, job, jobs) {
+  return !!c.referredBy && !job.friendOff && !(c.membership && c.membership.active) && priceBeforeRewards(job) >= REWARDS.min
+    && !paidJobsOf(c, jobs).some(j => j.id !== job.id) && !jobs.some(j => j.id !== job.id && j.customerId === c.id && j.friendOff);
+}
+async function fillRewardOffers(job, save, rerender) {
+  if (!job.customerId) return;
+  const [cs, saved] = await Promise.all([DB.all('customers'), DB.all('jobs')]), c = cs.find(x => x.id === job.customerId), box = $('#q_rw');
+  if (!c || !box) return;
+  const jobs = [...saved.filter(j => j.id !== job.id), job], led = rewardLedger(c, cs, jobs), room = creditRoom(job, led.balance), t = jobTotal(job), by = cs.find(x => x.id === c.referredBy);
+  const friend = canGetFriendOff(c, job, jobs), more = room > t.credit;
+  box.innerHTML = (friend ? `<button class="btn ghost block" id="q_fron" style="margin-top:10px">Take ${money(REWARDS.friend)} off, sent by ${esc((by && by.name) || 'a client')}</button><div class="sub" style="margin-top:4px">Skip this if they're using another new-customer offer.</div>` : '')
+    + (more ? `<button class="btn ghost block" id="q_cron" style="margin-top:10px">Use ${money(room)} of their credit</button>` : '')
+    + (more && led.balance + t.credit > room ? `<div class="sub" style="margin-top:4px">They have ${money(led.balance + t.credit)}. Credit covers up to half of a visit.</div>` : '');
+  if ($('#q_fron')) $('#q_fron').onclick = async () => { job.friendOff = true; await save(); rerender(); };
+  if ($('#q_cron')) $('#q_cron').onclick = async () => { job.credit = room; job.creditAt = Date.now(); await save(); rerender(); };
+}
+function whoSentHtml(id, cs, c = {}) {
+  const list = cs.filter(x => x.id !== c.id && x.name && x.referredBy !== (c.id || '-')).sort((a, b) => a.name.localeCompare(b.name));
+  return `<select class="t" id="${id}"><option value="">Nobody picked</option>${list.map(x => `<option value="${esc(x.id)}" ${x.id === c.referredBy ? 'selected' : ''}>${esc(x.name)}${digits(x.phone) ? ' · ' + esc(digits(x.phone).slice(-4)) : ''}</option>`).join('')}</select>`;
+}
+// A name typed on the booking page only links itself when exactly one client has that name.
+function matchReferrer(name, cs, selfId) {
+  const n = String(name || '').trim().toLowerCase().replace(/\s+/g, ' '); if (!n) return null;
+  const hits = cs.filter(x => x.id !== selfId && (x.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === n);
+  return hits.length === 1 ? hits[0] : null;
+}
+const REF_STATE = { waiting: 'No paid detail yet', old: 'Already a client before the program', low: 'First detail was under $200', second: 'Member, earns after the 2nd paid visit' };
+function rewardCardHtml(c, cs, jobs) {
+  const L = rewardLedger(c, cs, jobs), sent = cs.filter(f => f.referredBy === c.id && f.id !== c.id);
+  return `<div class="card" id="rwCard"><h2>Referrals &amp; credit<span class="count">${money(L.balance)} credit</span></h2>
+    ${L.next ? `<div class="sub">${money(L.next.left)} of it expires ${fmtDate(L.next.ends)}</div>` : ''}
+    <label class="f" for="rw_by">Who sent them</label>${whoSentHtml('rw_by', cs, c)}
+    ${c.referredName && !c.referredBy ? `<div class="sub" style="margin-top:6px">They wrote "${esc(c.referredName)}" when they booked. Pick that client here.</div>` : ''}
+    ${sent.length ? `<div class="hsub">Friends they sent</div>${sent.map(f => { const r = referralReward(f, jobs); return `<a class="hist" href="#/customer/${f.id}"><span><b>${esc(f.name || 'Client')}</b><span class="sub">${r.amt ? 'Earned ' + fmtDate(r.at) : REF_STATE[r.state]}</span></span>${r.amt ? `<span class="pill done">+${money(r.amt)}</span>` : ''}</a>`; }).join('')}` : ''}
+    ${L.rows.length ? `<details class="fold"><summary>Credit history</summary>${L.rows.slice(0, 20).map(r => `<div class="kv"><span>${fmtDate(r.at)} · ${esc(r.label)}</span><b>${r.amt > 0 ? '+' : '-'}${money(Math.abs(r.amt))}</b></div>`).join('')}${L.expired ? `<div class="kv"><span>Expired</span><b>-${money(L.expired)}</b></div>` : ''}</details>` : ''}
+    <details class="fold"><summary>Add or remove credit</summary><div class="two"><div><label class="f" for="rw_amt">Amount</label><input class="t" id="rw_amt" inputmode="decimal" placeholder="$"></div><div><label class="f" for="rw_note">Reason</label><input class="t" id="rw_note" placeholder="Optional"></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="rw_sub">Remove</button><button class="btn" id="rw_add">Add</button></div></details></div>`;
+}
+function bindRewardCard(c, cs, jobs, rerender) {
+  $('#rw_by').onchange = async e => { c.referredBy = e.target.value || null; if (c.referredBy && !c.referral) c.referral = 'Friend or family'; await DB.put('customers', c); rerender(); };
+  const adj = async sign => {
+    const n = Math.round((parseFloat($('#rw_amt').value.replace(/[^0-9.]/g, '')) || 0) * 100) / 100; if (!n) { toast('Enter an amount'); return; }
+    if (sign < 0 && n > rewardLedger(c, cs, jobs).balance) { toast('That\'s more than they have'); return; }
+    c.creditAdj = [...(c.creditAdj || []), { id: uid(), at: Date.now(), amt: sign * n, note: $('#rw_note').value.trim() }];
+    await DB.put('customers', c); toast(sign > 0 ? 'Credit added' : 'Credit removed'); rerender();
+  };
+  $('#rw_add').onclick = () => adj(1); $('#rw_sub').onclick = () => adj(-1);
+}
+// Deleting a friend unlinks their jobs, so keep what the client who sent them already earned.
+async function keepReferralCredit(friend, cs, jobs) {
+  const r = referralReward(friend, jobs), by = r.amt && cs.find(x => x.id === friend.referredBy); if (!by) return;
+  by.creditAdj = [...(by.creditAdj || []), { id: uid(), at: r.at, amt: r.amt, note: 'Sent ' + (friend.name || 'a friend') }];
+  await DB.put('customers', by);
+}
+function rewardText(by, friend, amt, balance) {
+  const first = n => (n || '').trim().split(/\s+/)[0];
+  return `Hi ${first(by.name) || 'there'}, thank you for sending ${first(friend.name) || 'your friend'} my way! You earned ${money(amt)} off a future detail.${balance > amt ? ` You have ${money(balance)} in credit now.` : ''} It's good for 12 months and covers up to half of a visit. Just tell me when you want to use it.`;
+}
+function rewardTasks(cs, jobs, now = Date.now()) {
+  const out = [];
+  for (const f of cs) {
+    const by = f.referredBy && f.referredBy !== f.id && cs.find(x => x.id === f.referredBy); if (!by || f.refThankedAt) continue;
+    const r = referralReward(f, jobs); if (!r.amt || now - r.at > 30 * DAY) continue;
+    out.push({ f, by, amt: r.amt, at: r.at });
+  }
+  return out;
+}
+function rewardReport(cs, jobs, from) {
+  const by = {}; let revenue = 0, unused = 0;
+  for (const c of cs) unused += rewardLedger(c, cs, jobs).balance;
+  for (const f of cs) {
+    const s = f.referredBy && f.referredBy !== f.id && cs.find(x => x.id === f.referredBy); if (!s) continue;
+    const mine = paidJobsOf(f, jobs).filter(j => paidOn(j) >= from), r = referralReward(f, jobs), got = r.amt && r.at >= from ? r.amt : 0;
+    if (!mine.length && !got) continue;
+    const x = by[s.id] = by[s.id] || { id: s.id, name: s.name || 'Client', n: 0, sum: 0, earned: 0 }, sum = mine.reduce((a, j) => a + (j.billing.amount ?? jobTotal(j).total), 0);
+    x.n++; x.sum += sum; x.earned += got; revenue += sum;
+  }
+  return { top: Object.values(by).sort((a, b) => b.sum - a.sum), revenue, unused };
+}
+
 // ---- quote options (Good / Better / Best) ----
 function ensureOpts(job) { if (!job.opts) { job.opts = [{ label: optLabelGuess(job.items) || 'Option 1', items: job.items || [], discount: +job.discount || 0 }]; job.optIdx = 0; } }
 function optLabelGuess(items) { const n = (items || [])[0] && items[0].name; return n ? n.replace(/ \((Small|Medium|Large)\)$/, '').replace(/ Package$/, '') : ''; }
 function syncOpt(job) { if (job.opts) { const o = job.opts[job.optIdx || 0]; if (o) { o.items = job.items || []; o.discount = +job.discount || 0; } } }
 function switchOpt(job, i) { syncOpt(job); job.optIdx = i; job.items = job.opts[i].items || []; job.discount = job.opts[i].discount || 0; }
-function optTotal(job, o) { return jobTotal({ items: o.items || [], discount: o.discount || 0 }).total; }
+function optTotal(job, o) { return optTotals(job, o).total; }
+function optTotals(job, o) { return jobTotal({ items: o.items || [], discount: o.discount || 0, friendOff: job.friendOff, credit: job.credit }); }
 
 // ---- deposits ----
 function depositDue(job) {
@@ -4338,13 +4480,13 @@ async function buildPortalDoc(c, imageUrl) {
     if ((j.items || []).length && st !== 'paid' && (j.quoteSentAt || j.approval)) {
       if (j.opts) syncOpt(j);
       const opts = j.opts && j.opts.length > 1 ? j.opts : [{ label: j.opts ? j.opts[0].label : 'Quote', items: j.items, discount: j.discount }];
-      d.quote = { options: opts.map(o => ({ label: o.label, items: (o.items || []).map(i => ({ name: i.name })), discount: +o.discount || 0, total: optTotal(j, o) })), pick: j.optIdx || 0,
+      d.quote = { options: opts.map(o => ({ label: o.label, items: (o.items || []).map(i => ({ name: i.name })), discount: (t => t.disc + t.friend + t.credit)(optTotals(j, o)), total: optTotal(j, o) })), pick: j.optIdx || 0,
         approved: j.approval ? { at: j.approval.at, option: j.approval.option, name: j.approval.name } : null,
         deposit: depositDue(j) ? { amount: depositPaid(j) || depositDue(j), pct: j.depositAmt == null ? (s.depositPct ?? 25) : null, paid: !!depositPaid(j) } : null };
     }
     if (st === 'invoiced' || st === 'paid') {
       const t = jobTotal(j);
-      d.invoice = { items: (j.items || []).map(i => ({ name: i.name, amount: (+i.price || 0) * (+i.qty || 1) })), discount: t.disc, tax: t.tax, total: t.total, depositPaid: depositPaid(j), balance: balanceDue(j), paid: st === 'paid' };
+      d.invoice = { items: (j.items || []).map(i => ({ name: i.name, amount: (+i.price || 0) * (+i.qty || 1) })), discount: t.disc, friend: t.friend, credit: t.credit, tax: t.tax, total: t.total, depositPaid: depositPaid(j), balance: balanceDue(j), paid: st === 'paid' };
     }
     if (j.reportShared) {
       const media = await DB.byJob(j.id);
@@ -4361,6 +4503,7 @@ async function buildPortalDoc(c, imageUrl) {
     customer: { name: c.name, first: (c.name || '').split(/\s+/)[0] },
     jobs: out,
     membership: plan ? { plan: plan.name + (c.membership.option ? ' · ' + c.membership.option : ''), price: c.membership.price ?? plan.price, interval: plan.weeks, includes: plan.includes, next: (() => { const n = nextDue(c, jobs); return n ? dayKey(new Date(n)) : null; })() } : null,
+    credit: await (async () => { const L = rewardLedger(c, await DB.all('customers'), await DB.all('jobs')); return { balance: L.balance, asOf: dayKey(new Date()), next: L.next ? { amt: L.next.left, date: dayKey(new Date(L.next.ends)) } : null }; })(),
     bookUrl: Server.on() ? bookUrl() : (Server.available ? '' : '#'),
   };
 }
@@ -4613,7 +4756,7 @@ function renderRequest(v, id) {
       ${row('Email', '', x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : '')}
       ${row('Town', x.town || x.city)}${row('Address', x.address)}</div>
     <div class="card"><h2>What they want</h2>
-      ${row('Vehicle', x.vehicle)}${row('Size', x.size && (typeof SIZES_V !== 'undefined' ? SIZES_V[x.size] : x.size))}${row('Service', x.service)}
+      ${row('Sent by', x.referredBy)}${row('Vehicle', x.vehicle)}${row('Size', x.size && (typeof SIZES_V !== 'undefined' ? SIZES_V[x.size] : x.size))}${row('Service', x.service)}
       ${row('Extra dirty', extra)}${row('Best days', (x.days || []).join(', '))}
       ${x.date ? row('Asked for', new Date(x.date + 'T' + (x.time || '12:00')).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''}
       ${(x.fields || []).map(f => row(fieldLabel(f.k), f.v)).join('')}</div>
@@ -4630,7 +4773,13 @@ async function acceptBooking(x) {
   const job = { id: uid(), createdAt: Date.now(), status: 'Scheduled', date: x.date, time: x.time || '09:00', duration: 3, size, customer: x.name, phone: x.phone, email: x.email || '', vehicle: x.vehicle || '', address: x.address || '', city: x.city || '', notes: x.notes || '', services: x.service || '', source: 'online booking',
     items: svc ? [{ svc: svc.id, name: svc.prices ? `${svc.name} (${SIZES_V[size]})` : svc.name, price: svc.prices ? svc.prices[size] ?? 0 : svc.price ?? 0, qty: 1 }] : [] };
   if (job.items.length) job.billing = { status: 'quote' };
-  await DB.put('jobs', job); await linkCustomer(job);
+  await DB.put('jobs', job); const c = await linkCustomer(job);
+  if (c && x.referredBy && !c.referredBy) {
+    const by = matchReferrer(x.referredBy, await DB.all('customers'), c.id);
+    c.referredName = x.referredBy; if (by) c.referredBy = by.id;
+    if (!c.referral || c.referral === 'Online booking') c.referral = 'Friend or family';
+    await DB.put('customers', c);
+  }
   Requests.set(Requests.get().filter(r => r.id !== x.id));
   queueFollowupSync(); queueBookingPublish();
   nav('#/job/' + job.id);
@@ -5661,6 +5810,9 @@ async function collectTasks() {
     const mine = custJobs(c, jobs); if (mine.some(j => j.date && j.date >= todayK && stageIdx(j) < 6)) continue;
     push({ key: 'due:' + c.id + ':' + dayKey(new Date(due)), src: 'client', title: 'Book ' + ((c.name || 'client').split(' ')[0]) + '\'s next visit', sub: (c.interval ? 'Every ' + c.interval + ' weeks' : 'Repeat client') + ' · due ' + fmtDate(due), date: dayKey(new Date(due)), href: '#/customer/' + c.id, act: { label: 'Copy text', run: () => Platform.copy(reminderText(c, jobs)) } });
   }
+  // Clients who just earned credit for sending a friend
+  for (const { f, by, amt, at } of rewardTasks(cs, jobs, now)) push({ key: 'ref:' + f.id, src: 'client', title: 'Thank ' + (by.name || 'a client') + ' for sending ' + (f.name || 'a friend'), sub: 'They earned ' + money(amt) + ' in credit', date: dayKey(new Date(at)), href: '#/customer/' + by.id,
+    act: { label: 'Text', run: () => { if (Server.on() && by.token) publishPortal(by).catch(() => {}); openComposer({ customerId: by.id, customer: by.name, phone: by.phone }, 'custom', rewardText(by, f, amt, rewardLedger(by, cs, jobs).balance), null, { onLog: async () => { const x = await DB.get('customers', f.id); if (x) { x.refThankedAt = Date.now(); await DB.put('customers', x); } } }); } } });
   // Jobs that still need closing out (posts, review) or paying
   for (const j of jobs) {
     const i = stageIdx(j), unpaid = billStatus(j) !== 'paid' && jobTotal(j).total > 0 && (i >= 4 || billStatus(j) === 'invoiced');
@@ -5857,7 +6009,7 @@ async function renderReports(v) {
   const [jobs, cs, exps] = await Promise.all([DB.all('jobs'), DB.all('customers'), DB.all('expenses')]);
   const leads = await leadsReconcile();
   if (!ROUTE_IS('#/reports')) return;
-  const range = renderReports.r || '90', R = reportData(jobs, cs, leads, exps, range);
+  const range = renderReports.r || '90', R = reportData(jobs, cs, leads, exps, range), RW = rewardReport(cs, jobs, range === 'all' ? 0 : Date.now() - (+range) * DAY);
   const bars = (o, n = 8, fmt = x => money(x.sum), sub = x => x.n + ' job' + (x.n === 1 ? '' : 's')) => {
     const e = Object.entries(o).sort((a, b) => (b[1].sum ?? b[1]) - (a[1].sum ?? a[1])).slice(0, n); const max = Math.max(1, ...e.map(([, x]) => x.sum ?? x));
     return e.length ? `<div class="rbars">${e.map(([k, x]) => `<div class="rbar"><span class="rl">${esc(k)}</span><span class="rt"><i style="width:${((x.sum ?? x) / max * 100).toFixed(1)}%"></i></span><b>${fmt(x)}</b>${sub ? `<small>${sub(x)}</small>` : ''}</div>`).join('')}</div>` : '<div class="sub">No data in this range yet.</div>';
@@ -5879,6 +6031,7 @@ async function renderReports(v) {
     <div class="rgrid">
       <div class="card"><h2>Revenue by lead source</h2>${bars(R.bySrc)}<div class="sub" style="margin-top:8px">From "How they found you" on each client.</div></div>
       <div class="card"><h2>Leads by source</h2>${L.length ? `<table class="rtable"><tr><th>Source</th><th>Leads</th><th>Booked</th><th>Rate</th><th>Value</th></tr>${L.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${x.n}</td><td>${x.won}</td><td>${pct(x.won, x.won + x.lost)}</td><td>${x.val ? money(x.val) : '–'}</td></tr>`).join('')}</table>` : '<div class="sub">No leads in this range yet.</div>'}</div>
+      <div class="card"><h2>Referrals<span class="count">${money(RW.revenue)}</span></h2>${RW.top.length ? `<table class="rtable"><tr><th>Sent by</th><th>Friends</th><th>Revenue</th><th>Earned</th></tr>${RW.top.slice(0, 8).map(x => `<tr><td><a href="#/customer/${x.id}">${esc(x.name)}</a></td><td>${x.n}</td><td>${money(x.sum)}</td><td>${money(x.earned)}</td></tr>`).join('')}</table>` : '<div class="sub">No referrals in this range yet. Set "Who sent them" on a client to start.</div>'}<div class="kv"><span>Unused credit, all clients</span><b>${money(RW.unused)}</b></div></div>
       <div class="card"><h2>Top services</h2>${bars(R.bySvc, 8, x => money(x.sum), x => x.n + '×')}</div>
       <div class="card"><h2>Revenue by town</h2>${bars(R.byCity)}</div>
       <div class="card"><h2>Best clients</h2>${bars(R.byClient, 8)}</div>
