@@ -4720,7 +4720,7 @@ async function renderRequest(v, id, retried) {
       ${row('Town', x.town || x.city)}${row('Address', x.address)}</div>
     <div class="card"><h2>What they want</h2>
       ${row('Vehicle', x.vehicle)}${row('Size', x.size && (typeof SIZES_V !== 'undefined' ? SIZES_V[x.size] : x.size))}${row('Service', isBk ? '' : x.service)}${row('Trim', reqTrim(x))}
-      ${row('Extra dirty', isBk && x.dirty ? 'Yes, pet hair / stains / heavy dirt' : extra)}${row('Sent by', x.referredBy)}${row('Spigot and power', { yes: 'Yes', unsure: 'Not sure' }[x.utilities])}${row('Best days', (x.days || []).join(', '))}
+      ${row('Extra dirty', isBk && x.dirty ? 'Yes, pet hair / stains / heavy dirt' : extra)}${row('Heard about you', [x.heard, x.heardNote].filter(Boolean).join(': '))}${row('Sent by', x.referredBy)}${row('Spigot and power', { yes: 'Yes', unsure: 'Not sure' }[x.utilities])}${row('Best days', (x.days || []).join(', '))}
       ${(x.fields || []).map(f => row(fieldLabel(f.k), f.v)).join('')}</div>
     <div class="card"><h2>Their message</h2><div style="white-space:pre-wrap;word-break:break-word;line-height:1.45">${x.notes || x.text ? esc(x.notes || x.text) : '<span class="sub">No message.</span>'}</div></div>
     ${photos.length || x.photosSkipped ? `<div class="card"><h2>Photos<span class="count">${photos.length}</span></h2>
@@ -4743,7 +4743,7 @@ async function acceptBooking(x) {
   Requests.set(Requests.get().filter(r => r.id !== x.id));
   const cat = Catalog.get(), size = x.size || 'M', first = (x.name || '').trim().split(/\s+/)[0] || 'there';
   const items = (x.items || [{ name: x.service, price: 0 }]).map(i => { const svc = cat.find(c => c.name === i.name); return { svc: svc ? svc.id : null, name: i.name + (i.sized ? ` (${SIZES_V[size]})` : i.trim ? ` (${reqTrim(x)})` : ''), price: i.price, qty: 1 }; });
-  const notes = [x.notes, x.dirty && 'Pet hair, stains or heavy dirt (said it can add to the price)', x.utilities === 'unsure' && 'Not sure about the spigot and power outlet', x.offer && 'New Year offer: price needs 6 months of monthly visits'].filter(Boolean).join(' · ');
+  const notes = [x.notes, x.heardNote && 'Heard about us: ' + x.heardNote, x.dirty && 'Pet hair, stains or heavy dirt (said it can add to the price)', x.utilities === 'unsure' && 'Not sure about the spigot and power outlet', x.offer && 'New Year offer: price needs 6 months of monthly visits'].filter(Boolean).join(' · ');
   const job = { id: uid(), createdAt: Date.now(), status: 'Scheduled', date: x.date, time: x.time || '09:00', arrive: x.timeEnd ? { from: x.time, to: x.timeEnd } : null, duration: x.mins ? x.mins / 60 : 3, size, customer: x.name, phone: x.phone, email: x.email || '', vehicle: x.vehicle || '', address: x.address || '', city: x.city || '', notes, services: x.service || '', source: 'online booking', items, billing: { status: 'quote' } };
   await DB.put('jobs', job); const c = await linkCustomer(job);
   if (c && x.referredBy && !c.referredBy) {
@@ -4752,6 +4752,7 @@ async function acceptBooking(x) {
     if (!c.referral || c.referral === 'Online booking') c.referral = 'Friend or family';
     await DB.put('customers', c);
   }
+  if (c && x.heard && (!c.referral || c.referral === 'Online booking')) { c.referral = x.heard; await DB.put('customers', c); }
   if (c && x.offer) { c.offer = { ...(c.offer || {}), kind: x.offer, status: 'yes', at: Date.now() }; await DB.put('customers', c); }
   BookDecisions.add({ id: x.id, status: 'approved', jobId: job.id }); queueFollowupSync();
   nav('#/job/' + job.id);
@@ -5626,7 +5627,7 @@ async function leadsReconcile() {
 }
 async function leadClient(l) {
   if (l.customerId) { const c = await DB.get('customers', l.customerId); if (c) return c; }
-  const c = { id: uid(), createdAt: Date.now(), name: l.name || 'New lead', phone: l.phone || '', email: l.email || '', address: l.address || '', city: l.town || '', vehicle: l.vehicle || '', interval: 0, notes: l.notes || '', referral: leadReferral(l.source), tag: 'lead' };
+  const c = { id: uid(), createdAt: Date.now(), name: l.name || 'New lead', phone: l.phone || '', email: l.email || '', address: l.address || '', city: l.town || '', vehicle: l.vehicle || '', interval: 0, notes: l.notes || '', referral: (l.req && l.req.heard) || leadReferral(l.source), tag: 'lead' };
   await DB.put('customers', c); Leads.update(l.id, { customerId: c.id }, 'Saved to Clients');
   return c;
 }
@@ -6265,7 +6266,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-23.5';
+const APP_VERSION = '2026-12-23.6';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {

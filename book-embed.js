@@ -34,9 +34,10 @@ p{margin:0}
 .lead a,.fine a{color:inherit;text-underline-offset:3px}
 label.f{display:block;font-weight:700;margin:22px 0 7px}
 label.f small,legend small{font-weight:400;color:var(--m);font-size:inherit}
-input.t,textarea.t{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #8b98a3;border-radius:12px;padding:13px 15px;-webkit-appearance:none;appearance:none}
+input.t,select.t,textarea.t{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #8b98a3;border-radius:12px;padding:13px 15px;-webkit-appearance:none;appearance:none}
+select.t{padding-right:42px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23071c2f' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}
 textarea.t{min-height:104px;resize:vertical}
-input.t:focus,textarea.t:focus{outline:3px solid var(--sky);outline-offset:0;border-color:var(--n)}
+input.t:focus,select.t:focus,textarea.t:focus{outline:3px solid var(--sky);outline-offset:0;border-color:var(--n)}
 .bad{border-color:#b3261e!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 fieldset{border:0;margin:24px 0 0;padding:0}
@@ -160,7 +161,7 @@ h3{font-size:20px;margin:26px 0 12px}
   var AMOUNT = { S: ['Minimal', 'Mirror caps, cowl or a bumper strip'], M: ['Moderate', 'Bumper trim plus several pieces'], L: ['Extensive', 'Flares, rockers and full bumpers'] };
   var STEPS = ['Your car', 'Package', 'Add-ons', 'Day', 'Details'];
   var menu, days = [], step = 0, tab = 'full', more = false, month = null, sending = false, error = '';
-  var st = { vehicle: '', city: '', size: '', pkg: '', trim: 'S', addons: [], offer: false, date: '', start: '', name: '', phone: '', email: '', address: '', dirty: false, utilities: '', referredBy: '', notes: '', website: '' };
+  var st = { vehicle: '', city: '', size: '', pkg: '', trim: 'S', addons: [], offer: false, date: '', start: '', name: '', phone: '', email: '', address: '', dirty: false, utilities: '', heard: '', heardNote: '', referredBy: '', notes: '', website: '' };
 
   var byId = function (list, id) { return list.filter(function (x) { return x.id === id; })[0]; };
   var pkg = function () { return byId(menu.packages, st.pkg); };
@@ -237,15 +238,22 @@ h3{font-size:20px;margin:26px 0 12px}
         return '<button type="button" role="radio" aria-checked="' + (st.start === w.start) + '" class="pick" data-win="' + w.start + '"' + (can ? '' : ' disabled') + '><b>' + fmtWin(w) + '</b>' + (can ? '' : '<span>' + (w.room ? 'Not enough time for this job' : 'Taken') + '</span>') + '</button>';
       }).join('') + '</div></div></div>';
   }
+  // Values match the CRM's own list of referral sources, so its reports count them.
+  var HEARD = ['Google', 'Instagram', 'Facebook', 'TikTok', 'Nextdoor', 'Friend or family', ['Saw the truck', 'Saw your truck'], ['Repeat client', 'I’ve booked with you before'], ['Other', 'Somewhere else']];
+  function heardField() {
+    return '<label class="f" for="bk-heard">How did you hear about us? <small>(optional)</small></label><select class="t" id="bk-heard" data-in="heard"><option value="">Choose one</option>' +
+      HEARD.map(function (h) { var v = h.pop ? h[0] : h; return '<option value="' + v + '"' + (st.heard === v ? ' selected' : '') + '>' + (h.pop ? h[1] : h) + '</option>'; }).join('') + '</select>' +
+      (st.heard === 'Friend or family' ? field('referredBy', 'Who sent you?', 'placeholder="Their first and last name" autocomplete="off"', '(optional)') : st.heard === 'Other' ? field('heardNote', 'Where was it?', 'autocomplete="off"', '(optional)') : '');
+  }
   function detailStep() {
     var radio = function (v, t) { return pick('util', v, st.utilities === v, '', '<b>' + t + '</b>'); };
     return '<h2>Where should we come?</h2><p class="lead">We only use this for your booking.</p>' +
       '<div class="two"><div>' + field('name', 'Name', 'autocomplete="name"') + '</div><div>' + field('phone', 'Mobile number', 'type="tel" autocomplete="tel" inputmode="tel"') + '</div></div>' +
       '<div class="two"><div>' + field('address', 'Street address', 'autocomplete="street-address"') + '</div><div>' + field('city', 'City or ZIP', 'autocomplete="address-level2"') + '</div></div>' +
-      '<div class="two"><div>' + field('email', 'Email', 'type="email" autocomplete="email"', '(optional)') + '</div><div>' + field('referredBy', 'Did a friend send you?', 'placeholder="Their first and last name" autocomplete="off"', '(optional)') + '</div></div>' +
+      field('email', 'Email', 'type="email" autocomplete="email"', '(optional)') +
       '<fieldset role="radiogroup" aria-labelledby="bk-ut"><legend id="bk-ut">Is there an outdoor spigot and power outlet we can use?</legend><div class="sizes" style="grid-template-columns:1fr 1fr">' + radio('yes', 'Yes') + radio('unsure', 'Not sure') + '</div></fieldset>' +
       '<div style="margin-top:20px">' + pick('dirty', '1', st.dirty, 'add', '<span class="box"></span><span><b>Pet hair, stains or heavy dirt</b><span>This can add to the price, starting at $50. We’ll tell you before we start.</span></span><span></span>', 'checkbox') + '</div>' +
-      '<label class="f" for="bk-notes">Anything we should know? <small>(optional)</small></label><textarea class="t" id="bk-notes" data-in="notes" placeholder="Gate code, where to park, spots that bother you">' + e(st.notes) + '</textarea>' +
+      '<label class="f" for="bk-notes">Anything we should know? <small>(optional)</small></label><textarea class="t" id="bk-notes" data-in="notes" placeholder="Gate code, where to park, spots that bother you">' + e(st.notes) + '</textarea>' + heardField() +
       '<div class="hp" aria-hidden="true"><label>Website<input data-in="website" tabindex="-1" autocomplete="off"></label></div>';
   }
   function summary() {
@@ -301,7 +309,9 @@ h3{font-size:20px;margin:26px 0 12px}
   function send() {
     sending = true; error = ''; draw();
     var body = { pkg: st.pkg, size: st.size, trim: st.trim, addons: addons().map(function (a) { return a.id; }), offer: !!(st.offer && offerFor()) };
-    ['date', 'start', 'vehicle', 'city', 'name', 'phone', 'email', 'address', 'dirty', 'utilities', 'referredBy', 'notes', 'website'].forEach(function (k) { body[k] = st[k]; });
+    ['date', 'start', 'vehicle', 'city', 'name', 'phone', 'email', 'address', 'dirty', 'utilities', 'heard', 'notes', 'website'].forEach(function (k) { body[k] = st[k]; });
+    if (st.heard === 'Friend or family') body.referredBy = st.referredBy;
+    if (st.heard === 'Other') body.heardNote = st.heardNote;
     fetch(origin + '/api/booking', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         sending = false;
@@ -324,7 +334,7 @@ h3{font-size:20px;margin:26px 0 12px}
   }
 
   root.innerHTML = '<style>' + CSS + '</style><div class="bk app"><div class="w done"><p>Loading open times…</p></div></div>';
-  root.addEventListener('input', function (ev) { var k = ev.target.dataset && ev.target.dataset.in; if (k) { st[k] = ev.target.value; ev.target.classList.remove('bad'); } });
+  root.addEventListener('input', function (ev) { var k = ev.target.dataset && ev.target.dataset.in; if (k) { st[k] = ev.target.value; ev.target.classList.remove('bad'); if (k === 'heard') draw('#bk-heard'); } });
   root.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); next(); } });
   root.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || b.disabled) return;

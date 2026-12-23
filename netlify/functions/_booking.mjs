@@ -117,7 +117,7 @@ export async function bookingHandler(req, { store, load, notify, now = Date.now(
   const pack = PACKAGES.find(p => p.id === b.pkg);
   const ev = { type: 'booking', name, phone, email: clip(b.email, 120).trim(), vehicle, size: b.size, trim: quote.items.some(i => i.trim) ? b.trim || 'S' : '', address, city,
     service: quote.items.map(i => i.name).join(', '), pkg: b.pkg, items: quote.items, total: quote.total, mins: quote.mins, offer: quote.offer,
-    date: b.date, time: win.start, timeEnd: win.end, dirty: b.dirty === true, utilities: ['yes', 'unsure'].includes(b.utilities) ? b.utilities : '', referredBy: clip(b.referredBy, 80).trim(), notes: clip(b.notes, 2000).trim() };
+    date: b.date, time: win.start, timeEnd: win.end, dirty: b.dirty === true, utilities: ['yes', 'unsure'].includes(b.utilities) ? b.utilities : '', heard: clip(b.heard, 40).trim(), heardNote: clip(b.heardNote, 80).trim(), referredBy: clip(b.referredBy, 80).trim(), notes: clip(b.notes, 2000).trim() };
   try { await pushInbox(store, ev, id); }
   catch (e) { await setHold(store, { id, status: 'declined' }); throw e; } // don't keep a time for a request nobody will see
   if (notify) await notify({ title: 'New booking to approve', body: clip(`${name} · ${pack.full} · ${fmtWhen(b.date, win)} · $${quote.total}`, 160), url: '/#/request/' + id, tag: 'booking-' + id }).catch(() => {});

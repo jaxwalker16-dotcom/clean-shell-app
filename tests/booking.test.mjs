@@ -60,10 +60,10 @@ test('a short job leaves noon open, a long one takes it', () => {
 });
 test('a booking is priced on the server, reaches the CRM and pings the phone', async () => {
   const t = setup();
-  const r = await t.post({ ...base, addons: ['glass-ceramic-coating'], referredBy: 'Ann Lee', total: 1, price: 1 });
+  const r = await t.post({ ...base, addons: ['glass-ceramic-coating'], heard: 'Friend or family', referredBy: 'Ann Lee', total: 1, price: 1 });
   assert.equal(r.status, 200); assert.equal(r.headers.get('access-control-allow-origin'), SITE);
   const [ev] = await t.inbox();
-  assert.equal(ev.type, 'booking'); assert.equal(ev.total, 352); assert.equal(ev.mins, 255); assert.equal(ev.timeEnd, '09:00'); assert.equal(ev.referredBy, 'Ann Lee');
+  assert.equal(ev.type, 'booking'); assert.equal(ev.total, 352); assert.equal(ev.mins, 255); assert.equal(ev.timeEnd, '09:00'); assert.equal(ev.heard, 'Friend or family'); assert.equal(ev.referredBy, 'Ann Lee');
   assert.equal(ev.id, (await r.json()).id);
   assert.equal(t.pings.length, 1); assert.equal(t.pings[0].url, '/#/request/' + ev.id);
   assert.match(t.pings[0].body, /Sam Lee · Basic Package · Sun, Dec 27, 8 to 9 AM · \$352/);
