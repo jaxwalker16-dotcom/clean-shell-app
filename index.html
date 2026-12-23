@@ -369,6 +369,7 @@ main{padding:10px 16px calc(var(--safe-b) + 110px)}
 .card h2{font-size:17px;font-weight:600}
 .section-h{font-size:13px;font-weight:500;color:var(--mute);margin:0 16px 7px;letter-spacing:0}
 .group{background:var(--card);border-radius:14px;margin-bottom:22px;overflow:hidden}
+button.lrow{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit}
 .lrow{display:flex;align-items:center;gap:12px;padding:11px 14px 11px 16px;color:var(--shell);text-decoration:none;font-weight:400;position:relative;min-height:60px}
 .lrow+.lrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
 .lrow:active{background:rgba(255,255,255,.05)}
@@ -2288,7 +2289,7 @@ async function openDoc(job, kind) {
 }
 
 // Phone: 5 tabs, with the rest under More. Desktop sidebar lists everything.
-const MORE_TABS = ['money', 'scout', 'products', 'network', 'leads', 'reports'];
+const MORE_TABS = ['money', 'scout', 'products', 'network', 'leads', 'reports', 'offers'];
 const TAB_LIST = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['customers', 'users', 'Clients', '#/customers'], ['messages', 'chat', 'Messages', '#/messages'],
   ['money', 'dollar', 'Money', '#/money', 'desk'], ['scout', 'radar', 'Scout', '#/scout', 'desk'], ['products', 'spray', 'Products', '#/products', 'desk'], ['network', 'network', 'Network', '#/network', 'desk'], ['more', 'more', 'More', '#/more', 'phone']];
 async function renderPast(v) {
@@ -2306,7 +2307,7 @@ function renderMore(v) {
   const item = (h, ic, name, sub, badge) => `<a class="lrow morerow" href="${h}"><span class="mic">${I(ic)}</span><span class="lmain"><b>${name}</b><span class="sub">${sub}</span></span>${badge ? `<span class="pill">${badge}</span>` : ''}<span class="chev">${I('chev')}</span></a>`;
   v.innerHTML = `<a class="searchbar" href="#/search">${I('search')}<span>Search clients, jobs, leads…</span></a>
     <div class="moregrid">
-    <div><div class="section-h">Grow</div><div class="group">${item('#/leads', 'users', 'Leads', 'Quote requests, bookings, Scout and hand-added leads', nl ? nl + ' new' : '')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div></div>
+    <div><div class="section-h">Grow</div><div class="group">${item('#/leads', 'users', 'Leads', 'Quote requests, bookings, Scout and hand-added leads', nl ? nl + ' new' : '')}${item('#/offers', 'chat', 'New Year offers', 'Who to text, what to say and who signed up')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div></div>
     <div><div class="section-h">Run the day</div><div class="group">${item('#/todo', 'check', 'To-do', 'Everything that needs doing, in one list')}${item('#/past', 'list', 'Past jobs', 'Every job before today')}${item('#/products', 'spray', 'Products', 'What you use and what to restock')}</div></div>
     <div><div class="section-h">Numbers</div><div class="group">${item('#/money', 'dollar', 'Money', 'Income, projected income, unpaid jobs, expenses')}${item('#/reports', 'chart', 'Reports', 'Revenue by source, service and town, close rate, repeat rate')}${item('#/expenses', 'coffee', 'Expenses & mileage', 'Receipts and miles for taxes')}</div></div>
     <div><div class="section-h">Setup</div><div class="group">${item('#/services', 'list', 'Services, prices & app key', 'Your menu, tax, messages and Online features (app key)')}${item('#/settings', 'gear', 'Drive & app', 'Google Drive photo backup, backups and updates')}</div></div>
@@ -4579,6 +4580,7 @@ function memberCardHtml(c, jobs) {
     const due = nextDue(c, jobs);
     return `<div class="card"><h2>${esc(plan.name)}<span class="count"><span class="pill done">Member</span></span></h2>
       <div class="sub">${m.option ? esc(m.option) + ' · ' : ''}${(m.price ?? plan.price) != null ? money(m.price ?? plan.price) + ' every ' + plan.weeks + ' weeks' : 'Every ' + plan.weeks + ' weeks · set a price in Settings'} · since ${fmtDate(m.since)}${due ? ' · next ' + fmtDate(due) : ''}</div>
+      ${offerOn(c) ? `<div class="sub" style="margin-top:6px"><b>New Year offer:</b> ${esc(OFFERS[c.offer.kind].name)} · 6 months end ${fmtDate(c.offer.until)}${offerSaved(c) ? ' · owes back ' + money(offerSaved(c)) + ' if they stop early' : ''}</div>` : ''}
       ${planOpts(plan).length > 1 ? `<label class="f" for="mb_opt">Price</label><select class="t" id="mb_opt">${planOpts(plan).map((o, i) => `<option value="${i}" ${o.label === m.option && o.price === m.price ? 'selected' : ''}>${esc(optText(o))}</option>`).join('')}${planOpts(plan).some(o => o.label === m.option && o.price === m.price) ? '' : `<option selected value="">${esc((m.option || 'Current') + (m.price != null ? ' · ' + money(m.price) : ''))}</option>`}<option value="custom">Custom price…</option></select>` : `<label class="f" for="mb_opt">Price</label><select class="t" id="mb_opt"><option value="" selected>${esc((m.option ? m.option + ' · ' : '') + (m.price != null ? money(m.price) : 'No price'))}</option><option value="custom">Custom price…</option></select>`}
       <div class="payrow hidden" id="mb_custbox" style="margin-top:8px"><input class="t money" id="mb_custom" inputmode="decimal" placeholder="Price for this client" value="${m.custom ? esc(m.price) : ''}"><button class="btn alt" id="mb_setc">Set</button></div>
       <div class="row" style="margin-top:12px"><a class="btn" style="text-decoration:none" href="#/new/${c.id}">Book visit</a><button class="btn ghost" id="mb_end">End</button></div></div>`;
@@ -4586,7 +4588,8 @@ function memberCardHtml(c, jobs) {
   return `<div class="card"><h2>Membership</h2>
     <select class="t" id="mb_plan">${plans.map(p => `<option value="${p.id}">${esc(p.name)} · every ${p.weeks} weeks</option>`).join('')}</select>
     <div class="payrow" style="margin-top:8px"><select class="t" id="mb_opt">${planOpts(plans[0]).map((o, i) => `<option value="${i}">${esc(optText(o))}</option>`).join('')}<option value="custom">Custom price…</option></select><button class="btn alt" id="mb_go">Start</button></div>
-    <input class="t money hidden" id="mb_custom" inputmode="decimal" placeholder="Price for this client, e.g. 70" style="margin-top:8px"></div>`;
+    <input class="t money hidden" id="mb_custom" inputmode="decimal" placeholder="Price for this client, e.g. 70" style="margin-top:8px">
+    <label class="f" for="mb_offer">New Year offer (6 months)</label><select class="t" id="mb_offer"><option value="">None</option>${Object.entries(OFFERS).map(([k, o]) => `<option value="${k}" ${c.offer && c.offer.status === 'yes' && c.offer.kind === k ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
 }
 function bindMember(v, c, rerender) {
   const price = () => { const n = parseFloat(($('#mb_custom').value || '').replace(/[^0-9.]/g, '')); return n > 0 ? Math.round(n * 100) / 100 : null; };
@@ -4597,8 +4600,8 @@ function bindMember(v, c, rerender) {
   }
   if ($('#mb_setc')) $('#mb_setc').onclick = async () => { const n = price(); if (n == null) { toast('Enter a price'); return; } c.membership = { ...c.membership, price: n, option: 'Custom', custom: true }; await DB.put('customers', c); toast('Price updated'); rerender(); };
   if ($('#mb_opt') && !$('#mb_go')) $('#mb_opt').onchange = async e => { if (e.target.value === 'custom') { $('#mb_custbox').classList.remove('hidden'); $('#mb_custom').focus(); return; } $('#mb_custbox').classList.add('hidden'); if (e.target.value === '') return; const plan = Plans.get().find(x => x.id === c.membership.planId), o = planOpts(plan)[+e.target.value]; c.membership = { ...c.membership, price: o.price, option: optLabel(o, plan), custom: false }; await DB.put('customers', c); toast('Price updated'); rerender(); };
-  if ($('#mb_go')) $('#mb_go').onclick = async () => { const p = Plans.get().find(x => x.id === $('#mb_plan').value), isC = $('#mb_opt').value === 'custom', o = isC ? { label: 'Custom', price: price() } : planOpts(p)[+$('#mb_opt').value || 0]; if (isC && o.price == null) { toast('Enter a price'); $('#mb_custom').focus(); return; } c.membership = { active: true, planId: p.id, price: o.price, option: isC ? 'Custom' : optLabel(o, p), custom: isC, since: Date.now() }; c.interval = +p.weeks || 4; await DB.put('customers', c); toast('Membership started'); rerender(); };
-  if ($('#mb_end')) $('#mb_end').onclick = async () => { if (!(await confirmAsk('End this membership?'))) return; c.membership = { ...c.membership, active: false, endedAt: Date.now() }; await DB.put('customers', c); rerender(); };
+  if ($('#mb_go')) $('#mb_go').onclick = async () => { const p = Plans.get().find(x => x.id === $('#mb_plan').value), isC = $('#mb_opt').value === 'custom', o = isC ? { label: 'Custom', price: price() } : planOpts(p)[+$('#mb_opt').value || 0]; if (isC && o.price == null) { toast('Enter a price'); $('#mb_custom').focus(); return; } c.membership = { active: true, planId: p.id, price: o.price, option: isC ? 'Custom' : optLabel(o, p), custom: isC, since: Date.now() }; const of = $('#mb_offer').value, at = Date.now(); if (of) c.offer = { kind: of, status: 'joined', at, until: offerUntil(at) }; else if (c.offer && c.offer.status === 'joined') c.offer = null; c.interval = +p.weeks || 4; await DB.put('customers', c); toast('Membership started'); rerender(); };
+  if ($('#mb_end')) $('#mb_end').onclick = async () => { if (!(await confirmAsk(offerOn(c) && c.offer.until > Date.now() ? 'They signed up for 6 months, until ' + fmtDate(c.offer.until) + '. If they stop early they pay back what they saved on the first job' + (offerSaved(c) ? ', ' + money(offerSaved(c)) : '') + '. End this membership?' : 'End this membership?'))) return; c.membership = { ...c.membership, active: false, endedAt: Date.now() }; await DB.put('customers', c); rerender(); };
 }
 
 // ---- automatic follow-ups ----
@@ -4934,6 +4937,7 @@ async function render() {
   if (h === '#/todo') return renderTodo(v);
   if (h === '#/leads') return renderLeads(v);
   if (h.startsWith('#/lead/')) return renderLead(v, h.split('/')[2]);
+  if (h === '#/offers') return renderOffers(v);
   if (h === '#/reports') return renderReports(v);
   if (h === '#/search') return renderSearch(v);
   if (h === '#/network') return renderNetwork(v);
@@ -5808,6 +5812,118 @@ async function renderLead(v, id) {
 }
 
 /* ---------- To-do: your own to-dos plus everything the app knows needs doing, in one list ---------- */
+/* ---------- New Year offers: who to text, what to say, who signed up ----------
+   Both offers need a 6-month membership. Where each person stands is saved on their client (or lead) record as
+   offer: { kind: 'detail' | 'coating', status: 'texted' | 'yes' | 'no' | 'joined', at, until }. */
+const OFFER_MONTHS = 6;
+const OFFERS = {
+  detail: { name: 'First detail at the member price', was: { S: 216, M: 253, L: 286 }, now: { S: 119, M: 139, L: 159 } },
+  coating: { name: 'Free upgrade to the top coating', was: { S: 1149, M: 1299, L: 1449 }, now: { S: 899, M: 999, L: 1149 } },
+};
+const OFFER_TABS = [['todo', 'To text'], ['texted', 'Waiting'], ['yes', 'Said yes'], ['joined', 'Signed up'], ['no', 'Not now']];
+const offerUntil = at => { const d = new Date(at), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + OFFER_MONTHS); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return d.getTime(); };
+const offerOn = c => !!(c.offer && c.offer.status === 'joined' && OFFERS[c.offer.kind]);
+// What a client saved on the first job, which they pay back if they stop before six months. Vehicle size comes from their monthly price.
+function offerSaved(c) { const o = OFFERS[c.offer.kind], s = ['S', 'M', 'L'].find(k => OFFERS.detail.now[k] === (c.membership || {}).price); return s ? o.was[s] - o.now[s] : null; }
+const offerStatus = p => (p.offer && p.offer.status) || 'todo';
+function offerText(which, { name, vehicle, size, me }) {
+  const first = (name || '').trim().split(/\s+/)[0] || 'there', hi = `Hey ${first}, it's ${me || 'Jax'} with Clean Shell. `, $ = n => '$' + n.toLocaleString('en-US');
+  const d = OFFERS.detail, c = OFFERS.coating, s = d.now[size] ? size : 'M';
+  if (which === 'ask') return hi + `Are you still looking to get your ${vehicle || 'car'} detailed?`;
+  if (which === 'reply') return `Good timing. If you want me to keep it clean, I'm doing the first full detail at my monthly price, ${$(d.now[s])} instead of ${$(d.was[s])}, when you sign up for ${OFFER_MONTHS} months. How long are you planning to keep the car?`;
+  if (which === 'coating') return hi + `I've got a New Year deal on my top ceramic coating. It's ${$(c.now[s])} instead of ${$(c.was[s])} if you let me maintain it monthly for ${OFFER_MONTHS} months. Do you have a garage I could work in?`;
+  return hi + `I'm setting up my regulars for the new year and wanted to ask you before I advertise it. If you do monthly for ${OFFER_MONTHS} months, your first full detail is ${$(d.now[s])} instead of ${$(d.was[s])}. Want me to save you a day?`;
+}
+// Everyone worth asking, once each: past clients first, then open leads. Members, lost clients and people with no phone are left out.
+function offerPeople(cs, jobs, leads) {
+  const out = [], seen = new Set();
+  const add = p => { const n = digits(p.phone); if (n.length !== 10 || seen.has(n)) return; seen.add(n); out.push(p); };
+  const byId = new Map(cs.map(c => [c.id, c])), linked = new Set(leads.map(l => l.customerId).filter(Boolean));
+  for (const c of cs) {
+    const mine = custJobs(c, jobs), tag = clientTag(c, mine), last = mine[0], joined = !!(c.offer && c.offer.status === 'joined');
+    if (!joined && tag !== 'active' && tag !== 'past' && !(tag === 'lead' && !linked.has(c.id))) { if (tag !== 'lead') seen.add(digits(c.phone)); continue; }
+    add({ key: 'c:' + c.id, kind: 'client', id: c.id, group: tag === 'lead' ? 'warm' : 'past', name: c.name, phone: c.phone, vehicle: (last && last.vehicle) || c.vehicle || '', size: (last && last.size) || 'M', last: last ? jobDate(last) : 0, offer: c.offer || null, ended: joined && !(c.membership && c.membership.active) });
+  }
+  for (const l of leads) {
+    if (!LEAD_OPEN.includes(l.stage)) continue;
+    const c = byId.get(l.customerId), req = l.req || {};
+    add({ key: 'l:' + l.id, kind: 'lead', id: l.id, group: 'warm', name: l.name, phone: l.phone, vehicle: l.vehicle || '', size: OFFERS.detail.now[req.size] ? req.size : 'M', last: l.at || 0, offer: l.offer || (c && c.offer) || null, service: l.service || '' });
+  }
+  return out.sort((a, b) => (a.group === b.group ? 0 : a.group === 'past' ? -1 : 1) || (b.last || 0) - (a.last || 0));
+}
+async function setOffer(p, patch, note) {
+  const offer = patch && { ...(p.offer || {}), ...patch, at: Date.now() };
+  if (p.kind === 'lead') { Leads.update(p.id, { offer }, note); if (offer && offer.status === 'texted' && (Leads.find(p.id) || {}).stage === 'new') Leads.stage(p.id, 'contacted'); }
+  else { const c = await DB.get('customers', p.id); if (!c) return; c.offer = offer; await DB.put('customers', c); }
+  p.offer = offer;
+}
+async function renderOffers(v) {
+  currentJob = null; setHeader('New Year offers', '#/more'); tabbar('offers');
+  const leads = await leadsReconcile(), [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
+  if (!ROUTE_IS('#/offers')) return;
+  const people = offerPeople(cs, jobs, leads), n = k => people.filter(p => offerStatus(p) === k).length, f = renderOffers.f;
+  const shown = people.filter(p => offerStatus(p) === f);
+  const row = p => {
+    const o = p.offer || {}, when = f === 'todo' ? (p.group === 'past' ? (p.last ? 'Last visit ' + fmtDate(p.last) : '') : p.last ? 'Asked ' + fmtDate(p.last) : '') : f === 'joined' ? (p.ended ? 'Membership ended' : 'Until ' + fmtDate(o.until)) : fmtAgo(o.at);
+    return `<button class="lrow leadrow" data-op="${esc(p.key)}"><span class="avatar">${esc(initials(p.name || '?'))}</span><span class="lmain"><b>${esc(p.name || 'Unknown')}</b><span class="sub">${esc([p.vehicle, when].filter(Boolean).join(' · '))}</span></span><span class="chev">${I('chev')}</span></button>`;
+  };
+  const groups = [['past', 'Past clients'], ['warm', 'Leads']].map(([k, t]) => [t, shown.filter(p => p.group === k)]).filter(g => g[1].length);
+  const empty = { todo: 'Everyone has been asked', texted: 'Nobody is waiting on a reply', yes: 'No one yet', joined: 'No one yet', no: 'Nobody here' }[f];
+  v.innerHTML = `<div class="pagehead"><div><h2>Who to ask next</h2><p class="sub">Text past clients first, about 10 a day. Every text opens in Messages so you can change it before you send it.</p></div></div>
+    <div class="secchips">${OFFER_TABS.map(([k, t]) => `<button class="chip ${k === f ? 'on' : ''}" data-of="${k}">${t}${n(k) ? ' · ' + n(k) : ''}</button>`).join('')}</div>
+    ${groups.length ? groups.map(([t, ps]) => `<div class="section-h">${t}<span>${ps.length}</span></div><div class="group">${ps.map(row).join('')}</div>`).join('') : `<div class="empty" style="padding:40px 10px"><span class="ring">${I('users')}</span><p><b>${empty}</b></p></div>`}`;
+  v.querySelectorAll('[data-of]').forEach(b => b.onclick = () => { renderOffers.f = b.dataset.of; renderOffers(v); });
+  v.querySelectorAll('[data-op]').forEach(b => b.onclick = () => offerSheet(v, people.find(p => p.key === b.dataset.op)));
+}
+renderOffers.f = 'todo';
+function offerSheet(v, p) {
+  const st = offerStatus(p), kinds = p.group === 'past' ? [['detail', 'Detail offer'], ['coating', 'Coating offer']] : [['ask', 'First text'], ['reply', 'Detail offer'], ['coating', 'Coating offer']];
+  let which = p.group === 'past' ? 'detail' : st === 'todo' ? (/ceramic|coat/i.test(p.service || '') ? 'coating' : 'ask') : 'reply', size = p.size;
+  const chips = (list, on, a) => list.map(([k, t]) => `<button class="chip ${k === on ? 'on' : ''}" data-${a}="${k}">${t}</button>`).join('');
+  const sheet = scoutSheet(p.name || 'Unknown', `<div class="sub" style="margin:4px 0 10px">${esc([p.vehicle, fmtPhone(p.phone)].filter(Boolean).join(' · '))}</div>
+    <div class="secchips" id="of_kind"></div><div class="secchips" id="of_size"></div>
+    <label class="f" for="of_text">Text</label><textarea class="t" id="of_text" style="min-height:150px"></textarea>
+    <button class="btn block" id="of_send" style="margin-top:12px">${I('chat')}Open in Messages</button>
+    <div class="row" style="margin-top:8px">${st === 'yes' ? '' : '<button class="btn ghost" id="of_yes">Said yes</button>'}${st === 'no' ? '' : '<button class="btn ghost" id="of_no">Not now</button>'}${st === 'todo' ? '' : '<button class="btn ghost" id="of_undo">Back to list</button>'}</div>
+    <button class="btn ${st === 'yes' ? 'alt' : 'ghost'} block" id="of_join" style="margin-top:8px">${st === 'joined' ? 'Open client' : 'Start their membership'}</button>`);
+  const $s = q => sheet.querySelector(q), close = () => sheet.classList.remove('on'), kind = () => which === 'coating' ? 'coating' : 'detail';
+  const draw = () => {
+    $s('#of_kind').innerHTML = chips(kinds, which, 'ok'); $s('#of_size').innerHTML = which === 'ask' ? '' : chips([['S', 'Small'], ['M', 'Medium'], ['L', 'Large']], size, 'os');
+    $s('#of_text').value = offerText(which, { ...p, size, me: Settings.get().myName });
+    sheet.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { which = b.dataset.ok; draw(); });
+    sheet.querySelectorAll('[data-os]').forEach(b => b.onclick = () => { size = b.dataset.os; draw(); });
+  };
+  const mark = async (patch, note, msg) => { await setOffer(p, patch, note); close(); toast(msg); if (ROUTE_IS('#/offers')) renderOffers(v); };
+  draw();
+  $s('#of_send').onclick = async () => {
+    const text = $s('#of_text').value.trim(); if (!text) { toast('Write a text first'); return; }
+    // Someone who already said yes or signed up keeps that status when you text them again.
+    if (st === 'yes' || st === 'joined') { close(); Platform.sms(p.phone, text); return; }
+    await mark({ kind: kind(), status: 'texted' }, 'Opened a New Year offer text', 'Moved to Waiting'); Platform.sms(p.phone, text);
+  };
+  if ($s('#of_yes')) $s('#of_yes').onclick = () => mark({ kind: kind(), status: 'yes' }, 'Said yes to the New Year offer', 'Marked as yes');
+  if ($s('#of_no')) $s('#of_no').onclick = () => mark({ status: 'no' }, 'Not now on the New Year offer', 'Moved to Not now');
+  if ($s('#of_undo')) $s('#of_undo').onclick = () => mark(null, 'Back on the New Year offer list', 'Back on the list');
+  $s('#of_join').onclick = async () => {
+    close(); if (st === 'joined') { nav('#/customer/' + p.id); return; }
+    if (st !== 'yes') await setOffer(p, { kind: kind(), status: 'yes' }, 'Said yes to the New Year offer');
+    let id = p.id;
+    if (p.kind === 'lead') { const c = await leadClient(Leads.find(p.id)); c.offer = p.offer; await DB.put('customers', c); id = c.id; }
+    nav('#/customer/' + id); toast('Pick their plan under Membership', 3000);
+  };
+}
+function offerTasks(people, now = Date.now()) {
+  const out = [];
+  for (const p of people) {
+    const o = p.offer; if (!o) continue;
+    const name = (p.name || 'client').split(' ')[0];
+    if (o.status === 'texted' && now - o.at > 4 * DAY) out.push({ key: 'offer:' + p.key + ':' + o.at, title: 'Check in with ' + name + ' about the New Year offer', sub: 'Texted ' + fmtDate(o.at), date: dayKey(new Date(o.at + 4 * DAY)) });
+    if (o.status === 'yes' && now - o.at > DAY) out.push({ key: 'offeryes:' + p.key + ':' + o.at, title: 'Start ' + name + '\'s membership', sub: 'Said yes ' + fmtDate(o.at), date: dayKey(new Date(o.at + DAY)) });
+    if (o.status === 'joined' && !p.ended && o.until - now < 21 * DAY) out.push({ key: 'offerend:' + p.key, title: 'Ask ' + name + ' about staying on', sub: '6 months end ' + fmtDate(o.until), date: dayKey(new Date(o.until - 21 * DAY)) });
+  }
+  return out;
+}
+
 const TaskState = {
   get() { try { return JSON.parse(localStorage.getItem('cs_taskstate') || '{}') || {}; } catch { return {}; } },
   set(s) { try { localStorage.setItem('cs_taskstate', JSON.stringify(s)); } catch {} },
@@ -5841,6 +5957,8 @@ async function collectTasks() {
     const j = jobs.find(x => x.id === i.jobId); if (!j) continue;
     push({ key: 'fu:' + i.id, src: 'text', title: (i.name || 'Follow-up') + ': ' + (j.customer || 'client'), sub: 'Saved text ready to send', date: dayKey(new Date(i.at)), act: { label: 'Send', run: () => openComposer(j, i.k, i.body) }, check: async () => { j.msgLog = [...(j.msgLog || []), { k: i.k, at: Date.now(), skipped: true, date: j.date }]; await DB.put('jobs', j); } });
   }
+  // New Year offers: no reply yet, said yes, or six months nearly up
+  for (const t of offerTasks(offerPeople(cs, jobs, leads))) push({ ...t, src: 'client', href: '#/offers' });
   // Clients due for their next visit
   for (const c of cs) {
     const due = nextDue(c, jobs); if (!due || due > now + 7 * DAY) continue;
@@ -6333,7 +6451,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-23.6';
+const APP_VERSION = '2026-12-23.7';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
