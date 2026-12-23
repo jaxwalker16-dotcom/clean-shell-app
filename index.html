@@ -918,6 +918,7 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
 .capfold[open]>summary::before,.shotfold[open]>summary::before{content:"";transform:rotate(45deg)}
 .capfold[open],.shotfold[open]{padding-bottom:14px}
 .nextrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:10px;border:1px dashed rgba(175,216,255,.25);border-radius:16px;background:transparent;color:var(--shell);font:inherit;text-align:left;cursor:pointer}
+.stripshot{flex:none;display:flex;flex-direction:column;gap:6px}.stripshot img{width:auto;border-radius:10px;display:block}.stripshot .tdact{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px}.stripshot .tdact svg{width:15px;height:15px}
 .pickhead{font-size:14px;margin:14px 0 8px;color:var(--mute)}.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pickgrid.two{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .pickshot{border:0;background:none;padding:0;color:inherit;text-align:left;cursor:pointer;min-width:0}.pickimg{position:relative;display:flex;gap:2px;border-radius:12px;overflow:hidden;border:3px solid transparent}.pickimg i{flex:1;aspect-ratio:3/4;background:#15324F center/cover no-repeat}
 .pickimg em{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(7,28,47,.45);display:flex;align-items:center;justify-content:center;font:700 14px var(--body)}
@@ -1583,8 +1584,8 @@ const PLATFORMS = [
   { key: 'story', name: 'Instagram Story', fmt: 'story', note: 'One story per job. Add a "Book now" link sticker.' },
   { key: 'facebook', name: 'Facebook', fmt: 'post', note: 'Same slides as Instagram.' },
   { key: 'tiktok', name: 'TikTok', fmt: 'story', note: 'Photo mode, swipe through the pairs.' },
-  { key: 'nextdoor', name: 'Nextdoor', fmt: 'google', note: 'Copy-paste. Post in the Neighborhood feed or your business page.' },
-  { key: 'cherokee', name: 'Cherokee Connect', fmt: 'google', note: 'Copy-paste. Keep it neighborly.' },
+  { key: 'nextdoor', name: 'Nextdoor', fmt: 'square', note: 'Copy-paste. Post in the Neighborhood feed or your business page.' },
+  { key: 'cherokee', name: 'Cherokee Connect', fmt: 'post', note: 'Copy-paste. Keep it neighborly.' },
   { key: 'website', name: 'Your website', fmt: 'post', note: 'Adds the job to the Recent work gallery on your website.' },
 ];
 // Title for the website gallery card. Never the customer's name.
@@ -1626,26 +1627,52 @@ function drawTag(ctx, text, x, y, scale) {
   ctx.fillStyle = text === 'AFTER' ? '#AFD8FF' : '#F2F4F1';
   ctx.textBaseline = 'middle'; ctx.fillText(text, x + pad, y + h / 2 + 2 * scale);
 }
-const SIZES = { post: [1080, 1350, 'side'], story: [1080, 1920, 'stack'], google: [1200, 900, 'side'] };
+// Photo shape each platform shows without cropping it again: Instagram, Facebook and the website 4:5, stories and TikTok 9:16, Google 4:3, Nextdoor square.
+const SIZES = { post: [1080, 1350], story: [1080, 1920], google: [1200, 900], square: [1080, 1080] };
+// How big to draw a photo in a w × h space: fill it, but never zoom past `zoom` times the whole-photo size, so the car isn't cut off.
+function fitBox(iw, ih, w, h, zoom) {
+  const whole = Math.min(w / iw, h / ih), fill = Math.max(w / iw, h / ih), s = Math.min(fill, whole * zoom);
+  return { dw: iw * s, dh: ih * s, full: s >= fill - 1e-9 };
+}
+function drawFit(ctx, img, x, y, w, h, zoom) {
+  const { dw, dh, full } = fitBox(img.width, img.height, w, h, zoom);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (!full) { // a soft blur of the same photo fills the leftover space (shrink and stretch, since Safari has no canvas blur)
+    const t = document.createElement('canvas'); t.width = 24; t.height = Math.max(1, Math.round(24 * h / w));
+    drawCover(t.getContext('2d'), img, 0, 0, t.width, t.height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, x, y, w, h);
+    ctx.fillStyle = 'rgba(7,28,47,.4)'; ctx.fillRect(x, y, w, h);
+  }
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore();
+}
+const PAIR_GAP = 8, PAIR_ZOOM = 1.3, ONE_ZOOM = 1.2;
+// Side by side or stacked, whichever shows more of the two photos in this shape.
+function pairLayout(W, H, b, a) {
+  const shown = (w, h) => [b, a].reduce((t, i) => { const f = fitBox(i.width, i.height, w, h, PAIR_ZOOM); return t + Math.min(f.dw, w) * Math.min(f.dh, h); }, 0);
+  return shown((W - PAIR_GAP) / 2, H) >= shown(W, (H - PAIR_GAP) / 2) ? 'side' : 'stack';
+}
 const composeCache = new Map();
 async function compose(fmt, before, after) {
   const key = fmt + before.id + after.id;
   if (composeCache.has(key)) return composeCache.get(key);
   try { await document.fonts.load('700 30px Inter'); } catch {}
-  const [W, H, lay] = SIZES[fmt];
+  const [W, H] = SIZES[fmt];
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#071C2F'; ctx.fillRect(0, 0, W, H);
   const [bi, ai] = await Promise.all([loadImg(previewBlob(before)), loadImg(previewBlob(after))]);
-  const gap = 8, sc = W / 1080;
-  if (lay === 'side') {
+  const gap = PAIR_GAP, sc = W / 1080, tagH = 56 * sc;
+  // Tall posts have app buttons over the top, so their labels sit by the middle seam or lower down.
+  const top = fmt === 'story' ? 320 : 24 * sc;
+  if (pairLayout(W, H, bi, ai) === 'side') {
     const w = (W - gap) / 2;
-    drawCover(ctx, bi, 0, 0, w, H); drawCover(ctx, ai, w + gap, 0, w, H);
-    drawTag(ctx, 'BEFORE', 24 * sc, 24 * sc, sc); drawTag(ctx, 'AFTER', w + gap + 24 * sc, 24 * sc, sc);
+    drawFit(ctx, bi, 0, 0, w, H, PAIR_ZOOM); drawFit(ctx, ai, w + gap, 0, w, H, PAIR_ZOOM);
+    drawTag(ctx, 'BEFORE', 24 * sc, top, sc); drawTag(ctx, 'AFTER', w + gap + 24 * sc, top, sc);
   } else {
     const h = (H - gap) / 2;
-    drawCover(ctx, bi, 0, 0, W, h); drawCover(ctx, ai, 0, h + gap, W, h);
-    drawTag(ctx, 'BEFORE', 32, 140, 1.2); drawTag(ctx, 'AFTER', 32, h + gap + 32, 1.2);
+    drawFit(ctx, bi, 0, 0, W, h, PAIR_ZOOM); drawFit(ctx, ai, 0, h + gap, W, h, PAIR_ZOOM);
+    drawTag(ctx, 'BEFORE', 24 * sc, h - tagH - 24 * sc, sc); drawTag(ctx, 'AFTER', 24 * sc, h + gap + 24 * sc, sc);
   }
   URL.revokeObjectURL(bi.src); URL.revokeObjectURL(ai.src);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
@@ -1657,12 +1684,11 @@ async function composeSingle(fmt, m) {
   const key = 'one' + fmt + m.id;
   if (composeCache.has(key)) return composeCache.get(key);
   const im = await loadImg(previewBlob(m));
-  // 'free' keeps the photo's own shape. Redrawing it also drops the GPS location phones store in photos.
-  const k = Math.min(1, 2048 / Math.max(im.width, im.height));
-  const [W, H] = fmt === 'free' ? [Math.round(im.width * k), Math.round(im.height * k)] : SIZES[fmt];
+  // Redrawing the photo also drops the GPS location phones store in it.
+  const [W, H] = SIZES[fmt];
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d'); ctx.fillStyle = '#071C2F'; ctx.fillRect(0, 0, W, H);
-  drawCover(ctx, im, 0, 0, W, H); URL.revokeObjectURL(im.src);
+  drawFit(ctx, im, 0, 0, W, H, ONE_ZOOM); URL.revokeObjectURL(im.src);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   composeCache.set(key, blob); return blob;
 }
@@ -1694,7 +1720,7 @@ function postShots(job, key, { shots, picked, hero, mkts }) {
   const lead = (job.photoPick || {})[key] === 'pairs' ? [] : mkt;
   if (key === 'story') return get(lead.length ? lead : cover);
   if (key === 'nextdoor') return get([...lead, ...cover]);
-  return get(PLATFORMS.find(p => p.key === key).fmt === 'google' ? cover : pairs);
+  return get(['google', 'cherokee'].includes(key) ? cover : pairs);
 }
 const MAX_POST_SHOTS = 10;
 function choosePhotosSheet(job, key, shots, current, after) {
@@ -1861,16 +1887,17 @@ async function renderDrafts(job, picked, hero) {
     return `<div class="card" id="d_${p.key}" style="${d.posted ? 'opacity:.6' : ''}">
       <h2>${esc(p.name)}<span class="count">${d.posted ? '<span class="pill done">Posted</span>' : d.scheduled ? '<span class="pill">Scheduled</span>' : ''}</span></h2>
       <div class="strip" data-strip="${p.key}" style="display:flex;gap:8px;overflow-x:auto;margin:10px 0 6px;padding-bottom:4px"><div class="sub">Building images…</div></div>
+      ${shots.length ? `<div class="sub" style="margin-bottom:10px">Sized for ${esc(p.name)} (${SIZES[p.fmt].join(' × ')}). To save one, tap <b>Save</b> under it, then <b>Save Image</b>.</div>` : ''}
       ${shots.length ? `<button class="btn ghost block" data-choose="${p.key}" style="margin-bottom:10px">${I('camera')}Choose photos</button>` : ''}
       <textarea class="t" data-cap="${p.key}" style="min-height:${p.key === 'story' || p.key === 'tiktok' ? 70 : 150}px">${esc(d.caption)}</textarea>
-      ${p.key === 'google' ? `<div class="row" style="margin-top:8px"><button class="btn ghost" data-gsave="1">1. Save photos</button><button class="btn" data-gpost="1">2. Post to Google</button></div><div class="sub" style="margin-top:6px">Saves the photos above to your Photos, then copies the post and opens your Google Business Profile. Tap <b>Add update</b>, add them, paste the text, and pick <b>Book</b> or <b>Call now</b> as the button.</div>` : ''}
+      ${p.key === 'google' ? `<div class="row" style="margin-top:8px"><button class="btn ghost" data-gsave="1">1. Save all photos</button><button class="btn" data-gpost="1">2. Post to Google</button></div><div class="sub" style="margin-top:6px">Saves the photos above to your Photos, then copies the post and opens your Google Business Profile. Tap <b>Add update</b>, add them, paste the text, and pick <b>Book</b> or <b>Call now</b> as the button.</div>` : ''}
       ${POST_TO[p.key] ? `<button class="btn block" data-post="${p.key}" style="margin-top:8px">Post to ${POST_TO[p.key].name}</button><div class="sub" style="margin-top:6px">Copies the caption and opens the share sheet with the photos. ${POST_TO[p.key].how}</div>` : ''}
       ${p.key === 'story' ? `<button class="btn block" data-igs="1" style="margin-top:8px">Post to Instagram Story</button><div class="sub" style="margin-top:6px">Copies the sticker text and opens the share sheet with a story-sized photo. Pick <b>Instagram</b> → <b>Story</b>, then add a link sticker to your booking page.</div>` : ''}
       ${p.key === 'nextdoor' ? `<button class="btn block" data-nd="1" style="margin-top:8px">Post to Nextdoor</button><div class="sub" style="margin-top:6px">Copies the post, then opens the share sheet with your photos. Pick Nextdoor and paste the text. No Nextdoor in the list? <a href="#" data-ndopen="1">Open Nextdoor</a> and paste.</div>` : ''}
       ${p.key === 'website' ? `<button class="btn block" data-web="1" style="margin-top:8px">Publish to website</button><div class="sub" style="margin-top:6px">Adds these photos and this text to the Recent work gallery on your website. The customer's name is never shown. Check for license plates and faces first.</div>` : ''}
       <div class="row" style="margin-top:8px">
         <button class="btn ghost" data-copy="${p.key}">Copy caption</button>
-        ${p.key === 'google' ? '' : `<button class="btn ${Platform.publisher && NET[p.key] ? 'ghost' : ''}" data-save="${p.key}">Save images</button>`}
+        ${p.key === 'google' ? '' : `<button class="btn ${Platform.publisher && NET[p.key] ? 'ghost' : ''}" data-save="${p.key}">Save all photos</button>`}
       </div>
       ${Platform.publisher && NET[p.key] ? (d.scheduled
         ? `<div class="sched"><span class="pill done">Scheduled ${esc(fmtWhen(d.scheduled.at))}</span>${d.scheduled.url && /^https:\/\//.test(d.scheduled.url) ? `<a href="${esc(d.scheduled.url)}" target="_blank" rel="noopener">Open in Metricool</a>` : ''}</div>`
@@ -1896,7 +1923,7 @@ async function renderDrafts(job, picked, hero) {
   const imgsFor = async p => {
     const out = [];
     for (const [i, sh] of shotsFor(p.key).entries()) {
-      const blob = sh.pair ? await compose(p.fmt, sh.pair.before, sh.pair.after) : await composeSingle(p.fmt === 'google' ? 'free' : p.fmt, sh.media);
+      const blob = sh.pair ? await compose(p.fmt, sh.pair.before, sh.pair.after) : await composeSingle(p.fmt, sh.media);
       out.push(new File([blob], `clean-shell-${slug(job.vehicle || 'job')}-${p.key}-${i + 1}.jpg`, { type: 'image/jpeg' }));
     }
     return out;
@@ -2024,7 +2051,8 @@ async function renderDrafts(job, picked, hero) {
     if (run !== renderDrafts.run) return; // the photos changed while these were being built
     const strip = box.querySelector(`[data-strip="${p.key}"]`);
     if (!strip) continue;
-    strip.innerHTML = !files.length ? '<div class="sub">No photos in this post yet.</div>' : files.map((f, i) => `<img src="${blobUrl('cmp' + p.key + i + f.size, f)}" alt="" style="height:${p.fmt === 'story' ? 220 : 170}px;width:auto;border-radius:10px;flex:none">`).join('');
+    strip.innerHTML = !files.length ? '<div class="sub">No photos in this post yet.</div>' : files.map((f, i) => `<div class="stripshot"><img src="${blobUrl('cmp' + p.key + i + f.size, f)}" alt="Photo ${i + 1}" style="height:${p.fmt === 'story' ? 220 : 170}px"><button class="tdact" data-save1="${i}" aria-label="Save photo ${i + 1}">Save</button></div>`).join('');
+    strip.querySelectorAll('[data-save1]').forEach(b => b.onclick = async () => { if (await Platform.saveImages([files[+b.dataset.save1]])) b.innerHTML = I('check') + 'Saved'; });
   }
 }
 

@@ -36,3 +36,15 @@ test('chosen photos apply to that post only, in the order picked, and skip delet
   assert.deepEqual(keys(job, 'instagram'), ['p:b1', 'p:b2']);
   assert.deepEqual(keys(job, 'story'), ['s:mk']);
 });
+
+test('photos fill the platform shape, but never zoom in far enough to cut off the car', () => {
+  const { fitBox, pairLayout, SIZES } = new Function(grab('const SIZES = {', 'function drawFit') + grab('const PAIR_GAP', 'const composeCache') + '; return { fitBox, pairLayout, SIZES };')();
+  assert.equal(fitBox(1200, 1500, 1080, 1350, 1.2).full, true);
+  const tall = fitBox(900, 1200, ...SIZES.google, 1.2); // portrait photo in Google's wide shape
+  assert.equal(tall.full, false);
+  assert.ok(Math.abs(tall.dh - 1080) < 1e-6 && Math.abs(tall.dw - 810) < 1e-6);
+  const portrait = { width: 900, height: 1200 }, wide = { width: 1200, height: 900 };
+  assert.equal(pairLayout(...SIZES.google, portrait, portrait), 'side');
+  assert.equal(pairLayout(...SIZES.post, wide, wide), 'stack');
+  assert.equal(pairLayout(...SIZES.story, portrait, portrait), 'stack');
+});
