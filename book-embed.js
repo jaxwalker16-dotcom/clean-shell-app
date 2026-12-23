@@ -160,7 +160,7 @@ h3{font-size:20px;margin:26px 0 12px}
   var AMOUNT = { S: ['Minimal', 'Mirror caps, cowl or a bumper strip'], M: ['Moderate', 'Bumper trim plus several pieces'], L: ['Extensive', 'Flares, rockers and full bumpers'] };
   var STEPS = ['Your car', 'Package', 'Add-ons', 'Day', 'Details'];
   var menu, days = [], step = 0, tab = 'full', more = false, month = null, sending = false, error = '';
-  var st = { vehicle: '', city: '', size: '', pkg: '', trim: 'S', addons: [], offer: false, date: '', start: '', name: '', phone: '', email: '', address: '', dirty: false, utilities: '', notes: '', website: '' };
+  var st = { vehicle: '', city: '', size: '', pkg: '', trim: 'S', addons: [], offer: false, date: '', start: '', name: '', phone: '', email: '', address: '', dirty: false, utilities: '', referredBy: '', notes: '', website: '' };
 
   var byId = function (list, id) { return list.filter(function (x) { return x.id === id; })[0]; };
   var pkg = function () { return byId(menu.packages, st.pkg); };
@@ -242,7 +242,7 @@ h3{font-size:20px;margin:26px 0 12px}
     return '<h2>Where should we come?</h2><p class="lead">We only use this for your booking.</p>' +
       '<div class="two"><div>' + field('name', 'Name', 'autocomplete="name"') + '</div><div>' + field('phone', 'Mobile number', 'type="tel" autocomplete="tel" inputmode="tel"') + '</div></div>' +
       '<div class="two"><div>' + field('address', 'Street address', 'autocomplete="street-address"') + '</div><div>' + field('city', 'City or ZIP', 'autocomplete="address-level2"') + '</div></div>' +
-      field('email', 'Email', 'type="email" autocomplete="email"', '(optional)') +
+      '<div class="two"><div>' + field('email', 'Email', 'type="email" autocomplete="email"', '(optional)') + '</div><div>' + field('referredBy', 'Did a friend send you?', 'placeholder="Their first and last name" autocomplete="off"', '(optional)') + '</div></div>' +
       '<fieldset role="radiogroup" aria-labelledby="bk-ut"><legend id="bk-ut">Is there an outdoor spigot and power outlet we can use?</legend><div class="sizes" style="grid-template-columns:1fr 1fr">' + radio('yes', 'Yes') + radio('unsure', 'Not sure') + '</div></fieldset>' +
       '<div style="margin-top:20px">' + pick('dirty', '1', st.dirty, 'add', '<span class="box"></span><span><b>Pet hair, stains or heavy dirt</b><span>This can add to the price, starting at $50. We’ll tell you before we start.</span></span><span></span>', 'checkbox') + '</div>' +
       '<label class="f" for="bk-notes">Anything we should know? <small>(optional)</small></label><textarea class="t" id="bk-notes" data-in="notes" placeholder="Gate code, where to park, spots that bother you">' + e(st.notes) + '</textarea>' +
@@ -301,7 +301,7 @@ h3{font-size:20px;margin:26px 0 12px}
   function send() {
     sending = true; error = ''; draw();
     var body = { pkg: st.pkg, size: st.size, trim: st.trim, addons: addons().map(function (a) { return a.id; }), offer: !!(st.offer && offerFor()) };
-    ['date', 'start', 'vehicle', 'city', 'name', 'phone', 'email', 'address', 'dirty', 'utilities', 'notes', 'website'].forEach(function (k) { body[k] = st[k]; });
+    ['date', 'start', 'vehicle', 'city', 'name', 'phone', 'email', 'address', 'dirty', 'utilities', 'referredBy', 'notes', 'website'].forEach(function (k) { body[k] = st[k]; });
     fetch(origin + '/api/booking', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         sending = false;
