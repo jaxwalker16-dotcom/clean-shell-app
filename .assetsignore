@@ -15,3 +15,5 @@ wrangler.jsonc
 .gitignore
 .assetsignore
 .dev.vars
+ladder/src
+ladder/build.mjs

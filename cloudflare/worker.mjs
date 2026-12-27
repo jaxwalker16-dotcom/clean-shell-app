@@ -10,6 +10,7 @@ import { sendHandler, inboundHandler, threadsHandler } from '../netlify/function
 import { lookupHandler } from '../netlify/functions/_lookup.mjs';
 import { payResultHandler } from '../netlify/functions/_pay.mjs';
 import { startHandler, callbackHandler, tokenHandler, disconnectHandler } from './drive.mjs';
+import { ladderRoutes, ladderAlerts } from './ladder.mjs';
 
 // Workers can't reach private networks at all, so the "is this a public address?" DNS check isn't needed here.
 const lookup = async () => [{ address: '198.51.100.1' }];
@@ -45,6 +46,8 @@ const ROUTES = {
   'drive-start': (req, env) => startHandler(req, { store: stores(env).drive, env }),
   'drive-token': (req, env) => tokenHandler(req, { store: stores(env).drive, env }),
   'drive-disconnect': (req, env) => disconnectHandler(req, { store: stores(env).drive, env }),
+  // Ladder, the personal tracker at /ladder/ (see ladder.mjs).
+  ...ladderRoutes,
   // Lets the app tell which host it's on (and that this server is the Cloudflare one).
   health: () => new Response(JSON.stringify({ ok: true, host: 'cloudflare' }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }),
 };
@@ -79,7 +82,9 @@ export default {
   },
   // Cron (see wrangler.jsonc): Scout's RSS feeds every 15 minutes, follow-up texts every 10.
   async scheduled(event, env, ctx) {
-    if (event.cron === '*/15 * * * *') ctx.waitUntil(runFeeds({ store: stores(env).leads, lookup, env }));
-    else ctx.waitUntil(followups(env));
+    if (event.cron === '*/15 * * * *') {
+      ctx.waitUntil(runFeeds({ store: stores(env).leads, lookup, env }));
+      ctx.waitUntil(ladderAlerts(env).catch(e => console.error('ladder-alerts', e && e.stack || e)));
+    } else ctx.waitUntil(followups(env));
   },
 };

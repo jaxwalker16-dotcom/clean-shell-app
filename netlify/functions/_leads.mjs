@@ -152,7 +152,7 @@ export async function addItems(store, found, env = (globalThis.process && proces
 }
 
 // ---- phone notifications (Web Push; works on iPhone when the app is added to the Home Screen) ----
-async function vapid(store) {
+export async function vapid(store) {
   let k = await store.get('vapid', { type: 'json' });
   if (!k || !k.publicKey) { k = webpush.generateVAPIDKeys(); await store.setJSON('vapid', k); }
   return k;

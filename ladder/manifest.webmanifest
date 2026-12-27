@@ -1,0 +1,18 @@
+{
+ "id": "/ladder/",
+ "name": "Ladder",
+ "short_name": "Ladder",
+ "start_url": "/ladder/",
+ "scope": "/ladder/",
+ "display": "standalone",
+ "background_color": "#ECF1EF",
+ "theme_color": "#ECF1EF",
+ "icons": [
+  {
+   "src": "/ladder/icon-jax.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
