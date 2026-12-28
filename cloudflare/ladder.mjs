@@ -1,6 +1,6 @@
-// Ladder (the personal tracker at /ladder/): keeps its data in sync between two phones, passes the job calendar over,
+// Ladder (the personal tracker at /ladder/): keeps its data in sync between devices, passes the job calendar over,
 // fetches the real forecast and sends the "good day" alerts. Everything here needs a Ladder login (see link below);
-// the CRM's app key is only used once, to connect Jax's own phone.
+// the CRM's app key is only used once, to connect a device.
 import crypto from 'node:crypto';
 import { blobStore, scheduleReader, authed } from './d1.mjs';
 import { occurs } from '../netlify/functions/_booking.mjs';
@@ -17,41 +17,22 @@ const body = async req => (await req.json().catch(() => null)) || {};
 const bad = (e, s = 400) => json({ error: e }, s);
 
 // ---- who is asking ----
-// Tokens are stored only as hashes: tok/<hash> = { role: 'jax' | 'partner', at }.
+// Tokens are stored only as hashes: tok/<hash> = { role: 'jax', at }. Any other role (an old second profile) no longer works.
 export async function whoIs(req, env) {
   const t = req.headers.get('x-ladder-token') || '';
   if (t.length < 30 || t.length > 100) return null;
   const r = await store(env).get('tok/' + hash(t), { type: 'json' });
-  return r && (r.role === 'jax' || r.role === 'partner') ? r.role : null;
+  return r && r.role === 'jax' ? r.role : null;
 }
-async function newToken(env, role) {
+async function newToken(env) {
   const t = crypto.randomBytes(24).toString('base64url');
-  await store(env).setJSON('tok/' + hash(t), { role, at: Date.now() });
+  await store(env).setJSON('tok/' + hash(t), { role: 'jax', at: Date.now() });
   return t;
 }
-// Pairing codes: 10 characters without look-alikes, good for one phone and 24 hours.
-const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const tidy = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-// POST { code } with a pairing code, or the CRM's app key in x-app-key. Returns this phone's own login.
-export async function linkHandler(req, env, now = Date.now()) {
+// POST with the CRM's app key in x-app-key. Returns this device's own login.
+export async function linkHandler(req, env) {
   if (req.method !== 'POST') return bad('POST only', 405);
-  if (req.headers.get('x-app-key')) return authed(req, env) ? json({ token: await newToken(env, 'jax'), role: 'jax' }) : bad('That app key or code didn’t work', 401);
-  const st = store(env), c = tidy((await body(req)).code), key = 'code/' + hash(c);
-  const r = c.length === 10 ? await st.getWithMetadata(key, { type: 'json' }) : null;
-  if (!r || !r.data || r.data.used || r.data.until < now) return bad('That app key or code didn’t work', 401);
-  // Mark it used first, so two phones can't both get in with one code.
-  if (!(await st.setJSON(key, { used: true, until: 0 }, { onlyIfMatch: r.etag })).modified) return bad('That code was just used', 401);
-  return json({ token: await newToken(env, r.data.role), role: r.data.role });
-}
-// POST { role } from Jax's phone: a code for another phone.
-export async function inviteHandler(req, env, now = Date.now()) {
-  if (req.method !== 'POST') return bad('POST only', 405);
-  if (await whoIs(req, env) !== 'jax') return bad('Only Jax’s phone can add another one', 401);
-  const role = (await body(req)).role === 'jax' ? 'jax' : 'partner';
-  const code = Array.from({ length: 10 }, () => ABC[crypto.randomInt(ABC.length)]).join('');
-  await store(env).setJSON('code/' + hash(code), { role, until: now + DAY });
-  return json({ code: code.slice(0, 5) + '-' + code.slice(5), role });
+  return authed(req, env) ? json({ token: await newToken(env) }) : bad('That app key didn’t work', 401);
 }
 
 // ---- synced data: one entry per saved key, the newer copy wins ----
@@ -87,10 +68,10 @@ export function localNow(now, tz = TZ) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit' }).formatToParts(new Date(now)).map(x => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour };
 }
-// Only what a calendar needs. The partner's phone gets the times but no customer names or places.
-export function jobList(data, today, role) {
+// Only what a calendar needs.
+export function jobList(data, today) {
   const from = addDays(today, -31), to = addDays(today, 120), out = [];
-  const name = (t, c) => role === 'jax' ? { t: clip(t, 80), c: clip(c, 60) } : { t: 'Working', c: '' };
+  const name = (t, c) => ({ t: clip(t, 80), c: clip(c, 60) });
   for (const { id, rec: j } of data.jobs) {
     if (!j || !/^\d{4}-\d\d-\d\d$/.test(j.date || '') || j.date < from || j.date > to) continue;
     const s = toMin(j.time || '09:00');
@@ -103,9 +84,8 @@ export function jobList(data, today, role) {
   return out.sort((a, b) => a.date === b.date ? a.s - b.s : a.date < b.date ? -1 : 1);
 }
 export async function jobsHandler(req, env, now = Date.now()) {
-  const role = await whoIs(req, env);
-  if (!role) return bad('Not connected', 401);
-  return json({ jobs: jobList(await scheduleReader(env.DB)(), localNow(now).date, role), at: now });
+  if (!await whoIs(req, env)) return bad('Not connected', 401);
+  return json({ jobs: jobList(await scheduleReader(env.DB)(), localNow(now).date), at: now });
 }
 
 // ---- forecast: Open-Meteo (weather and air quality) and the National Weather Service (warnings) ----
@@ -176,13 +156,12 @@ export async function geoHandler(req, env, { fetchImpl = (...a) => fetch(...a) }
 }
 
 // ---- phone alerts ----
-// Each person has their own list of phones; the key pair is shared.
-const subsFor = (env, role) => { const s = store(env), k = x => x === 'push-subs' ? 'subs/' + role : x; return { get: (a, o) => s.get(k(a), o), setJSON: (a, v, o) => s.setJSON(k(a), v, o) }; };
-const page = role => role === 'partner' ? '/ladder/amory/' : '/ladder/';
+// Ladder's phones are listed apart from the CRM's.
+const subsFor = env => { const s = store(env), k = x => x === 'push-subs' ? 'subs/jax' : x; return { get: (a, o) => s.get(k(a), o), setJSON: (a, v, o) => s.setJSON(k(a), v, o) }; };
+const PAGE = '/ladder/';
 export async function pushHandler(req, env, { fetchImpl = (...a) => fetch(...a) } = {}) {
-  const role = await whoIs(req, env);
-  if (!role) return bad('Not connected', 401);
-  const st = subsFor(env, role);
+  if (!await whoIs(req, env)) return bad('Not connected', 401);
+  const st = subsFor(env);
   if (req.method === 'GET') return json({ publicKey: (await vapid(st)).publicKey });
   const b = await body(req), subs = (await st.get('push-subs', { type: 'json' })) || [];
   if (b.sub && /^https:\/\//.test(b.sub.endpoint || '') && b.sub.keys) {
@@ -191,7 +170,7 @@ export async function pushHandler(req, env, { fetchImpl = (...a) => fetch(...a) 
     return json({ ok: true });
   }
   if (b.off) { await st.setJSON('push-subs', subs.filter(x => x.endpoint !== b.off)); return json({ ok: true }); }
-  if (b.test) return json(await sendPush(st, { title: 'Ladder alerts are on', body: 'This is where your good days will show up.', url: page(role), tag: 'ladder-test' }, env, fetchImpl));
+  if (b.test) return json(await sendPush(st, { title: 'Ladder alerts are on', body: 'This is where your good days will show up.', url: PAGE, tag: 'ladder-test' }, env, fetchImpl));
   return bad('Nothing to do');
 }
 
@@ -227,30 +206,27 @@ export function dueAlerts(X, mem) {
 }
 // Runs with the 15-minute cron; does its work once a day, at the hour picked in Ladder.
 export async function ladderAlerts(env, { now = Date.now(), fetchImpl = (...a) => fetch(...a) } = {}) {
-  const st = store(env); let total = 0;
-  for (const role of ['jax', 'partner']) {
-    const subs = await st.get('subs/' + role, { type: 'json' });
-    if (!subs || !subs.length) continue;
-    const doc = await st.get('kv/ladder4' + (role === 'partner' ? '-partner' : ''), { type: 'json' });
-    let S = null; try { S = JSON.parse(doc.v); } catch {}
-    if (!S || !S.gs || !Array.isArray(S.gd) || !Array.isArray(S.p)) continue;
-    const loc = cleanLoc(S.gs.loc) || Engine({ S: {} }).HOME, t = localNow(now, loc[3]), at = +S.gs.at || 9;
-    if (t.hour < at || t.hour > at + 3) continue;
-    const mk = 'alerts/' + role, m = await st.getWithMetadata(mk, { type: 'json' }), mem = (m && m.data) || {};
-    if (mem.day === t.date) continue;
-    let WX; try { WX = await forecast(env, loc, { now, fetchImpl }); } catch { continue; } // try again in 15 minutes
-    const X = { S: { ...S, my: S.my || [] }, TD: t.date, HR: t.hour, WX, other: role !== 'jax', JOBS: jobList(await scheduleReader(env.DB)(), t.date, role) };
-    const r = dueAlerts(X, mem);
-    // Saved before sending: a repeat run must never send the same alerts twice.
-    if (!(await st.setJSON(mk, { ...r.mem, day: t.date }, m ? { onlyIfMatch: m.etag } : { onlyIfNew: true })).modified) continue;
-    for (const p of r.out.slice(0, 6)) total += (await sendPush(subsFor(env, role), { ...p, url: page(role) }, env, fetchImpl)).sent || 0;
-  }
+  const st = store(env), subs = await st.get('subs/jax', { type: 'json' });
+  if (!subs || !subs.length) return 0;
+  const doc = await st.get('kv/ladder4', { type: 'json' });
+  let S = null; try { S = JSON.parse(doc.v); } catch {}
+  if (!S || !S.gs || !Array.isArray(S.gd) || !Array.isArray(S.p)) return 0;
+  const loc = cleanLoc(S.gs.loc) || Engine({ S: {} }).HOME, t = localNow(now, loc[3]), at = +S.gs.at || 9;
+  if (t.hour < at || t.hour > at + 3) return 0;
+  const m = await st.getWithMetadata('alerts/jax', { type: 'json' }), mem = (m && m.data) || {};
+  if (mem.day === t.date) return 0;
+  let WX; try { WX = await forecast(env, loc, { now, fetchImpl }); } catch { return 0; } // try again in 15 minutes
+  const X = { S: { ...S, my: S.my || [] }, TD: t.date, HR: t.hour, WX, JOBS: jobList(await scheduleReader(env.DB)(), t.date) };
+  const r = dueAlerts(X, mem);
+  // Saved before sending: a repeat run must never send the same alerts twice.
+  if (!(await st.setJSON('alerts/jax', { ...r.mem, day: t.date }, m ? { onlyIfMatch: m.etag } : { onlyIfNew: true })).modified) return 0;
+  let total = 0;
+  for (const p of r.out.slice(0, 6)) total += (await sendPush(subsFor(env), { ...p, url: PAGE }, env, fetchImpl)).sent || 0;
   return total;
 }
 
 export const ladderRoutes = {
   'ladder-link': (req, env) => linkHandler(req, env),
-  'ladder-invite': (req, env) => inviteHandler(req, env),
   'ladder-data': (req, env) => dataHandler(req, env),
   'ladder-jobs': (req, env) => jobsHandler(req, env),
   'ladder-weather': (req, env) => weatherHandler(req, env),

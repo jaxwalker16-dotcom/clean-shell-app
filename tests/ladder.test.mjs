@@ -1,11 +1,12 @@
-// Ladder at /ladder/: connecting phones, sync, the job calendar, the forecast and the daily alerts.
+// Ladder at /ladder/: connecting, sync, the job calendar, the forecast and the daily alerts.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import worker from '../cloudflare/worker.mjs';
 import { upsertSync, blobStore } from '../cloudflare/d1.mjs';
-import { linkHandler, inviteHandler, jobList, forecast, geoHandler, pushHandler, dueAlerts, ladderAlerts, cleanLoc, localNow } from '../cloudflare/ladder.mjs';
+import { jobList, forecast, geoHandler, pushHandler, dueAlerts, ladderAlerts, cleanLoc, localNow } from '../cloudflare/ladder.mjs';
 
 export function fakeD1() {
   const sql = new DatabaseSync(':memory:');
@@ -24,27 +25,25 @@ const days = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toISOS
 for (const p of ['ladder-data', 'ladder-jobs', 'ladder-weather', 'ladder-geo?q=canton', 'ladder-push']) assert.equal((await call(p)).status, 401, p + ' needs a login');
 assert.equal((await call('ladder-link', { key: 'wrong', body: {} })).status, 401);
 const jax = await call('ladder-link', { key: env.APP_KEY, body: {} });
-assert.equal(jax.role, 'jax');
 assert.equal((await call('ladder-jobs', { key: env.APP_KEY })).status, 401, 'the app key alone does not open Ladder');
-const inv = await call('ladder-invite', { token: jax.token, body: { role: 'partner' } });
-assert.match(inv.code, /^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
-const amory = await call('ladder-link', { body: { code: inv.code.toLowerCase().replace('-', ' ') } });
-assert.equal(amory.role, 'partner');
-assert.equal((await call('ladder-link', { body: { code: inv.code } })).status, 401, 'a code works once');
-assert.equal((await call('ladder-invite', { token: amory.token, body: {} })).status, 401, 'only Jax can add phones');
 {
-  const post = (h, b, now) => [new Request('https://x.test/', { method: 'POST', headers: h, body: JSON.stringify(b) }), env, now];
-  const c = await (await inviteHandler(...post({ 'x-ladder-token': jax.token }, {}, 1000))).json();
-  assert.equal((await linkHandler(...post({}, { code: c.code }, 1000 + 864e5 + 1))).status, 401, 'a code runs out after a day');
+  // A login from the removed second profile stops working, and there are no more pairing codes.
+  const old = 'x'.repeat(32);
+  await blobStore(env.DB, 'ladder').setJSON('tok/' + createHash('sha256').update(old).digest('hex'), { role: 'partner', at: 1 });
+  assert.equal((await call('ladder-jobs', { token: old })).status, 401);
+  assert.equal((await call('ladder-invite', { token: jax.token, body: {} })).status, 404);
+  assert.equal((await call('ladder-link', { body: { code: 'ABCDE-FGHJK' } })).status, 401);
 }
+const two = await call('ladder-link', { key: env.APP_KEY, body: {} }); // a second device
+assert.ok(two.token && two.token !== jax.token);
 
 // ---- sync ----
 await call('ladder-data', { token: jax.token, body: { k: 'ladder4', v: 'one', t: 100 } });
-let d = await call('ladder-data?since=0', { token: amory.token });
+let d = await call('ladder-data?since=0', { token: two.token });
 assert.deepEqual(d.docs, [{ id: 'ladder4', v: 'one', t: 100 }]);
-assert.deepEqual((await call('ladder-data?since=' + d.now, { token: amory.token })).docs, [], 'nothing new');
-assert.equal((await call('ladder-data', { token: amory.token, body: { k: 'ladder4', v: 'old', t: 50 } })).kept, 'newer');
-await call('ladder-data', { token: amory.token, body: { k: 'ladder4', v: 'two', t: 200 } });
+assert.deepEqual((await call('ladder-data?since=' + d.now, { token: two.token })).docs, [], 'nothing new');
+assert.equal((await call('ladder-data', { token: two.token, body: { k: 'ladder4', v: 'old', t: 50 } })).kept, 'newer');
+await call('ladder-data', { token: two.token, body: { k: 'ladder4', v: 'two', t: 200 } });
 d = await call('ladder-data?since=' + d.now, { token: jax.token });
 assert.equal(d.docs[0].v, 'two');
 for (const k of ['ladder-token', 'ladderwho', 'jobs', 'ladder/../x']) assert.equal((await call('ladder-data', { token: jax.token, body: { k, v: 'x', t: 1 } })).status, 400, k);
@@ -58,14 +57,13 @@ await upsertSync(env.DB, [
   { s: 'jobs', id: 'j4', at: 1, rec: { date: days(today, -200), time: '09:00', customer: 'Old' } },
   { s: 'network', id: 'n1', at: 1, rec: { id: 'n1', name: 'Coffee group', date: days(today, -7), time: '08:00', duration: 90, repeat: 'weekly' } },
 ], 1);
-const jj = (await call('ladder-jobs', { token: jax.token })).jobs, ja = (await call('ladder-jobs', { token: amory.token })).jobs;
+const jj = (await call('ladder-jobs', { token: jax.token })).jobs;
 assert.deepEqual(jj.filter(j => j.k === 'job'), [
   { id: 'j2', date: today, s: 540, e: 720, k: 'job', done: false, any: true, t: 'No Time', c: '' },
   { id: 'j1', date: today, s: 810, e: 960, k: 'job', done: false, t: 'Test Person, Truck', c: 'Canton' }]);
 assert.ok(jj.some(j => j.k === 'net' && j.date === today && j.s === 480 && j.e === 570), 'weekly networking repeats');
 assert.ok(!/555|Secret/.test(JSON.stringify(jj)), 'no phone or address');
-assert.ok(ja.length === jj.length && !/Test|Truck|Canton|Coffee/.test(JSON.stringify(ja)), 'the partner sees times only');
-assert.deepEqual(jobList({ jobs: [], network: [] }, today, 'jax'), []);
+assert.deepEqual(jobList({ jobs: [], network: [] }, today), []);
 
 // ---- forecast ----
 const T0 = Date.parse('2027-03-12T15:00:00Z'), LOC = ['Holly Springs, Georgia', 34.17, -84.5, 'America/New_York'];
@@ -123,7 +121,6 @@ const state = (o = {}) => ({ sl: [], my: [], evs: {}, gs: { loc: LOC, wk: 8, we:
   assert.ok(!dueAlerts(X(state(), await W([day]), days(day, -1)), r.mem).out.some(o => /off$/.test(o.title)), 'told once');
   const full = [{ id: 'a', date: day, s: 480, e: 1320 }];
   assert.match(dueAlerts(X(state(), dry, days(day, -1), { JOBS: full }), before).out[0].body, /Something else is on your calendar/);
-  assert.ok(!dueAlerts(X(state(), dry, days(day, -1), { JOBS: full, other: true }), before).out.some(o => /off$/.test(o.title)), 'someone else’s jobs do not count');
   assert.deepEqual(dueAlerts(X(state(), null, '2027-03-12'), {}).out, [], 'no forecast, no alert');
 }
 {
@@ -140,8 +137,8 @@ const state = (o = {}) => ({ sl: [], my: [], evs: {}, gs: { loc: LOC, wk: 8, we:
 
 // ---- the pages ----
 {
-  const at = p => new URL('../ladder/' + p, import.meta.url), old = ['index.html', 'amory/index.html', 'version.json'].map(p => readFileSync(at(p), 'utf8'));
+  const at = p => new URL('../ladder/' + p, import.meta.url), old = ['index.html', 'manifest.webmanifest', 'version.json'].map(p => readFileSync(at(p), 'utf8'));
   execFileSync(process.execPath, [at('build.mjs').pathname]);
-  assert.deepEqual(['index.html', 'amory/index.html', 'version.json'].map(p => readFileSync(at(p), 'utf8')), old, 'run node ladder/build.mjs after changing Ladder');
+  assert.deepEqual(['index.html', 'manifest.webmanifest', 'version.json'].map(p => readFileSync(at(p), 'utf8')), old, 'run node ladder/build.mjs after changing Ladder');
 }
 console.log('ladder tests passed');
