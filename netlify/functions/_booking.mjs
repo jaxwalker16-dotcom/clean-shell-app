@@ -22,7 +22,7 @@ export function localNow(now) {
 // Closed on New Year's Day, Thanksgiving and Christmas, unless that date is switched on in the CRM's schedule.
 const holiday = k => /-(01-01|12-25)$/.test(k) || (k.slice(5, 7) === '11' && dow(k) === 4 && Math.ceil(+k.slice(8) / 7) === 4);
 // Same rules as netOccurs() in the app: does a networking event fall on this date?
-function occurs(e, k) {
+export function occurs(e, k) {
   if (!e.date || k < e.date || (e.until && k > e.until) || (e.skips || []).includes(k)) return false;
   const diff = Math.round((Date.parse(k) - Date.parse(e.date)) / DAY), n = d => Math.ceil(+d.slice(8) / 7);
   switch (e.repeat || '') {
