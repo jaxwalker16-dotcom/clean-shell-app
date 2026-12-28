@@ -14,23 +14,10 @@
 :root[data-pal="sunrise"]{--bg:#FFF4EA;--card:#FFFFFF;--ink:#3A2430;--mute:#8A6B74;--line:#F1D9CF;--accent:#E4572E;--soft:#FFE0D3;--cell:#F6E5DC;--amber:#A86B10;--amber-soft:#FFE9BE;--on:#fff;--r:22px;--r2:14px;--r3:10px}
 :root[data-pal="forest"]{--bg:#E9EFE4;--card:#F9FBF5;--ink:#1E2B1D;--mute:#637560;--line:#CBD8C3;--accent:#2F6B3A;--soft:#D2E6CC;--cell:#DCE7D5;--amber:#8A6A10;--amber-soft:#EFE3B8;--on:#fff;--r:10px;--r2:8px;--r3:6px}
 :root[data-pal="graphite"]{--bg:#121212;--card:#1C1C1E;--ink:#F2F2F2;--mute:#9A9A9F;--line:#2E2E32;--accent:#B8F36B;--soft:#2A3A16;--cell:#2A2A2E;--amber:#F0B954;--amber-soft:#3A2F16;--on:#10200A;--r:12px;--r2:8px;--r3:6px}
-/* Partner theme: all pastel blue, always light. (The id is still "pinkblue" so saved settings keep working.) Fills are pastel; text on them stays dark navy. */
-:root[data-pal="pinkblue"]{--bg:#FAFCFF;--card:#FFFFFF;--ink:#24303F;--mute:#5E6878;--line:#C6DDF3;--accent:#9DC5EE;--soft:#DCEAFA;--cell:#DCEAFA;--amber:#34679A;--amber-soft:#EAF3FD;--kick:#34679A;--on:#173250;--r:18px;--r2:12px;--r3:9px}
-[data-pal="pinkblue"] .card,[data-pal="pinkblue"] nav{--card:#EFF6FE;--line:#BBD6F1;--cell:#DCEAFA;--soft:#DCEAFA;--accent:#9DC5EE;--on:#173250;--kick:#34679A;--amber:#34679A}
-[data-pal="pinkblue"] .card{border-width:1.5px}
-[data-pal="pinkblue"] .bar{background:#fff;box-shadow:0 0 0 1px var(--line) inset}
-[data-pal="pinkblue"] .btn:not(.pri),[data-pal="pinkblue"] input,[data-pal="pinkblue"] select,[data-pal="pinkblue"] .calb:not(.on){background:#fff}
-[data-pal="pinkblue"] .btn.pri{font-weight:600}
-[data-pal="pinkblue"] nav{border-top:1.5px solid #BBD6F1}
-[data-pal="pinkblue"] nav button{color:#4E5E74}
-[data-pal="pinkblue"] nav button[aria-current=page]{background:#DCEAFA;color:#173250;box-shadow:0 0 0 1.5px #9DC5EE inset}
-[data-pal="pinkblue"] .btabs button,[data-pal="pinkblue"] .chips button,[data-pal="pinkblue"] .who .pf{background:#EFF6FE;border-color:#BBD6F1;color:#24303F}
-[data-pal="pinkblue"] .btabs button[aria-selected=true],[data-pal="pinkblue"] .chips button[aria-pressed=true],[data-pal="pinkblue"] .who .pf[aria-pressed=true]{background:#9DC5EE;border-color:#9DC5EE;color:#173250}
-[data-pal="pinkblue"] .nudge{border:1.5px solid #BBD6F1}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-.wrap{max-width:560px;margin:0 auto;padding:20px 18px}.wrap.wide{max-width:1440px}
+.wrap{max-width:560px;margin:0 auto;padding:64px 18px 20px}.wrap.wide{max-width:1440px}
 h1,h2{font-family:var(--hf,"Bricolage Grotesque",Figtree,system-ui,sans-serif);margin:0;letter-spacing:-.01em}h1{font-size:30px;line-height:1.1}h2{font-size:20px;margin:24px 0 6px}p{margin:0}
 .meta{color:var(--mute);font-size:14px}.name{font-weight:600}.grow{flex:1;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:14px 16px;margin-top:10px}.row{display:flex;align-items:center;gap:12px}
@@ -57,9 +44,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .root{border:2px solid var(--accent);background:var(--soft)}
 .vis{font-family:var(--hf,"Bricolage Grotesque",Figtree,sans-serif);font-weight:700;font-size:21px;line-height:1.25;margin-top:2px}
 .kick{font-size:13px;font-weight:700;color:var(--kick,var(--accent))}
-.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.who .pf{border:2px solid var(--line);border-radius:999px;padding:5px 14px;background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer;min-height:36px}
-.who .pf[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on,#fff)}
+.bkr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .btabs{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:2px 2px 6px}
 .btabs button,.chips button{flex:none;white-space:nowrap;border:2px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card);color:var(--ink);font:500 14px Figtree,sans-serif;cursor:pointer}
 .btabs button[aria-selected=true],.chips button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on,#fff)}
@@ -256,198 +241,16 @@ var CSCH=[
 ["Behind the kitchen appliances",{d:2,w:4,m:[2,5,8,11]},["Clean under/behind appliances"]],
 ["Couch covers and bedding",{d:3,w:4,m:[2,5,8,11]},["Wash couch cushion covers","Wash comforter/duvet"]],
 ["Mattress",{d:1,w:4,m:[2,8]},["Wash mattress protector","Rotate mattress"]]];
-/* Her tasks from the apartment cleaning worksheet Jax shared (full version): how often|job|room|task|how. */
-var PCLEAN=[
-"d|Living Room|Living Room|Clean coffee table|Clear, dust, and wipe all surfaces and legs",
-"d|Bathroom|Bathroom|Clean sink|Scrub basin and drain area",
-"d|Bathroom|Bathroom|Clean bathroom countertop|Clear items, wipe, and disinfect appropriate surfaces",
-"d|Living Room|Living Room|Fluff and reset couch|Fluff cushions, fold blankets, arrange pillows",
-"d|Kitchen|Kitchen|Wipe kitchen counters|Clear counters, wipe all surfaces and edges",
-"d|Kitchen|Kitchen|Disinfect kitchen counters|Use surface-appropriate disinfectant after cleaning",
-"d|Kitchen|Kitchen|Clean kitchen sink|Scrub basin, drain, faucet, and surrounding area",
-"d|Kitchen|Kitchen|Clean stovetop|Remove debris, clean surface and controls",
-"d|Kitchen|Kitchen|Sweep/vacuum kitchen floor|Edges, corners, and under accessible appliances",
-"d|Dining Area|Dining Area|Clear dining table|Return items to homes",
-"d|Dining Area|Dining Area|Clean dining table|Wipe top, edges, underside as needed",
-"d|Entryway|Entryway|Organize shoes|Pair, put away, remove clutter",
-"d|Entryway|Entryway|Organize keys and bags|Return to designated homes",
-"w|Whole Apartment|Whole Apartment|Dust all horizontal surfaces|Dust with microfiber; move small decor and wipe underneath",
-"w|Whole Apartment|Whole Apartment|Dust shelves and decor|Remove objects, dust shelf, dust each item, replace",
-"w|Whole Apartment|Whole Apartment|Dust lamps and lampshades|Dust shade and base; wipe base",
-"w|Whole Apartment|Whole Apartment|Clean light switches|Wipe and disinfect",
-"w|Whole Apartment|Whole Apartment|Clean door handles|Wipe and disinfect handles and knobs",
-"w|Whole Apartment|Whole Apartment|Vacuum floors|Vacuum entire floor, edges, corners, and under accessible furniture",
-"w|Whole Apartment|Whole Apartment|Mop hard floors|Vacuum first, then mop with appropriate floor cleaner",
-"w|Living Room|Living Room|Vacuum furniture|Remove cushions; vacuum seams, crevices, and underside",
-"w|Living Room|Living Room|Clean side tables|Clear, dust, wipe top and legs",
-"w|Living Room|Living Room|Dust TV stand|Remove items and dust/wipe",
-"w|Living Room|Living Room|Clean remotes|Wipe and disinfect exterior",
-"w|Living Room|Living Room|Dust electronics|Dust consoles, speakers, soundbar, and accessories",
-"w|Bedroom|Bedroom|Strip bed|Remove sheets, pillowcases, and washable layers",
-"w|Bedroom|Bedroom|Wash sheets|Wash and dry according to care label",
-"w|Bedroom|Bedroom|Clean nightstands|Clear, dust, wipe top and handles",
-"w|Bedroom|Bedroom|Organize closet|Hang/fold clothing and return shoes/accessories",
-"w|Bathroom|Bathroom|Clean toilet bowl|Apply toilet cleaner, scrub under rim and bowl, flush",
-"w|Bathroom|Bathroom|Clean toilet seat and lid|Clean both sides and hinges",
-"w|Bathroom|Bathroom|Clean outside of toilet|Wipe tank, handle, sides, base, and behind toilet",
-"w|Bathroom|Bathroom|Clean bathroom mirror|Clean glass and edges",
-"w|Bathroom|Bathroom|Scrub shower walls|Clean soap scum and buildup",
-"w|Bathroom|Bathroom|Scrub shower/tub floor|Scrub floor and rinse thoroughly",
-"w|Bathroom|Bathroom|Clean shower drain|Remove hair/debris and rinse",
-"w|Bathroom|Bathroom|Mop bathroom floor|Vacuum/sweep, then mop including behind toilet",
-"w|Kitchen|Kitchen|Clean sink drain/strainer|Remove debris and wash strainer",
-"w|Kitchen|Kitchen|Wipe cabinet fronts|Spot clean fingerprints and buildup",
-"w|Kitchen|Kitchen|Clean cabinet handles|Wipe/disinfect handles and pulls",
-"w|Kitchen|Kitchen|Discard expired food|Check refrigerator/freezer dates and condition",
-"w|Kitchen|Kitchen|Clean refrigerator exterior|Wipe doors, sides accessible, and handles",
-"w|Kitchen|Kitchen|Mop kitchen floor|Mop after vacuuming",
-"w|Dining Area|Dining Area|Vacuum dining area|Vacuum around/under table and chairs",
-"w|Dining Area|Dining Area|Mop dining area|Mop after vacuuming",
-"w|Laundry Area|Laundry Area|Wipe washer exterior|Wipe controls, top, and sides",
-"w|Laundry Area|Laundry Area|Wipe dryer exterior|Wipe controls, top, and sides",
-"w|Laundry Area|Laundry Area|Mop laundry floor|Vacuum/sweep then mop",
-"w|Entryway|Entryway|Clean door handle|Wipe/disinfect",
-"w|Entryway|Entryway|Clean entry rug/doormat|Shake/vacuum and spot clean",
-"w|Cleaning Supplies|Cleaning Supplies|Wash microfiber cloths|Wash separately from lint-producing fabrics",
-"w|Whole Apartment|Whole Apartment|Clean baseboards|Dust/vacuum first, then wipe with damp microfiber",
-"w|Bedroom|Bedroom|Organize nightstand drawers|Remove trash, return items to homes",
-"w|Bedroom|Bedroom|Organize dresser drawers|Fold, declutter, and reset contents",
-"w|Bedroom|Bedroom|Vacuum closet floor|Vacuum corners and under storage",
-"w|Bedroom|Bedroom|Clean bedroom windowsill|Dust/vacuum and wipe",
-"w|Cleaning Supplies|Cleaning Supplies|Clean vacuum brush roll|Remove hair/debris safely",
-"m|Whole Apartment|Whole Apartment|Vacuum under furniture|Move lightweight furniture; vacuum underneath",
-"m|Bathroom|Bathroom|Wash bath mat|Wash/dry according to care label",
-"m|Bathroom|Bathroom|Restock toiletries|Toilet paper, soap, toothpaste, etc.",
-"m|Kitchen|Kitchen|Clean microwave|Clean interior, turntable, door, and controls",
-"m|Dining Area|Dining Area|Clean dining chairs|Wipe backs, seats, legs",
-"m|Windows|Windows|Clean interior window glass|Use streak-free glass-cleaning method",
-"m|Whole Apartment|Whole Apartment|Dust vertical surfaces|Dust walls, furniture fronts, and tall surfaces as needed",
-"m|Whole Apartment|Whole Apartment|Dust picture frames and wall art|Microfiber dust; wipe glass if needed",
-"m|Whole Apartment|Whole Apartment|Dust ceiling fans|Use extendable duster; wipe blades if needed",
-"m|Whole Apartment|Whole Apartment|Dust vents and air returns|Vacuum grille, then wipe",
-"m|Whole Apartment|Whole Apartment|Clean thermostat|Dust and gently wipe controls",
-"m|Whole Apartment|Whole Apartment|Clean trash cans|Wash/disinfect inside and outside",
-"m|Whole Apartment|Whole Apartment|Clean doormats|Shake/vacuum and spot clean",
-"m|Living Room|Living Room|Vacuum under couch|Move couch if practical; vacuum underneath",
-"m|Living Room|Living Room|Wash throw blankets|Machine wash/dry per care label",
-"m|Living Room|Living Room|Clean TV screen|Use screen-safe dry/microfiber method",
-"m|Living Room|Living Room|Organize cords|Bundle and straighten visible cables",
-"m|Living Room|Living Room|Dust plants and pots|Dust leaves carefully and wipe pots",
-"m|Living Room|Living Room|Dust books and baskets|Dust surfaces and organize",
-"m|Bedroom|Bedroom|Vacuum under bed|Vacuum entire accessible area",
-"m|Bedroom|Bedroom|Dust closet shelves/rods|Dust shelves and hanging rods",
-"m|Bathroom|Bathroom|Clean shower fixtures|Clean showerhead, handles, and faucet",
-"m|Bathroom|Bathroom|Clean shower-door tracks|Brush/vacuum debris, then wipe",
-"m|Bathroom|Bathroom|Clean shower caddy|Remove products, wash, dry, replace",
-"m|Bathroom|Bathroom|Clean bathroom cabinets|Wipe fronts, handles, and interior as needed",
-"m|Bathroom|Bathroom|Organize bathroom products|Discard empties/expired items and reset",
-"m|Bathroom|Bathroom|Clean bathroom vent|Vacuum and wipe grille",
-"m|Kitchen|Kitchen|Clean garbage disposal|Clean splash guard and disposal using manufacturer-safe method",
-"m|Kitchen|Kitchen|Clean utensil/junk drawer|Empty, wipe, declutter, organize",
-"m|Kitchen|Kitchen|Deep clean stovetop|Clean burners/caps/grates according to appliance instructions",
-"m|Kitchen|Kitchen|Clean oven door/glass|Clean inside/outside glass and edges",
-"m|Kitchen|Kitchen|Clean dishwasher filter|Remove/rinse filter according to manual",
-"m|Kitchen|Kitchen|Clean dishwasher gasket|Wipe gasket and door edges",
-"m|Kitchen|Kitchen|Run dishwasher cleaning cycle|Use dishwasher-safe cleaning method",
-"m|Kitchen|Kitchen|Clean refrigerator shelves|Remove food, wipe shelves and walls",
-"m|Kitchen|Kitchen|Clean refrigerator drawers|Remove drawers, wash/dry, replace",
-"m|Kitchen|Kitchen|Clean refrigerator door shelves|Remove items and wipe compartments",
-"m|Kitchen|Kitchen|Clean refrigerator seal|Wipe gasket and inspect for debris",
-"m|Kitchen|Kitchen|Clean refrigerator top|Dust/wipe top surface",
-"m|Kitchen|Kitchen|Clean small appliances|Wipe small appliances",
-"m|Kitchen|Kitchen|Clean pantry|Remove expired food and wipe shelves",
-"m|Kitchen|Kitchen|Organize Tupperware|Match lids, discard damaged pieces, stack",
-"m|Dining Area|Dining Area|Dust dining light fixture|Dust fixture and bulbs carefully",
-"m|Laundry Area|Laundry Area|Clean washer gasket|Wipe gasket and remove debris",
-"m|Laundry Area|Laundry Area|Clean washer detergent drawer|Remove, wash, dry, replace",
-"m|Laundry Area|Laundry Area|Run washer cleaning cycle|Use manufacturer-approved cleaning method",
-"m|Laundry Area|Laundry Area|Vacuum lint-trap housing|Vacuum lint around filter housing",
-"m|Laundry Area|Laundry Area|Clean dryer drum|Wipe drum and remove residue",
-"m|Laundry Area|Laundry Area|Organize laundry products|Group supplies and discard empties",
-"m|Laundry Area|Laundry Area|Clean laundry shelves|Wipe shelves and bottle bottoms",
-"m|Entryway|Entryway|Clean shoe rack|Dust/wipe shelves",
-"m|Entryway|Entryway|Clean front door|Wipe inside and exterior-facing accessible surfaces",
-"m|Windows|Windows|Dust/wipe blinds|Clean slats according to material",
-"m|Cleaning Supplies|Cleaning Supplies|Clean vacuum|Empty canister/bag and wipe exterior",
-"m|Cleaning Supplies|Cleaning Supplies|Clean dustpan|Remove debris and wash as appropriate",
-"m|Cleaning Supplies|Cleaning Supplies|Organize cleaning cabinet|Group products, check duplicates, restock",
-"m|Cleaning Supplies|Cleaning Supplies|Check cleaning-product inventory|Update shopping/restock list",
-"q|Dining Area|Dining Area|Wash placemats|Wash/wipe according to material",
-"q|Dining Area|Dining Area|Wash table linens|Wash napkins/runner/tablecloth if used",
-"q|Living Room|Living Room|Wash couch cushion covers|Wash according to care label",
-"q|Living Room|Living Room|Wash throw pillow covers|Wash per care label",
-"q|Bedroom|Bedroom|Wash comforter/duvet|Wash or professionally clean per care label",
-"q|Bedroom|Bedroom|Declutter closet|Remove items no longer wanted",
-"q|Kitchen|Kitchen|Clean inside cabinets|Remove contents, wipe shelves, replace",
-"q|Kitchen|Kitchen|Clean oven interior|Remove racks and clean interior safely",
-"q|Kitchen|Kitchen|Clean oven racks|Soak/scrub according to rack finish",
-"q|Kitchen|Kitchen|Clean freezer|Remove food, wipe shelves/drawers, reorganize",
-"q|Kitchen|Kitchen|Clean under/behind appliances|Move accessible appliances and remove debris",
-"q|Laundry Area|Laundry Area|Clean washer filter|Check manual and clean if applicable",
-"q|Laundry Area|Laundry Area|Vacuum behind washer/dryer|Move machines safely if possible",
-"q|Windows|Windows|Clean window tracks|Vacuum debris, then wipe tracks",
-"q|Cleaning Supplies|Cleaning Supplies|Wash vacuum filter|Clean/replace according to manufacturer",
-"q|Whole Apartment|Whole Apartment|Clean door frames|Dust top edge and wipe frame",
-"q|Whole Apartment|Whole Apartment|Clean outlet covers|Wipe carefully with barely damp cloth",
-"q|Bathroom|Bathroom|Clean grout|Scrub grout with appropriate cleaner",
-"n|Kitchen|Kitchen|Clean air fryer|Wash basket/tray and wipe interior/exterior",
-"n|Cleaning Supplies|Cleaning Supplies|Wash mop head|Wash/disinfect and dry fully",
-"n|Whole Apartment|Whole Apartment|Spot-clean walls|",
-"n|Living Room|Living Room|Spot-clean couch|Treat stains according to upholstery instructions",
-"b|Bedroom|Bedroom|Wash mattress protector|Wash and dry according to care label",
-"b|Bedroom|Bedroom|Vacuum mattress|Vacuum surface and seams",
-"b|Bathroom|Bathroom|Wash shower curtain/liner|Wash or replace per care instructions",
-"b|Bedroom|Bedroom|Rotate mattress|Rotate if manufacturer recommends",
-"b|Windows|Windows|Clean window screens|Vacuum/brush and rinse if appropriate",
-"b|Windows|Windows|Wash curtains|Wash/dry per care label"];
-/* Her cleaning spread over the week, same rules as CSCH. */
-var PCSCH=[
-["Kitchen",{d:0},["Clean sink drain/strainer", "Wipe cabinet fronts", "Clean cabinet handles", "Discard expired food", "Clean refrigerator exterior", "Mop kitchen floor"]],
-["Bathroom",{d:1},["Clean toilet bowl", "Clean toilet seat and lid", "Clean outside of toilet", "Clean bathroom mirror", "Scrub shower walls", "Scrub shower/tub floor", "Clean shower drain", "Mop bathroom floor"]],
-["Living room",{d:2},["Clean side tables", "Dust TV stand", "Clean remotes", "Dust electronics", "Vacuum furniture"]],
-["Entryway",{d:2},["Clean door handle", "Clean entry rug/doormat"]],
-["Dusting and touchpoints",{d:3},["Dust all horizontal surfaces", "Dust shelves and decor", "Dust lamps and lampshades", "Clean light switches", "Clean door handles", "Clean baseboards", "Wash microfiber cloths"]],
-["Floors",{d:4},["Vacuum floors", "Mop hard floors", "Vacuum dining area", "Mop dining area", "Mop laundry floor"]],
-["Bedroom",{d:5},["Strip bed", "Wash sheets", "Clean nightstands", "Organize nightstand drawers", "Clean bedroom windowsill"]],
-["Closet and drawers",{d:6},["Organize closet", "Organize dresser drawers", "Vacuum closet floor", "Clean vacuum brush roll"]],
-["Laundry machines",{d:6},["Wipe washer exterior", "Wipe dryer exterior"]],
-["Laundry shelves",{d:0,w:1},["Organize laundry products", "Clean laundry shelves"]],
-["Shower details",{d:2,w:1},["Clean shower fixtures", "Clean shower-door tracks", "Clean shower caddy"]],
-["Stove and oven glass",{d:3,w:1},["Deep clean stovetop", "Clean oven door/glass"]],
-["Microwave and small appliances",{d:4,w:1},["Clean microwave", "Clean small appliances", "Clean refrigerator top"]],
-["Fridge",{d:5,w:1},["Clean refrigerator shelves", "Clean refrigerator drawers", "Clean refrigerator door shelves", "Clean refrigerator seal"]],
-["Dining chairs and trash cans",{d:3,w:2},["Clean dining chairs", "Clean trash cans"]],
-["Under the furniture",{d:4,w:2},["Vacuum under furniture", "Vacuum under couch", "Vacuum under bed"]],
-["High dusting",{d:5,w:2},["Dust ceiling fans", "Dust vents and air returns", "Clean thermostat", "Dust dining light fixture"]],
-["Dishwasher and disposal",{d:6,w:2},["Clean garbage disposal", "Clean dishwasher filter", "Clean dishwasher gasket", "Run dishwasher cleaning cycle"]],
-["Cleaning supplies",{d:0,w:3},["Clean vacuum", "Clean dustpan", "Organize cleaning cabinet", "Check cleaning-product inventory"]],
-["Closet shelves and blankets",{d:2,w:3},["Dust closet shelves/rods", "Wash throw blankets"]],
-["Bathroom cabinets",{d:4,w:3},["Clean bathroom cabinets", "Organize bathroom products", "Restock toiletries", "Clean bathroom vent", "Wash bath mat"]],
-["Washer and dryer",{d:5,w:3},["Clean washer gasket", "Clean washer detergent drawer", "Run washer cleaning cycle", "Vacuum lint-trap housing", "Clean dryer drum"]],
-["Living room details",{d:6,w:3},["Clean TV screen", "Organize cords", "Dust plants and pots", "Dust books and baskets"]],
-["Walls and windows",{d:4,w:4},["Dust vertical surfaces", "Dust picture frames and wall art", "Clean interior window glass", "Dust/wipe blinds"]],
-["Drawers and pantry",{d:5,w:4},["Clean utensil/junk drawer", "Clean pantry", "Organize Tupperware"]],
-["Entryway details",{d:6,w:4},["Clean doormats", "Clean shoe rack", "Clean front door"]],
-["Table linens",{d:0,w:4,m:[0,3,6,9]},["Wash placemats", "Wash table linens"]],
-["Closet and vacuum filter",{d:0,w:4,m:[2,5,8,11]},["Declutter closet", "Wash vacuum filter"]],
-["Oven",{d:1,w:4,m:[0,3,6,9]},["Clean oven interior", "Clean oven racks"]],
-["Grout",{d:1,w:4,m:[1,4,7,10]},["Clean grout"]],
-["Mattress",{d:1,w:4,m:[2,8]},["Wash mattress protector", "Vacuum mattress", "Rotate mattress"]],
-["Cabinets and freezer",{d:2,w:4,m:[0,3,6,9]},["Clean inside cabinets", "Clean freezer"]],
-["Window tracks and frames",{d:2,w:4,m:[1,4,7,10]},["Clean window tracks", "Clean door frames", "Clean outlet covers"]],
-["Behind the appliances",{d:3,w:4,m:[1,4,7,10]},["Clean under/behind appliances", "Vacuum behind washer/dryer", "Clean washer filter"]],
-["Couch and bedding",{d:3,w:4,m:[2,5,8,11]},["Wash couch cushion covers", "Wash throw pillow covers", "Wash comforter/duvet"]],
-["Curtains and screens",{d:3,w:4,m:[0,6]},["Wash shower curtain/liner", "Clean window screens", "Wash curtains"]]];
 var CF={d:["day",7,"week",2],w:["week",1,"week",8],m:["month",1,"month",35],q:["year",4,"year",95],b:["year",2,"year",190],n:["year",1,"year",0]};
-function cleanPaths(CL,SC){CL=CL||CLEAN;SC=SC||CSCH;
+function cleanPaths(){
   var ps={day:[],week:[],month:[],year:[]},gs={},rows={};
   function task(f,sch){var m=CF[f[0]],o={how:f[2]+(f[4]?" · "+f[4]:"")};if(sch)o.sch=sch;return c(f[3],m[1],m[2],m[3],o)}
-  CL.forEach(function(r){var f=r.split("|");rows[f[3]]=f;if(f[0]!="d")return;
+  CLEAN.forEach(function(r){var f=r.split("|");rows[f[3]]=f;if(f[0]!="d")return;
     if(!gs[f[1]]){gs[f[1]]=gp(f[1]);ps.day.push(gs[f[1]])}
     gs[f[1]].kids.push(task(f))});
-  SC.forEach(function(g){var f0=rows[g[2][0]],x=gp(g[0]);x.sch=g[1];ps[CF[f0[0]][0]].push(x);
+  CSCH.forEach(function(g){var f0=rows[g[2][0]],x=gp(g[0]);x.sch=g[1];ps[CF[f0[0]][0]].push(x);
     g[2].forEach(function(nm){x.kids.push(task(rows[nm],g[1]))})});
-  var an=gp("As needed");CL.forEach(function(r){var f=r.split("|");if(f[0]=="n")an.kids.push(task(f))});ps.year.push(an);
+  var an=gp("As needed");CLEAN.forEach(function(r){var f=r.split("|");if(f[0]=="n")an.kids.push(task(f))});ps.year.push(an);
   ps.setup=[on("Pick a time each day for the cleaning list"),on("Set up a cleaning caddy with the basics"),on("Give everything in the entryway a home")];
   return ps}
 var WD=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],NTH=["","1st","2nd","3rd","4th"];
@@ -500,45 +303,19 @@ function seed(){
     year:[c("Hike 24 times",24,"year",21,{from:hk.id}),c("Hike 5 new trails",5,"year",60),on("Do a 10-mile hike"),on("Summit a 4,000 ft peak"),on("Hike a trail in a new state"),on("Do one overnight backpacking trip"),on("Take a wilderness first aid course")],
     setup:[on("Pack the 10 essentials"),on("Learn to read a topo map"),on("Get basic backpacking gear"),on("Join a local hiking group")]}));
   return L}
-/* The partner profile's own starting tasks. */
-function seedP(){
-  var L=[],mv=c("Move my body for 30 minutes",4,"week",3),cook=c("Cook a meal at home",3,"week",4),hit=c("Hit my sleep goal",7,"week",2,{auto:"goal"}),me=c("Take 15 minutes for myself",5,"week",3),bk=c("Finish a book",1,"month",35);
-  L.push(SKL("move","workout","Movement","Manual","Feel strong, energized and at home in my body",{
-    day:[mv],week:[c("Try a new class or workout",1,"week",8)],month:[c("Go on an active outing",2,"month",21)],
-    year:[c("Move 150 times",150,"year",4,{from:mv.id})],setup:[on("Pick workouts I actually enjoy"),on("Get comfy workout clothes")]}));
-  L.push(SKL("nut","health","Nutrition","Manual","Eat in a way that keeps my energy up and feels good",{
-    day:[cook],week:[c("Plan the week's meals",1,"week",8)],month:[c("Try a new recipe",2,"month",21)],
-    year:[c("Cook 100 meals at home",100,"year",4,{from:cook.id})],setup:[on("Find 5 go-to recipes"),on("Stock the kitchen with staples")]}));
-  L.push(SKL("sleep","health","Sleep","Sleep log","Sleep well and wake up rested",{
-    day:[hit],week:[c("Look over my sleep week",1,"week",8)],month:[c("Try one change to sleep better",1,"month",35)],
-    year:[c("Hit my sleep goal 250 nights",250,"year",3,{from:hit.id})],setup:[on("Pick a target bedtime and wake time"),on("Set a wind-down alarm")]}));
-  L.push(SKL("self","health","Self-care","Manual","Take care of my mind and body",{
-    day:[me],week:[c("Do something just for fun",1,"week",8)],month:[c("Take a day with no to-dos",1,"month",35)],
-    year:[c("Take a real vacation",1,"year",0),c("Book yearly doctor and dentist visits",2,"year",0)],setup:[on("Make a simple morning routine"),on("Make a cozy wind-down spot")]}));
-  L.push(SKL("read","hobbies","Reading","Manual","Read more books I love",{
-    day:[c("Read 20 pages",4,"week",3)],month:[bk],year:[c("Finish 12 books",12,"year",35,{from:bk.id})],setup:[on("Keep a to-read list")]}));
-  return L}
-
-/* ---------- Profiles ---------- */
-/* Jax's data stays in "ladder4" exactly as before. The partner profile keeps everything under its own keys ending in "-partner". */
-var WHO="jax";try{WHO=localStorage.getItem("ladderwho")=="partner"?"partner":"jax"}catch(e){}
-function fk(k){return WHO=="jax"?k:k+"-partner"}
-var PNAME="Amory";try{var pn0=localStorage.getItem("ladderpname");if(pn0&&pn0!="Partner")PNAME=pn0}catch(e){}
-function whoName(){return WHO=="jax"?"Jax":PNAME}
 /* ---------- State ---------- */
 /* gd: watched hobbies, gs: place and free time, evs: saved events, my: personal calendar items. */
 function xtra(o){["gd","gs","evs","my"].forEach(function(k){if(o[k])S[k]=o[k]})}
 var S={cm:null,cd:null,calf:null,tab:"home",edit:null,hist:null,del:null,focus:null,lst:false,cx:null,br:{},pv:"tab",p:null,sl:{goal:8,bed:"23:00",n:{}}};
-try{var sv=localStorage.getItem(fk("ladder4"));if(sv){var o=JSON.parse(sv);if(o.p)S.p=o.p;if(o.sl)S.sl=o.sl;xtra(o)}}catch(e){}
-if(!S.p){if(WHO=="jax")S.p=seed();else{S.p=seedP();try{localStorage.setItem(fk("laddertrim1"),"1");localStorage.setItem(fk("ladderclean1"),"1")}catch(e){}}}
+try{var sv=localStorage.getItem("ladder4");if(sv){var o=JSON.parse(sv);if(o.p)S.p=o.p;if(o.sl)S.sl=o.sl;xtra(o)}}catch(e){}
+if(!S.p)S.p=seed();
 /* Hiking moves to Workout; Sleep, Self-care and Nutrition share the Health tab. */
 S.p.forEach(function(s){if(s.cat=="sleep"||s.cat=="selfcare"||s.cat=="nutrition")s.cat="health";if(s.id=="hike")s.cat="workout";if(s.id=="clean"&&s.name=="Apartment")s.name="Cleaning";
 });
 /* The Learning tab was removed: drop its skills and put Journal back in Self-care. */
 if(S.p.some(function(s){return s.cat=="learning"})){S.p=S.p.filter(function(s){return s.cat!="learning"});
   var sc=skill("self"),dp=sc&&pathOf(sc,"day");if(dp&&!dp.kids.some(function(n){return n.name=="Journal"}))dp.kids.splice(1,0,{id:"j"+Date.now(),name:"Journal",type:"count",goal:3,per:"week",nudge:4,logs:[],kids:[]})}
-S.pal=WHO=="jax"?"sea":"pinkblue";try{S.pal=localStorage.getItem(fk("ladderpal"))||S.pal}catch(e){}
-if(WHO=="partner")S.pal="pinkblue";
+S.pal="sea";try{S.pal=localStorage.getItem("ladderpal")||S.pal}catch(e){}
 /* Premade tasks were cut to one daily, weekly and monthly per skill (not Cleaning). Remove the old extras from saved data once; tasks you added yourself stay. */
 (function(){var DROP={gym:["Stretch or foam roll","Pack the gym bag the night before","Take a full rest day","Write down my lifts","Go to the gym 16 times","Film a set and check my form"],
   nut:["Hit my protein goal","Fruit or vegetables with lunch and dinner","Drink 3 liters of water","Write a grocery list before shopping","Look back at what worked this month"],
@@ -547,12 +324,12 @@ if(WHO=="partner")S.pal="pinkblue";
   read:["Note 3 key ideas from what I read","Pick what to read next","Write a one-page summary of a book","Talk about a book with a friend"],
   film:["Log and rate it on Letterboxd","Pick next week's film by Sunday","Write 3 sentences after each film","Host a movie night"],
   hike:["Stairs or incline training","Hike with a friend"]};
-  try{if(localStorage.getItem(fk("laddertrim1")))return}catch(e){}
+  try{if(localStorage.getItem("laddertrim1"))return}catch(e){}
   S.p.forEach(function(s){var d=DROP[s.id];if(!d)return;(s.goals||[]).forEach(function(g){if(g.pk=="day"||g.pk=="week"||g.pk=="month")g.kids=g.kids.filter(function(n){return d.indexOf(n.name)<0})})});
-  save();try{localStorage.setItem(fk("laddertrim1"),"1")}catch(e){}})();
+  save();try{localStorage.setItem("laddertrim1","1")}catch(e){}})();
 /* Cleaning moved from one big day to a schedule spread over the week. Regroup saved Cleaning tasks once, keeping their check-ins;
    tasks you added or renamed yourself stay where they were, and premade tasks you deleted stay deleted. */
-(function(){try{if(localStorage.getItem(fk("ladderclean1")))return}catch(e){}
+(function(){try{if(localStorage.getItem("ladderclean1"))return}catch(e){}
   var s=skill("clean");
   if(s){var np=NP;NP="cl"+Date.now().toString(36)+"-";var fr=cleanPaths();NP=np;
     var old={},used={},PK=["week","month","year"];
@@ -566,14 +343,8 @@ if(WHO=="partner")S.pal="pinkblue";
         p.kids=L})}
     var sp=pathOf(s,"setup");if(sp)sp.kids.forEach(function(n){if(n.name=="Pick one main cleaning day each week")n.name="Pick a time each day for the cleaning list"});
     save()}
-  try{localStorage.setItem(fk("ladderclean1"),"1")}catch(e){}})();
-/* The partner profile's Cleaning tab holds her own worksheet (PCLEAN, spread by PCSCH), not Jax's list.
-   Set up once (this also replaces the copy of Jax's list an earlier version added); if she deletes it later, it stays deleted. */
-(function(){if(WHO!="partner")return;try{if(localStorage.getItem(fk("ladderpclean2")))return}catch(e){}
-  var had=!!skill("clean"),v1=false;try{v1=!!localStorage.getItem(fk("ladderpclean"))}catch(e){}
-  if(had||!v1){S.p=S.p.filter(function(s){return s.id!="clean"});var np=NP;NP="pc"+Date.now().toString(36)+"-";S.p.push(SKL("clean","cleaning","Cleaning","Cleaning worksheet","Keep a clean, calm apartment without big catch-up days",cleanPaths(PCLEAN,PCSCH)));NP=np;save()}
-  try{localStorage.setItem(fk("ladderpclean2"),"1");localStorage.setItem(fk("ladderpclean"),"1")}catch(e){}})();
-function save(){try{localStorage.setItem(fk("ladder4"),JSON.stringify({p:S.p,sl:S.sl,gd:S.gd,gs:S.gs,evs:S.evs,my:S.my}))}catch(e){}}
+  try{localStorage.setItem("ladderclean1","1")}catch(e){}})();
+function save(){try{localStorage.setItem("ladder4",JSON.stringify({p:S.p,sl:S.sl,gd:S.gd,gs:S.gs,evs:S.evs,my:S.my}))}catch(e){}}
 
 function walk(arr,f){(arr||[]).forEach(function(n){f(n);walk(n.kids,f)})}
 function skill(id){return S.p.filter(function(s){return s.id==id})[0]}
@@ -726,30 +497,9 @@ function calN(n){if(!HOB[n.id])return "";var u=(n.cal||[]).filter(function(d){re
 function calBtn(n){if(!HOB[n.id]||n.type=="group")return "";var up=(n.cal||[]).filter(function(d){return d>=TD}).length;
   return '<button class="calb'+(up?" on":"")+'" data-a="calp" data-id="'+n.id+'" aria-label="Put '+esc(n.name)+' on the calendar'+(up?", "+up+" upcoming":"")+'" title="Put on the calendar">'+CALI+'</button>'}
 
-/* ---------- The other person's day ---------- */
-/* A read-only look at the other profile's Today, saved on this same device: today's daily goals and scheduled tasks with their check marks,
-   overall progress and last night's sleep. Nothing here can be changed, and setup, yearly goals and hobby plans are left out. */
-function otherData(){try{var v=localStorage.getItem(WHO=="jax"?"ladder4-partner":"ladder4");return v?JSON.parse(v):null}catch(e){return null}}
-function peek(){
-  var o=otherData();if(!o||!o.p||!o.p.length)return "";
-  var nm=WHO=="jax"?PNAME:"Jax",items=[],seen={};
-  o.p.forEach(function(s){
-    var dp=pathOf(s,"day");if(dp)walk(dp.kids,function(n){if(n.type=="count"&&!linked(n)&&!n.sch&&!seen[n.id]){seen[n.id]=1;items.push({n:n,s:s.name,sc:0})}});
-    (s.goals||[]).forEach(function(p){if(p.pk=="setup")return;walk(p.kids,function(n){if(n.type=="count"&&!linked(n)&&onToday(n.sch)&&!seen[n.id]){seen[n.id]=1;items.push({n:n,s:s.name,sc:1})}})})});
-  var dn=items.filter(function(x){return has(x.n,TD)}).length,dl=items.filter(function(x){return !x.sc}),sc=items.filter(function(x){return x.sc});
-  var pc=Math.round(avg(o.p.map(skP))*100),sl=o.sl&&o.sl.n&&o.sl.n[TD],open=S.cx=="peek";
-  var h='<h2>'+esc(nm)+'’s day</h2><div class="card"><div class="row"><div class="grow"><div class="name">'+dn+' of '+items.length+' done today</div><div class="meta">Daily goals '+dl.filter(function(x){return has(x.n,TD)}).length+'/'+dl.length+(sc.length?' · Schedule '+sc.filter(function(x){return has(x.n,TD)}).length+'/'+sc.length:'')+(sl?' · Slept '+hm(sdur(sl)):'')+'</div></div><div><div class="days">'+pc+'%</div><div class="meta" style="text-align:right">overall</div></div></div>'+bar(pct(dn,items.length));
-  h+='<div class="btns"><button class="btn sm" data-a="cx" data-id="peek" aria-expanded="'+open+'">'+(open?"Hide tasks":"See "+esc(nm)+"’s tasks")+'</button></div>';
-  if(open){
-    function li(x){var d=has(x.n,TD);return '<div class="ai"><span class="chk sm" role="img" aria-checked="'+d+'" aria-label="'+(d?"Done":"Not done yet")+'" style="display:grid;place-items:center;cursor:default">'+(d?"✓":"")+'</span><span class="grow">'+esc(x.n.name)+' <span class="meta">· '+esc(x.s)+'</span></span></div>'}
-    if(sc.length)h+='<div class="ah">On today’s schedule</div>'+sc.map(li).join("");
-    if(dl.length)h+='<div class="ah">Daily goals</div>'+dl.map(li).join("");
-    h+='<p class="meta" style="margin-top:8px">Just a look. Only '+esc(nm)+' can check these off, from their own profile.</p>'}
-  return h+'</div>'}
-
 /* ---------- Today ---------- */
 function home(){
-  var h=gdToday()+calendar()+peek(),tot=0,dn=0,blocks="";
+  var h=gdToday()+calendar(),tot=0,dn=0,blocks="";
   if(!S.sl.n[TD])h+='<div class="card row"><div class="grow"><div class="name">How did you sleep?</div><div class="meta">Log last night to fill in your sleep goals.</div></div><button class="btn pri" data-a="sleepgo">Log</button></div>';
   S.p.forEach(function(s){var p=pathOf(s,"day"),L=[];if(!p)return;walk(p.kids,function(n){if(n.type=="count"&&!linked(n))L.push(n)});if(!L.length)return;
     tot+=L.length;L.forEach(function(n){if(has(n,TD))dn++});
@@ -795,7 +545,7 @@ function progress(){
   var v=S.pv,a=v=="path"?paths():v=="skill"?areas():tabs(),h="";
   h+='<div class="chips" role="group" aria-label="Group by" style="margin-top:0">'+[["tab","By tab"],["skill","By skill"],["path","By path"]].map(function(p){return '<button data-a="pv" data-id="'+p[0]+'" aria-pressed="'+(v==p[0])+'">'+p[1]+'</button>'}).join("")+'</div>';
   if(!a.length)return h+'<div class="card"><p class="meta">Add a skill to see your progress.</p></div>';
-  h+=chart(a,whoName());
+  h+=chart(a,"Jax");
   h+='<p class="meta" style="margin-top:8px">'+(v=="path"?"Each spike is one rung of the ladder, averaged across every tab and hobby.":"Each spike reaches out as you finish what you set for that area this week, month and year. Touching the outer ring is 100%.")+'</p>';
   var low=a.slice().sort(function(x,y){return x.p-y.p})[0];
   if(a.length>1&&low.p<.5&&a.some(function(z){return z.p>0}))h+='<div class="nudge">'+esc(low.n)+' is your shortest spike right now.</div>';
@@ -846,9 +596,8 @@ function addWatch(L,tn){var w=mkWatch(L,{u:L[0]=="own"?Date.now():""}),s=S.p.fil
   w.t=t.id;w.sk=s.id;S.gd=S.gd.filter(function(x){return x.id!=w.id&&x.t!=w.t});S.gd.push(w);return w}
 function libOf(id){return LIB.filter(function(l){return l[0]==id})[0]}
 /* First time only: start with stargazing plus the hobbies already here. */
-function gdDefaults(){S.gs=S.gs||{};var d={loc:G.HOME.slice(),wk:WHO=="jax"?8:17,we:8,late:23,at:9,far:120};for(var q in d)if(S.gs[q]==null)S.gs[q]=d[q];S.evs=S.evs||{};S.my=S.my||[];S.hv=S.hv||"days";
-  if(!S.gd){S.gd=[];if(WHO=="jax"){addWatch(libOf("star"),"Go stargazing");if(skill("hike"))addWatch(libOf("hike"),"Go on a hike");if(skill("read"))addWatch(libOf("read"),"Read for an hour in one sitting");if(skill("film"))addWatch(libOf("film"),"Watch a film")}
-    else if(skill("read"))addWatch(libOf("read"),"Read 20 pages");save()}}
+function gdDefaults(){S.gs=S.gs||{};var d={loc:G.HOME.slice(),wk:8,we:8,late:23,at:9,far:120};for(var q in d)if(S.gs[q]==null)S.gs[q]=d[q];S.evs=S.evs||{};S.my=S.my||[];S.hv=S.hv||"days";
+  if(!S.gd){S.gd=[];addWatch(libOf("star"),"Go stargazing");if(skill("hike"))addWatch(libOf("hike"),"Go on a hike");if(skill("read"))addWatch(libOf("read"),"Read for an hour in one sitting");if(skill("film"))addWatch(libOf("film"),"Watch a film");save()}}
 gdDefaults();
 function strip(w,P,sel){var n=item(w.t),h='<div class="strip" id="st-'+w.id+'">';
   for(var i=0;i<HZN;i++){var k=ymd(dAt(i)),r=rate(w,k),pk=P.some(function(x){return x.k==k}),pl=(n.cal||[]).indexOf(k)>=0,d=pd(k);
@@ -882,7 +631,7 @@ function wcard(w){var n=item(w.t),P=picks(w),x=P[0],op=S.gopen==w.id,cp=pstart(n
   if(S.edit=="g:"+w.id)h+=wform(w);
   return h+'</div>'}
 function gsform(){var g=S.gs;function sel(id,v,a,b){var o="";for(var i=a;i<=b;i++)o+='<option value="'+i+'"'+(i==v?" selected":"")+'>'+(i==24?"Midnight":hr(i))+'</option>';return '<select id="'+id+'">'+o+'</select>'}
-  return '<div class="card"><div class="name">Place and free time</div><label for="c1">Forecast for</label><div class="row"><div class="grow"><input id="c1" value="'+esc(city()[0])+'" autocomplete="off"></div><button class="btn" data-a="geo">Find</button></div><div id="geo">'+(S.geo?S.geo.length?S.geo.map(function(p,i){return '<button class="btn" style="display:block;width:100%;text-align:left;margin-top:6px" data-a="geop" data-id="'+i+'">'+esc(p[0])+'</button>'}).join(""):'<p class="meta">'+esc(S.geoe||"No town by that name.")+'</p>':"")+'</div><div class="two"><div><label for="c2">Weekdays free from</label>'+sel("c2",g.wk,6,21)+'</div><div><label for="c3">Weekends free from</label>'+sel("c3",g.we,6,21)+'</div><div><label for="c4">Work-night cutoff</label>'+sel("c4",g.late,20,25)+'</div><div><label for="c5">Send alerts at</label>'+sel("c5",g.at,6,20)+'</div></div><label for="c6">Farthest I’d drive on a day off</label><select id="c6">'+[[30,"30 minutes"],[60,"1 hour"],[90,"1.5 hours"],[120,"2 hours"],[150,"2.5 hours"]].map(function(p){return '<option value="'+p[0]+'"'+(p[0]==g.far?" selected":"")+'>'+p[1]+'</option>'}).join("")+'</select><p class="meta">'+(X.other?"":"Your jobs are blocked out on their own. ")+'Weekday drives stop at 45 minutes. Holidays count as days off.</p><div class="btns"><button class="btn pri" data-a="gssave">Save</button><button class="btn" data-a="cancel">Cancel</button></div></div>'}
+  return '<div class="card"><div class="name">Place and free time</div><label for="c1">Forecast for</label><div class="row"><div class="grow"><input id="c1" value="'+esc(city()[0])+'" autocomplete="off"></div><button class="btn" data-a="geo">Find</button></div><div id="geo">'+(S.geo?S.geo.length?S.geo.map(function(p,i){return '<button class="btn" style="display:block;width:100%;text-align:left;margin-top:6px" data-a="geop" data-id="'+i+'">'+esc(p[0])+'</button>'}).join(""):'<p class="meta">'+esc(S.geoe||"No town by that name.")+'</p>':"")+'</div><div class="two"><div><label for="c2">Weekdays free from</label>'+sel("c2",g.wk,6,21)+'</div><div><label for="c3">Weekends free from</label>'+sel("c3",g.we,6,21)+'</div><div><label for="c4">Work-night cutoff</label>'+sel("c4",g.late,20,25)+'</div><div><label for="c5">Send alerts at</label>'+sel("c5",g.at,6,20)+'</div></div><label for="c6">Farthest I’d drive on a day off</label><select id="c6">'+[[30,"30 minutes"],[60,"1 hour"],[90,"1.5 hours"],[120,"2 hours"],[150,"2.5 hours"]].map(function(p){return '<option value="'+p[0]+'"'+(p[0]==g.far?" selected":"")+'>'+p[1]+'</option>'}).join("")+'</select><p class="meta">Your jobs are blocked out on their own. Weekday drives stop at 45 minutes. Holidays count as days off.</p><div class="btns"><button class="btn pri" data-a="gssave">Save</button><button class="btn" data-a="cancel">Cancel</button></div></div>'}
 function gooddays(){G.clear();var A=allPicks(),h="";
   if(X.WX&&X.WX.warnings)X.WX.warnings.forEach(function(x){h+='<div class="nudge"><b>'+esc(x.t)+'</b> '+esc(x.h)+'</div>'});
   h+=pushCard();
@@ -984,18 +733,15 @@ function calTab(){G.clear();var k=S.ck||TD,ws=pstart("week",k),h='<div class="ca
 /* Says plainly where the jobs and the forecast stand. */
 function agoM(t){var m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" hr ago":Math.round(m/1440)+" days ago"}
 function liveNote(){if(!LIVE)return '<p class="note">Jobs, the forecast and alerts work in the web version of Ladder.</p>';
-  return '<p class="note">'+(LV.jat?"Jobs updated "+agoM(LV.jat):"Jobs haven’t loaded yet")+(LV.jerr?" (can’t reach the CRM right now)":"")+' · '+(X.WX?"Forecast updated "+agoM(X.WX.at):"The forecast hasn’t loaded yet")+(LV.werr?" (can’t reach it right now)":"")+'. '+(X.other?"":"Half an hour is kept free on each side of a job. ")+'Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and the National Weather Service.</p>'}
+  return '<p class="note">'+(LV.jat?"Jobs updated "+agoM(LV.jat):"Jobs haven’t loaded yet")+(LV.jerr?" (can’t reach the CRM right now)":"")+' · '+(X.WX?"Forecast updated "+agoM(X.WX.at):"The forecast hasn’t loaded yet")+(LV.werr?" (can’t reach it right now)":"")+'. Half an hour is kept free on each side of a job. Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and the National Weather Service.</p>'}
 
 /* ---------- Live data: jobs and forecast from the server, with the last copy kept for offline ---------- */
 var LV={};
-/* On Amory's side the jobs are Jax's: shown for information, with no details, and they don't fill up the day. */
-X.other=WHO!="jax";
-function jobsFor(L){return X.other?(L||[]).filter(function(j){return j.k=="job"}).map(function(j){return{id:j.id,date:j.date,s:j.s,e:j.e,any:j.any,done:j.done,k:"job",t:"Jax is working",c:""}}):L||[]}
-function liveSave(){try{localStorage.setItem("ladder-cache",JSON.stringify({w:X.WX,j:X.JOBS,who:WHO,jat:LV.jat,loc:G.city().join()}))}catch(e){}}
-(function(){try{var c=JSON.parse(localStorage.getItem("ladder-cache")||"null");if(c&&LIVE){if(c.loc==G.city().join())X.WX=c.w||null;if(Array.isArray(c.j)&&c.who==WHO)X.JOBS=jobsFor(c.j);LV.jat=c.jat}}catch(e){}})();
+function liveSave(){try{localStorage.setItem("ladder-cache",JSON.stringify({w:X.WX,j:X.JOBS,jat:LV.jat,loc:G.city().join()}))}catch(e){}}
+(function(){try{var c=JSON.parse(localStorage.getItem("ladder-cache")||"null");if(c&&LIVE){if(c.loc==G.city().join())X.WX=c.w||null;if(Array.isArray(c.j))X.JOBS=c.j;LV.jat=c.jat}}catch(e){}})();
 function redraw(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(S.edit)return;render()}
 function loadWx(){if(!LIVE)return;var c=G.city(),q=c.join();LIVE("ladder-weather?name="+encodeURIComponent(c[0])+"&lat="+c[1]+"&lon="+c[2]+"&tz="+encodeURIComponent(c[3])).then(function(r){if(q!=G.city().join())return;X.WX=r;LV.werr=0;liveSave();redraw()},function(){LV.werr=1;redraw()})}
-function loadJobs(){if(!LIVE)return;LIVE("ladder-jobs").then(function(r){X.JOBS=jobsFor(r.jobs);LV.jat=Date.now();LV.jerr=0;liveSave();redraw()},function(){LV.jerr=1;redraw()})}
+function loadJobs(){if(!LIVE)return;LIVE("ladder-jobs").then(function(r){X.JOBS=r.jobs||[];LV.jat=Date.now();LV.jerr=0;liveSave();redraw()},function(){LV.jerr=1;redraw()})}
 if(LIVE){loadWx();loadJobs();setInterval(function(){if(document.visibilityState!="hidden")loadJobs()},3e5);setInterval(function(){if(document.visibilityState!="hidden")loadWx()},18e5);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState=="hidden")return;if(TD!=ymd(new Date())){location.reload();return}if(!LV.jat||Date.now()-LV.jat>6e4)loadJobs();if(!X.WX||Date.now()-X.WX.at>36e5)loadWx()})}
 
@@ -1038,26 +784,19 @@ function planW(w,k,t){var n=item(w.t);n.cal=n.cal||[];if(n.cal.indexOf(k)<0)n.ca
 /* ---------- Page ---------- */
 function render(){
   sync();G.clear();HOB={};S.p.forEach(function(s){if(s.cat=="hobbies")walk(s.goals,function(n){HOB[n.id]=1})});gds().forEach(function(w){HOB[w.t]=1});
-  var de=document.documentElement;de.setAttribute("data-pal",S.pal);if(WHO=="partner")de.setAttribute("data-theme","light");else de.removeAttribute("data-theme");
+  var de=document.documentElement;de.setAttribute("data-pal",S.pal);
   if(SK(S.tab)&&!(S.tab=="hobbies"&&S.hv=="days")&&!S.focus&&!S.lst&&S.edit!="new"){var ks=skillsOf(S.tab);if(ks.length==1)S.focus=ks[0].id}
   var fx=SK(S.tab)&&S.focus?skill(S.focus):null;if(!fx)S.focus=null;
   var title=fx?esc(fx.name):TT[S.tab],body=fx?focus(fx):S.tab=="home"?home():S.tab=="progress"?progress():S.tab=="calendar"?calTab():S.tab=="hobbies"?hviews()+(S.hv=="days"?gooddays():skills(S.tab)):skills(S.tab);
   var sl={};document.querySelectorAll(".strip").forEach(function(e){sl[e.id]=e.scrollLeft});
   var app=document.getElementById("app");app.className=fx?"wrap wide":"wrap";
-  app.innerHTML=whoBar()+(fx?'<button class="back" data-a="back">‹ All '+(S.tab=="hobbies"?"hobbies":TT[S.tab].toLowerCase()+" skills")+'</button>':'')+'<h1>'+title+'</h1><p class="meta">'+DN[T.getDay()]+', '+MON[M]+' '+D+'</p><div style="margin-top:14px">'+body+'</div><p class="note">Check things off as you go and the Progress chart fills in.</p>';
+  app.innerHTML=(fx?'<button class="back" data-a="back">‹ All '+(S.tab=="hobbies"?"hobbies":TT[S.tab].toLowerCase()+" skills")+'</button>':'')+'<h1>'+title+'</h1><p class="meta">'+DN[T.getDay()]+', '+MON[M]+' '+D+'</p><div style="margin-top:14px">'+body+'</div><p class="note">Check things off as you go and the Progress chart fills in.</p>';
   document.querySelectorAll(".strip").forEach(function(e){if(sl[e.id])e.scrollLeft=sl[e.id]});
   if(S.gscr){var gc=document.getElementById(S.gscr);S.gscr=null;if(gc)gc.scrollIntoView({block:"center"})}
   var t="";TABS.forEach(function(x){t+='<button data-a="tab" data-id="'+x[0]+'"'+(S.tab==x[0]?' aria-current="page"':"")+'>'+x[1]+'</button>'});
   var nd=document.getElementById("tabs");nd.innerHTML=t;
   var cur=nd.querySelector("[aria-current=page]");if(cur)nd.scrollLeft=cur.offsetLeft-nd.offsetLeft-(nd.clientWidth-cur.offsetWidth)/2;
   var bt=document.querySelector(".btabs"),sb=bt&&bt.querySelector("[aria-selected=true]");if(sb)bt.scrollLeft=sb.offsetLeft-bt.offsetLeft-(bt.clientWidth-sb.offsetWidth)/2}
-/* Profile switch at the top of every page. */
-function whoBar(){
-  var h='<div class="who" role="group" aria-label="Whose tracker"><button class="pf" data-a="who" data-id="jax" aria-pressed="'+(WHO=="jax")+'">Jax</button><button class="pf" data-a="who" data-id="partner" aria-pressed="'+(WHO=="partner")+'">'+esc(PNAME)+'</button>';
-  if(WHO=="partner")h+='<span class="grow"></span><button class="btn sm" data-a="pname">Rename</button>';
-  h+='</div>';
-  if(S.edit=="pname")h+='<div class="card" style="margin:0 0 12px"><label for="pn" style="margin-top:0">Name on this profile</label><input id="pn" value="'+esc(PNAME)+'"><div class="btns"><button class="btn pri" data-a="pnsave">Save</button><button class="btn" data-a="cancel">Cancel</button></div></div>';
-  return h}
 function SK(t){return t!="home"&&t!="progress"&&t!="calendar"}
 function val(id){var el=document.getElementById(id);return el?el.value.trim():""}
 document.addEventListener("change",function(e){if(e.target.id=="f8"){var c=document.querySelector(".cnt");if(c)c.hidden=e.target.value!="count"}});
@@ -1071,9 +810,6 @@ document.addEventListener("click",function(e){
   else if(a=="back"){S.focus=null;S.lst=true;S.hv="list";S.edit=null;S.hist=null;S.cx=null;window.scrollTo(0,0)}
   else if(a=="pgo"){S.tab=id;S.focus=b.dataset.h||null;S.lst=false;S.edit=null;S.hist=null;S.cx=null;window.scrollTo(0,0)}
   else if(a=="pv"){S.pv=id}
-  else if(a=="who"){if(id==WHO)return;save();try{localStorage.setItem("ladderwho",id)}catch(e){}if(window.LADDER_WEB)setTimeout(function(){location.href=id=="jax"?"/ladder/":"/ladder/amory/"},900);else location.reload();return}
-  else if(a=="pname"){S.edit=S.edit=="pname"?null:"pname"}
-  else if(a=="pnsave"){var pn=val("pn");if(!pn){document.getElementById("pn").focus();return}PNAME=pn.slice(0,30);try{localStorage.setItem("ladderpname",PNAME)}catch(e){}S.edit=null}
   else if(a=="calm"){var cm0=S.cm||[Y,M],nm=new Date(cm0[0],cm0[1]+(+id),1);S.cm=[nm.getFullYear(),nm.getMonth()]}
   else if(a=="calt"){S.cm=null;S.cd=TD}
   else if(a=="cald"){S.cd=id}
@@ -1115,12 +851,12 @@ document.addEventListener("click",function(e){
   save();render()});
 render();
 </script>
-<div id="syncbar" class="syncbar"><span id="syncst">Saved on this device</span><span class="grow"></span><button class="btn sm" id="bkpair" type="button" hidden>Connect Amory’s phone</button><button class="btn sm" id="bkcopy" type="button">Copy backup</button><button class="btn sm" id="bkrest" type="button">Restore backup</button></div>
-<div id="bkbox" class="syncbar" hidden><textarea id="bktext" rows="4" aria-label="Backup text" placeholder="Paste a backup here"></textarea><div class="who"><button class="btn sm pri" id="bkgo" type="button">Restore</button><button class="btn sm" id="bkx" type="button">Cancel</button><span id="bkmsg"></span></div></div>
+<div id="syncbar" class="syncbar"><span id="syncst">Saved on this device</span><span class="grow"></span><button class="btn sm" id="bkcopy" type="button">Copy backup</button><button class="btn sm" id="bkrest" type="button">Restore backup</button></div>
+<div id="bkbox" class="syncbar" hidden><textarea id="bktext" rows="4" aria-label="Backup text" placeholder="Paste a backup here"></textarea><div class="bkr"><button class="btn sm pri" id="bkgo" type="button">Restore</button><button class="btn sm" id="bkx" type="button">Cancel</button><span id="bkmsg"></span></div></div>
 <script>
 /* ---------- Sync between phones ----------
    Each "ladder..." key in localStorage is mirrored to one document in the shared database (collection "kv": {v: text, t: time saved}).
-   The newer copy wins. "ladderwho" (whose phone this is) stays on this device. With no database (opened as a plain file, or signed out)
+   The newer copy wins. The keys in SKIP stay on this device. With no database (opened as a plain file, or signed out)
    the app works exactly as before, saved on this device only. */
 (function(){
 var SKIP={"ladderwho":1,"ladder-meta":1,"ladder-synced":1,"ladder-token":1,"ladder-cache":1};
@@ -1146,8 +882,8 @@ function flush(){if(!db||!ready)return;
 function boot(){if(booted)return;booted=true;var s=document.createElement("script");s.textContent=document.getElementById("ladder-app").textContent;document.body.appendChild(s)}
 function typing(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!="bktext"}
 function refresh(){if(!booted)return;if(typing()){deferred=true;return}deferred=false;
-  try{var o=JSON.parse(lget(fk("ladder4"))||"null");if(o&&o.p){S.p=o.p;if(o.sl)S.sl=o.sl;xtra(o);gdDefaults()}
-    PNAME=(function(v){return v&&v!="Partner"?v:"Amory"})(lget("ladderpname"));if(WHO=="jax")S.pal=lget("ladderpal")||S.pal;render()}catch(e){}}
+  try{var o=JSON.parse(lget("ladder4")||"null");if(o&&o.p){S.p=o.p;if(o.sl)S.sl=o.sl;xtra(o);gdDefaults()}
+    S.pal=lget("ladderpal")||S.pal;render()}catch(e){}}
 document.addEventListener("focusout",function(){setTimeout(function(){if(deferred)refresh()},50)});
 function apply(docs,live){var ch=false;applying=true;
   docs.forEach(function(d){if(!d.exists)return;var k=d.id,b=d.data();if(!b||typeof b.v!="string"||!isSynced(k))return;
@@ -1180,15 +916,14 @@ function webDb(){return new Promise(function(res){
   setInterval(function(){if(document.visibilityState!="hidden")poll()},20000);document.addEventListener("visibilitychange",function(){if(document.visibilityState!="hidden")poll()});
   var dbx={collection:function(){return{onSnapshot:function(f){next=f;poll()}}},doc:function(p){var k=p.split("/")[1];return{set:function(d){return api("ladder-data",{k:k,v:d.v,t:d.t}).then(function(){all[k]=d})}}}};
   if(token())res(dbx);else loginBox(function(){res(dbx)},function(){res(null)})})}
-/* First open on a phone: Jax types the CRM app key once, any other phone types a code from Jax's phone. */
+/* First open on a phone: type the CRM app key once. */
 function loginBox(done,skip){if(document.getElementById("login"))return;var el=document.createElement("div");el.id="login";el.className="login";
-  el.innerHTML='<form class="card"><h2>Connect this phone</h2><p>Type your CRM app key, or the code from Jax’s phone. You only do this once.</p><input id="lgC" type="password" autocomplete="off" autocapitalize="off" aria-label="App key or code" required><button class="btn pri" type="submit">Connect</button><button class="btn" type="button" id="lgS">Not now</button><p id="lgM" role="alert"></p></form>';
+  el.innerHTML='<form class="card"><h2>Connect this phone</h2><p>Type your CRM app key. You only do this once.</p><input id="lgC" type="password" autocomplete="off" autocapitalize="off" aria-label="App key" required><button class="btn pri" type="submit">Connect</button><button class="btn" type="button" id="lgS">Not now</button><p id="lgM" role="alert"></p></form>';
   document.body.appendChild(el);
   document.getElementById("lgS").onclick=function(){el.remove();if(skip)skip()};
-  el.querySelector("form").onsubmit=function(e){e.preventDefault();var m=document.getElementById("lgM"),c=document.getElementById("lgC").value.trim(),code=/^[a-z2-9]{5}-?[a-z2-9]{5}$/i.test(c);m.textContent="Connecting…";
+  el.querySelector("form").onsubmit=function(e){e.preventDefault();var m=document.getElementById("lgM"),c=document.getElementById("lgC").value.trim();m.textContent="Connecting…";
     function ok(r){lset("ladder-token",r.token);el.remove();if(done)done();else location.reload()}
-    function key(){return api("ladder-link",{},{"x-app-key":c})}
-    (code?api("ladder-link",{code:c},{}).catch(key):key()).then(ok,function(x){m.textContent=x.status?x.message:"Can’t reach the server. Check your connection."})}}
+    api("ladder-link",{},{"x-app-key":c}).then(ok,function(x){m.textContent=x.status?x.message:"Can’t reach the server. Check your connection."})}}
 if(window.LADDER_WEB)window.LADDER_API=function(p,b){return token()?api(p,b):Promise.reject(new Error("Not connected"))};
 function getDb(){if(window.LADDER_WEB)return webDb();if(window.claude&&window.claude.use)return window.claude.use("db");return null}
 var dbp=getDb();
@@ -1197,9 +932,6 @@ if(dbp){st("Connecting…");
   dbp.then(function(d){if(!d){clearTimeout(to);if(!gave){gave=true;boot()}st("Saved on this device only (not connected)");return}
     db=d;clearTimeout(to);st("Connecting…");start()},function(){clearTimeout(to);if(!gave){gave=true;boot()}})}
 else boot();
-/* A code that connects Amory's phone (made on Jax's phone). */
-if(window.LADDER_WEB&&lget("ladderwho")!="partner"){var bp=document.getElementById("bkpair");bp.hidden=false;bp.onclick=function(){
-  api("ladder-invite",{role:"partner"}).then(function(r){document.getElementById("bkbox").hidden=false;document.getElementById("bktext").value=r.code;msg("Type this on Amory’s phone within 24 hours. It works once.")},function(e){document.getElementById("bkbox").hidden=false;msg(e.message)})}}
 /* Backup: copy every ladder key as text, or paste one back (for moving data from the old file). */
 function msg(t){document.getElementById("bkmsg").textContent=t}
 document.getElementById("bkcopy").onclick=function(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(isSynced(k))o[k]=lget(k)}

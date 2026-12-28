@@ -1,6 +1,6 @@
 /* Good days engine: picks the best days for each hobby from the forecast, the sun and moon, and the time that is free.
    Used by the Ladder page and by the server that sends the phone alerts, so both always agree.
-   X = { S: saved state, TD: "YYYY-MM-DD" today, HR: hour now, WX: forecast by place, JOBS: [{ id, date, s, e, t }], other: true when the jobs are someone else's } */
+   X = { S: saved state, TD: "YYYY-MM-DD" today, HR: hour now, WX: forecast by place, JOBS: [{ id, date, s, e, t }] } */
 function GoodDaysEngine(X){
 var MON=["January","February","March","April","May","June","July","August","September","October","November","December"],DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
@@ -114,7 +114,7 @@ function repOn(m,k){return m.d==k||(m.rep=="week"&&m.d<k&&dd(k,m.d)%7==0&&(m.ski
 function jobsOn(k){return (X.JOBS||[]).filter(function(j){return j.date==k})}
 function mineOn(k){return (X.S.my||[]).filter(function(m){return repOn(m,k)})}
 function plansOn(k){var L=[],seen={};X.S.p.forEach(function(s){walk(s.goals,function(n){if((n.cal||[]).indexOf(k)>=0&&!seen[n.id]){seen[n.id]=1;L.push({n:n,s:s,t:n.calT&&n.calT[k]||null})}})});return L}
-function busy(k,skip){var L=[];if(!X.other)jobsOn(k).forEach(function(j){L.push([j.s-30,j.e+30])});mineOn(k).forEach(function(m){if(m.a!=null)L.push([m.a,m.b])});plansOn(k).forEach(function(x){if(x.t&&x.n.id!=skip)L.push(x.t)});return L}
+function busy(k,skip){var L=[];jobsOn(k).forEach(function(j){L.push([j.s-30,j.e+30])});mineOn(k).forEach(function(m){if(m.a!=null)L.push([m.a,m.b])});plansOn(k).forEach(function(x){if(x.t&&x.n.id!=skip)L.push(x.t)});return L}
 /* Hours that fit the hobby, the free time in settings and whatever is already on the calendar. */
 function hours(w,k){var g=X.S.gs,dw=dowk(k),off=dw>4||hol(k),L=[],now=k==X.TD?X.HR+1:0;if(w.days.indexOf(hol(k)?5:dw)<0&&w.days.indexOf(dw)<0)return L;
   var nx=addD(k,1),to=dowk(nx)<5&&!hol(nx)?g.late:Math.max(25,g.late),B=busy(k,w.t);if(to>24)busy(nx,w.t).forEach(function(b){B.push([b[0]+1440,b[1]+1440])});
