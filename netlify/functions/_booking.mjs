@@ -9,7 +9,11 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 const TZ = 'America/New_York', DAY = 864e5;
 const LATEST = 21 * 60;        // a job has to be done by 9 PM
 const NOTICE = 12 * 60;        // minutes of notice before a window opens
-export const DEFAULTS = { on: true, bookDays: [0, 3, 5], windows: [{ start: '08:00', end: '09:00' }, { start: '12:00', end: '13:00' }, { start: '16:00', end: '17:00' }], span: 42 };
+export const DEFAULTS = { on: true, bookDays: [0, 3, 4, 5], openDates: [], windows: [{ start: '08:00', end: '09:00' }, { start: '12:00', end: '13:00' }, { start: '16:00', end: '17:00' }], span: 42 };
+
+// Jax's January 2027 days: Thursdays open, three Saturdays open, five days reserved. The app copies these into the synced
+// settings (applyJanuary in index.html) and marks them booking.jan2027; until that has happened they apply from here.
+export const JANUARY = { openDates: ['2027-01-09', '2027-01-16', '2027-01-23'], off: ['2027-01-02', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-30'] };
 
 const toMin = t => { const [h, m] = String(t || '').split(':').map(Number); return h * 60 + (m || 0); };
 const hhmm = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t || '');
@@ -37,7 +41,9 @@ export function occurs(e, k) {
 export function bookingConfig(settings) {
   const s = settings || {}, b = s.booking || {};
   const windows = (Array.isArray(b.windows) ? b.windows : []).filter(w => w && hhmm(w.start) && hhmm(w.end) && w.end > w.start).sort((x, y) => x.start.localeCompare(y.start));
-  return { ...DEFAULTS, on: b.on !== false, bookDays: Array.isArray(b.bookDays) ? b.bookDays : DEFAULTS.bookDays, windows: windows.length ? windows : DEFAULTS.windows, off: s.offDates || [], extra: s.extraDates || [] };
+  const bookDays = Array.isArray(b.bookDays) ? b.bookDays : DEFAULTS.bookDays, openDates = Array.isArray(b.openDates) ? b.openDates : [], off = s.offDates || [];
+  const cfg = { ...DEFAULTS, on: b.on !== false, bookDays, openDates, windows: windows.length ? windows : DEFAULTS.windows, off, extra: s.extraDates || [] };
+  return b.jan2027 ? cfg : { ...cfg, bookDays: [...new Set([...bookDays, 4])], openDates: [...openDates, ...JANUARY.openDates], off: [...off, ...JANUARY.off] };
 }
 
 // data = { jobs: [{id, rec|null}], network: [rec], settings }, holds = requests from this page.
@@ -51,7 +57,7 @@ export function openDays({ data, holds, now }) {
   const ask = new Map(); for (const h of holds) if (h.jobId) ask.set(h.jobId, h);
   for (let i = 1; i <= cfg.span; i++) {
     const k = addDays(t.date, i);
-    if (!cfg.bookDays.includes(dow(k)) || cfg.off.includes(k) || (holiday(k) && !cfg.extra.includes(k))) continue;
+    if (!(cfg.bookDays.includes(dow(k)) || cfg.openDates.includes(k)) || cfg.off.includes(k) || (holiday(k) && !cfg.extra.includes(k))) continue;
     const busy = [];
     // late = the latest arrival that still keeps that visit's promise
     for (const j of live) if (j.date === k) { const s = toMin(j.time); busy.push({ s, e: s + (+j.duration || 3) * 60, late: j.arrive && j.arrive.from === j.time && hhmm(j.arrive.to) ? toMin(j.arrive.to) : s }); }
