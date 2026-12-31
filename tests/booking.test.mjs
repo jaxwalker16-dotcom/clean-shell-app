@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { bookingHandler, bookingDecideHandler, openDays } from '../netlify/functions/_booking.mjs';
+import { bookingHandler, bookingDecideHandler, openDays, JANUARY } from '../netlify/functions/_booking.mjs';
 import { priceBooking, PACKAGES, ADDONS } from '../netlify/functions/_bookmenu.mjs';
 import { inboxHandler } from '../netlify/functions/_portal.mjs';
 import { blobStore, scheduleReader, upsertSync } from '../cloudflare/d1.mjs';
@@ -32,11 +32,11 @@ function setup() {
 const base = { pkg: 'basic-package', size: 'M', addons: [], date: '2026-12-27', start: '08:00', name: 'Sam Lee', phone: '(770) 555-0100', vehicle: '2021 CR-V', address: '1 Main St', city: 'Canton', utilities: 'yes' };
 const rooms = (r, date) => r.days.find(d => d.date === date).windows.map(w => w.room);
 
-test('offers the three arrival windows on Wednesdays, Fridays and Sundays, from tomorrow on', async () => {
+test('offers the three arrival windows on Wednesdays, Thursdays, Fridays and Sundays, from tomorrow on', async () => {
   const r = await setup().get();
-  assert.equal(r.days[0].date, '2026-12-27'); // the 25th is a Friday, but it's Christmas
+  assert.deepEqual(r.days.slice(0, 2).map(d => d.date), ['2026-12-24', '2026-12-27']); // the 25th is a Friday, but it's Christmas
   assert.ok(!r.days.some(d => d.date === '2027-01-01'));
-  assert.ok(r.days.every(d => [0, 3, 5].includes(new Date(d.date + 'T12:00:00Z').getUTCDay())));
+  assert.ok(r.days.every(d => [0, 3, 4, 5].includes(new Date(d.date + 'T12:00:00Z').getUTCDay()) || JANUARY.openDates.includes(d.date)));
   assert.deepEqual(r.days[0].windows.map(w => w.start + '-' + w.end), ['08:00-09:00', '12:00-13:00', '16:00-17:00']);
   assert.ok(r.days[0].windows.every(w => w.room > 0));
 });
@@ -53,7 +53,7 @@ test('jobs, networking and days off close times; the page never says why', async
   assert.ok(!JSON.stringify(r).includes('Private Name'));
 });
 test('a short job leaves noon open, a long one takes it', () => {
-  const day = mins => openDays({ data: { jobs: [], network: [], settings: {} }, holds: [{ status: 'pending', date: '2026-12-27', start: '08:00', end: '09:00', mins }], now: NOW }).days[0].windows.map(w => w.room > 0);
+  const day = mins => openDays({ data: { jobs: [], network: [], settings: {} }, holds: [{ status: 'pending', date: '2026-12-27', start: '08:00', end: '09:00', mins }], now: NOW }).days.find(d => d.date === '2026-12-27').windows.map(w => w.room > 0);
   assert.deepEqual(day(210), [false, true, true]);
   assert.deepEqual(day(360), [false, false, true]);
   assert.deepEqual(day(600), [false, false, false]);
@@ -120,4 +120,24 @@ test('deciding needs the app key, and the app and server agree on the default da
   const cfg = new Function('Settings', html.slice(html.indexOf('const BookCfg = {'), html.indexOf('function onlineSettingsHtml')) + '; return BookCfg.get();')({ get: () => ({}) });
   const { DEFAULTS } = await import('../netlify/functions/_booking.mjs');
   assert.deepEqual([cfg.bookDays, cfg.windows], [DEFAULTS.bookDays, DEFAULTS.windows]);
+});
+
+test("Jax's January 2027 days, the same before and after the app saves them", async () => {
+  const want = ['03', '06', '07', '08', '09', '13', '14', '15', '16', '20', '21', '22', '23', '27', '28', '29', '31'];
+  const jan = r => r.days.filter(d => d.date.startsWith('2027-01')).map(d => d.date.slice(8));
+  const t = setup();
+  assert.deepEqual(jan(await t.get()), want);
+  await t.sync('kv', 'settings', { booking: { bookDays: [0, 3, 5] } }); // days saved earlier don't hide Thursdays
+  assert.deepEqual(jan(await t.get()), want);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  let s = { booking: { bookDays: [0, 3, 5] }, offDates: ['2027-02-05'] };
+  const Settings = { get: () => s, set: p => { s = { ...s, ...p }; } };
+  const apply = new Function('Settings', html.slice(html.indexOf('const BookCfg = {'), html.indexOf('function onlineSettingsHtml')) + '; return applyJanuary;')(Settings);
+  assert.equal(apply(), true); assert.equal(apply(), false);
+  await t.sync('kv', 'settings', s);
+  const r = await t.get();
+  assert.deepEqual(jan(r), want);
+  assert.ok(!r.days.some(d => d.date === '2027-02-05')); // a day off set by hand is kept
+  s = { ...s, offDates: s.offDates.filter(k => k !== '2027-01-10') }; await t.sync('kv', 'settings', s);
+  assert.ok((await t.get()).days.some(d => d.date === '2027-01-10')); // once saved, the CRM can change them
 });

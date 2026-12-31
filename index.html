@@ -4829,9 +4829,19 @@ async function declineBooking(x, other) {
 // ---- online booking config ----
 // The server reads these from the synced settings (bookingConfig in netlify/functions/_booking.mjs, which has the same defaults).
 const BookCfg = {
-  get() { const b = Settings.get().booking || {}; return { on: b.on !== false, bookDays: b.bookDays || [0, 3, 5], windows: b.windows && b.windows.length ? b.windows : [{ start: '08:00', end: '09:00' }, { start: '12:00', end: '13:00' }, { start: '16:00', end: '17:00' }] }; },
+  get() { const b = Settings.get().booking || {}; return { on: b.on !== false, bookDays: b.bookDays || [0, 3, 4, 5], openDates: b.openDates || [], windows: b.windows && b.windows.length ? b.windows : [{ start: '08:00', end: '09:00' }, { start: '12:00', end: '13:00' }, { start: '16:00', end: '17:00' }] }; },
   set(p) { Settings.set({ booking: { ...(Settings.get().booking || {}), ...p } }); },
 };
+// Jax's January 2027 days (Dec 31 2026), put into the synced settings once. Same dates as JANUARY in _booking.mjs.
+function applyJanuary() {
+  const s = Settings.get(), b = s.booking || {}; if (b.jan2027) return false;
+  const add = (l, x) => [...new Set([...(l || []), ...x])].sort(), off = ['2027-01-02', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-30'];
+  Settings.set({
+    booking: { ...b, bookDays: add(BookCfg.get().bookDays, [4]), openDates: add(b.openDates, ['2027-01-09', '2027-01-16', '2027-01-23']), jan2027: true },
+    offDates: add(s.offDates, off), extraDates: add((s.extraDates || []).filter(k => !off.includes(k)), ['2027-01-03', '2027-01-31']), // the two open Sundays aren't in the work week
+  });
+  return true;
+}
 function onlineSettingsHtml() {
   const s = Settings.get(), cfg = BookCfg.get(), fu = { ...FU_DEFAULT, ...(s.fu || {}) }, plans = Plans.get();
   const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -4844,6 +4854,8 @@ function onlineSettingsHtml() {
     <div class="card"><h2>Online booking</h2>
       <label class="toggle"><span>Accept booking requests</span><input type="checkbox" id="bk_on" ${cfg.on ? 'checked' : ''}><i></i></label>
       <label class="f">Days people can book</label><div class="sizes wk7">${WEEKDAYS.map((d, i) => `<button class="${cfg.bookDays.includes(i) ? 'on' : ''}" data-bkday="${i}">${d}</button>`).join('')}</div>
+      <label class="f" for="bk_open">Other dates people can book</label>${cfg.openDates.filter(k => k >= dayKey(new Date())).map(k => `<div class="hist"><span>${new Date(k + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</span><button class="x" data-bkopen="${esc(k)}" aria-label="Remove date">${I('x')}</button></div>`).join('')}
+      <input class="t" type="date" id="bk_open" min="${dayKey(new Date())}">
       <label class="f">Arrival windows</label>${cfg.windows.map((w, i) => `<div class="plopt" style="grid-template-columns:1fr 1fr auto"><input class="t" type="time" data-bkw="${i}:start" value="${esc(w.start)}" aria-label="Window start"><input class="t" type="time" data-bkw="${i}:end" value="${esc(w.end)}" aria-label="Window end">${cfg.windows.length > 1 ? `<button class="x" data-bkwdel="${i}" aria-label="Remove window">${I('x')}</button>` : '<span></span>'}</div>`).join('')}
       <button class="chip" id="bk_wadd" style="margin-top:8px">+ Add window</button>
       <div class="sub" style="margin-top:10px">Times already taken by a job, a networking event or a request waiting on you don't show. Mark a day off on the Schedule tab to close it. Each request needs your OK.</div>
@@ -4871,6 +4883,8 @@ function bindOnlineSettings(v) {
   $('#fu_add').onclick = () => followUpSheet(null, () => render());
   $('#bk_on').onchange = e => BookCfg.set({ on: e.target.checked });
   v.querySelectorAll('[data-bkday]').forEach(b => b.onclick = () => { const d = +b.dataset.bkday, cur = BookCfg.get().bookDays; BookCfg.set({ bookDays: cur.includes(d) ? cur.filter(x => x !== d) : [...cur, d].sort() }); b.classList.toggle('on'); });
+  $('#bk_open').onchange = e => { const k = e.target.value; if (!k || k < dayKey(new Date())) return; BookCfg.set({ openDates: [...new Set([...BookCfg.get().openDates, k])].sort() }); render(); };
+  v.querySelectorAll('[data-bkopen]').forEach(b => b.onclick = () => { BookCfg.set({ openDates: BookCfg.get().openDates.filter(k => k !== b.dataset.bkopen) }); render(); });
   v.querySelectorAll('[data-bkw]').forEach(i => i.onchange = () => { const [n, k] = i.dataset.bkw.split(':'), ws = BookCfg.get().windows.map(w => ({ ...w })); ws[+n][k] = i.value; if (!(ws[+n].end > ws[+n].start)) { toast('The window has to end after it starts'); i.value = BookCfg.get().windows[+n][k]; return; } BookCfg.set({ windows: ws }); });
   v.querySelectorAll('[data-bkwdel]').forEach(b => b.onclick = () => { BookCfg.set({ windows: BookCfg.get().windows.filter((_, i) => i !== +b.dataset.bkwdel) }); render(); });
   $('#bk_wadd').onclick = () => { BookCfg.set({ windows: [...BookCfg.get().windows, { start: '14:00', end: '15:00' }] }); render(); };
@@ -6367,7 +6381,7 @@ const Sync = {
     try {
       if (!this.meta().ready) await this.firstConnect();
       await this.push();
-      const n = await this.pull(this.meta().since || 0);
+      const n = await this.pull(this.meta().since || 0) + (applyJanuary() ? 1 : 0); // after the pull, so it builds on the newest settings
       this.lastOk = Date.now(); this.lastErr = ''; NetFeed.run();
       if (n) this.refresh();
     } catch (e) { this.lastErr = e.message || 'Sync failed'; }
@@ -6451,7 +6465,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-23.8';
+const APP_VERSION = '2026-12-31.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
