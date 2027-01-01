@@ -519,8 +519,6 @@ label.f{font-size:13px;font-weight:500;margin:14px 2px 6px}
 /*PORTAL-CSS-END*/
 /* phase 12: products polish */
 .secchips{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}
-.secchips.uses{margin-top:-6px}
-.secchips.uses .chip{padding:7px 12px;font-size:13px}
 .usechips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .usechips .chip{padding:7px 12px;font-size:13px}
 select.t,select{background-color:#F3F8FE!important;color:var(--navy)!important;border-color:rgba(70,140,210,.325)!important}
@@ -989,7 +987,6 @@ a.bt{transition:transform .15s,border-color .15s,box-shadow .15s}a.bt:active{tra
 .bt label.bl,.bt .bl{font-size:16px;font-weight:650;letter-spacing:-.015em;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
 .radd{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;margin-top:10px}.radd select{grid-column:1/-1;grid-row:2}.radd .btn{min-height:46px;padding:0}.radd .btn svg{width:20px;height:20px}
 .rtools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.rtools a{display:flex;align-items:center;gap:9px;min-height:52px;padding:8px 11px;border-radius:14px;background:#E3F0FD;color:var(--navy);text-decoration:none;font-size:14px;font-weight:600;line-height:1.2}.rtools svg{width:18px;height:18px;flex:none;color:#3F79B2}
-.rsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .rsteps{margin:0 0 8px 42px;display:grid;gap:2px}.rsteps button{display:flex;align-items:center;gap:9px;min-height:36px;border:0;background:none;padding:4px 0;font:inherit;font-size:14.5px;text-align:left;color:inherit;cursor:pointer}.rsteps i{flex:none;width:19px;height:19px;border-radius:6px;border:1.5px solid #8DB9E3;display:flex;align-items:center;justify-content:center;color:#fff}.rsteps i svg{width:13px;height:13px;stroke-width:3;opacity:0}.rsteps .on i{background:var(--navy);border-color:var(--navy)}.rsteps .on i svg{opacity:1}.rsteps .on{color:#46596C;text-decoration:line-through}
 .rule{display:grid;gap:14px;margin-top:4px}.rule b{display:block;font-size:16px}
 .rhint{padding:18px 0 6px;color:#46596C;font-size:14.5px}
@@ -1019,6 +1016,19 @@ body.light .tddonebtn{color:#1F4F7D}
 @media (max-width:899px){.bt ul.next.sm{display:none}}
 @media (min-width:900px){.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bt{padding:20px}.bt.tall{grid-row:span 2}.bt.d4{grid-column:span 4}.bt.d2{grid-column:span 2}.bento.role{align-items:start}.bento.role>.col{grid-column:span 2;display:grid;gap:14px}}
 .bento.role>.col{grid-column:span 2;display:grid;gap:12px;min-width:0}
+.rdoes{margin-bottom:12px}.rdoes h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em;color:#fff}.rdoes ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px 22px;font-size:14px;line-height:1.4}.rdoes li b{display:block;font-weight:650;color:var(--sky)}.rdoes li span{color:#DCE9F6}
+.rjump{min-height:36px;padding:0 13px;border:0;border-radius:11px;background:var(--sky);color:var(--navy);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+.rpage{display:grid;gap:12px}.rpage>*{min-width:0}.rpage aside{display:grid;gap:12px;align-content:start}
+.rtadd{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;margin:12px 0 4px}.rtadd>input{grid-column:1/-1}.rtadd .btn{min-height:46px;padding:0}.rtadd svg{width:20px;height:20px}
+.dl{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:#46596C}.dl input.t{flex:1;min-width:0;width:0;padding-left:10px;padding-right:8px;font-size:15px;min-height:46px}.radd .dl{grid-column:1;grid-row:3}.radd .dl+.btn{grid-column:2;grid-row:3}.radd:has(.dl)>input{grid-column:1/-1}
+.bt h4{display:flex;justify-content:space-between;gap:8px;margin:16px 0 2px;font-size:13.5px;font-weight:650;color:#1D4F80}.bt h4.late{color:#B03A2E}.bt h4 span{font-weight:500}
+.pbox{padding:0;overflow:hidden}.ptabs{position:relative;display:flex;gap:8px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none;border-bottom:1px solid #D3E2F0}.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:12px;background:#E3F0FD;color:var(--navy);font:inherit;font-size:14.5px;font-weight:550;text-align:left;cursor:pointer}.ptabs i{font-style:normal;font-size:13px;color:#46596C;font-variant-numeric:tabular-nums}.ptabs .on{background:var(--navy);color:#fff}.ptabs .on i{color:var(--sky)}.ptabs .edit{background:none;color:#1D4F80}
+.plistw{padding:16px;min-width:0}.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.phead h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.03em}.phead .btn,.pempty .btn{text-decoration:none;min-height:42px;padding:0 15px;font-size:15px}.plist2{margin-top:8px}.plist2>.prow:first-child,.plist2>h4+.prow{border-top:0}
+.pempty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 10px 64px;text-align:center}.pempty b{font-size:17px}.pempty .btn{margin-top:8px}
+@media (min-width:900px){.rdoes{margin-bottom:14px}.rdoes ul{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.rjump{display:none}.rpage{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.rpage aside .bt{padding:16px}.rpage .bento{grid-template-columns:repeat(3,minmax(0,1fr))}.rpage .bt.d4{grid-column:1/-1}.rtools{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.pbox{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:620px}.ptabs{flex-direction:column;gap:2px;padding:12px;overflow:visible;border-bottom:0;border-right:1px solid #D3E2F0;background:#F4F9FE}.ptabs button{justify-content:space-between;min-height:38px;background:none}.ptabs button:hover{background:#E3F0FD}.ptabs .on,.ptabs .on:hover{background:var(--navy)}.plistw{padding:20px}
+.radd:has(.dl){grid-template-columns:minmax(0,1fr) 190px 230px 46px}.radd:has(.dl)>*{grid-column:auto!important;grid-row:auto!important}.w2:not(.d4) .radd:has(.dl){grid-template-columns:minmax(0,1fr) 46px}.w2:not(.d4) .radd:has(.dl)>:is(input,select){grid-column:1/-1!important}.bento.role .rtadd{grid-template-columns:minmax(0,1fr) 220px 46px}.bento.role .rtadd>input{grid-column:auto}}
 @media (hover:hover){a.bt:hover{transform:translateY(-2px);border-color:#9CC9F5;box-shadow:0 2px 4px rgba(7,28,47,.05),0 18px 30px -18px rgba(7,28,47,.35)}}
 @media (prefers-reduced-motion:reduce){a.bt,a.bt:hover{transition:none;transform:none}.flash{animation:none}}
 /* the same look on every other page */
@@ -2392,52 +2402,44 @@ async function renderPast(v) {
     + `<div class="section-h">${open.length ? 'All past jobs' : 'Newest first'}</div><div class="group">${past.map(row).join('')}</div>`
     : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No past jobs yet</b></p></div>`;
 }
-/* ---------- Roles: the business split into jobs, each with its own tasks and tools ----------
+/* ---------- Roles: the business split into jobs, each with its own tasks ----------
    Tasks are the same to-dos as the To-do list, with a role on them. Passing a task changes its role.
    Leads, texts, payments and close-outs land on the role that handles them by themselves. */
 const ROLE_GROUPS = [['back', 'Back end', 'Bringing people in'], ['front', 'Front end', 'What clients see'], ['detail', 'Detailing', 'Getting the work done'], ['office', 'Office', 'Running the business']];
-// tools: [icon, label, link]; repeats: suggestions you can add with one tap [text, how often]
 const ROLES = [
   { k: 'networking', g: 'back', n: 'Networking', ic: 'network', w: 2, blurb: 'Other people and businesses sending you clients',
-    does: [['Groups', 'PowerCore, info minutes, 1-on-1s, chamber events'], ['Stop-ins', 'Airports, marinas, dealerships, auto body shops, other local businesses'], ['Partners', 'Keep a contact list, note the last visit, go back regularly'], ['Referrals', 'Track who sent whom and thank them'], ['Community', 'School fundraisers, charity events, local teams']],
-    tools: [['calendar', 'Events & groups', '#/network']], repeats: [['Stop in at two local businesses', 'week'], ['Check in with referral partners', 'month']] },
+    does: [['Groups', 'PowerCore, info minutes, 1-on-1s, chamber events'], ['Stop-ins', 'Airports, marinas, dealerships, auto body shops, other local businesses'], ['Partners', 'Keep a contact list, note the last visit, go back regularly'], ['Referrals', 'Track who sent whom and thank them'], ['Community', 'School fundraisers, charity events, local teams']] },
   { k: 'physicalads', g: 'back', n: 'Physical Ads', ic: 'pin', blurb: 'Door hangers, yard signs, cards',
-    does: [['Pieces', 'Door hangers, yard signs, cards'], ['Plan', 'What goes where, and when'], ['Upkeep', 'Reorder when low, replace worn or dated pieces']], tools: [], repeats: [['Check signs and reorder cards', 'quarter']] },
+    does: [['Pieces', 'Door hangers, yard signs, cards'], ['Plan', 'What goes where, and when'], ['Upkeep', 'Reorder when low, replace worn or dated pieces']] },
   { k: 'digitalads', g: 'back', n: 'Digital Ads', ic: 'target', blurb: 'The month\'s ads and how deals are shown',
-    does: [['Monthly plan', 'Which ads run, where, for how long and for how much'], ['Message', 'The wording and angle for each deal'], ['Website promotions', 'How the current deal is presented on the site'], ['Results', 'Leads and booked jobs from each ad']],
-    tools: [['star', 'New Year offers', '#/offers'], ['chart', 'Results by source', '#/reports']], repeats: [['Plan next month\'s ads', 'month'], ['Check ad results', 'week']] },
+    does: [['Monthly plan', 'Which ads run, where, for how long and for how much'], ['Message', 'The wording and angle for each deal'], ['Website promotions', 'How the current deal is presented on the site'], ['Results', 'Leads and booked jobs from each ad']] },
   { k: 'design', g: 'back', n: 'Design', ic: 'pen', blurb: 'Graphics the other roles ask for',
-    does: [['Requests', 'Door hangers, ads, post graphics, cards, signs'], ['Brand', 'Keep the logo, colors and fonts matching'], ['Files', 'Keep finished designs where everyone can find them']], tools: [], repeats: [] },
+    does: [['Requests', 'Door hangers, ads, post graphics, cards, signs'], ['Brand', 'Keep the logo, colors and fonts matching'], ['Files', 'Keep finished designs where everyone can find them']] },
   { k: 'content', g: 'back', n: 'Content', ic: 'camera', blurb: 'Posts going out consistently',
-    does: [['Content plan', 'What to post, how often and on which accounts'], ['Capture', 'Photos and videos from jobs'], ['Posting', 'Write, schedule and publish'], ['Replies', 'Answer comments and pass interested people to New Clients']],
-    tools: [['list', 'Finished jobs to post', '#/past']], repeats: [['Plan this week\'s posts', 'week']] },
+    does: [['Content plan', 'What to post, how often and on which accounts'], ['Capture', 'Photos and videos from jobs'], ['Posting', 'Write, schedule and publish'], ['Replies', 'Answer comments and pass interested people to New Clients']] },
   { k: 'website', g: 'back', n: 'Website', ic: 'globe', w: 2, blurb: 'The site up to date and looking good',
-    does: [['Updates', 'Services, prices, photos'], ['Checks', 'Forms, links and how it looks on a phone'], ['Being found', 'Google profile, other listings, local search']],
-    tools: [['camera', 'Website gallery', 'Website gallery']], repeats: [['Test the website forms and links', 'month']] },
+    does: [['Updates', 'Services, prices, photos'], ['Checks', 'Forms, links and how it looks on a phone'], ['Being found', 'Google profile, other listings, local search']] },
   { k: 'newclients', g: 'front', n: 'New Clients', ic: 'users', w: 2, tone: 'sky', blurb: 'First contact, quotes and follow-up until they book',
-    does: [['New requests', 'Reply quickly, whether they came from an ad, a referral or Scout'], ['Quotes', 'Ask about the vehicle, recommend a service, send the price'], ['Follow-up', 'Keep checking in until it\'s a yes or a no'], ['Old leads', 'Reach back out to people who never booked']],
-    tools: [['users', 'Leads', '#/leads'], ['radar', 'Scout', '#/scout'], ['pin', 'Referral sources', 'Clients']], repeats: [['Reach back out to old leads', 'month']] },
+    does: [['New requests', 'Reply quickly, whether they came from an ad, a referral or Scout'], ['Quotes', 'Ask about the vehicle, recommend a service, send the price'], ['Follow-up', 'Keep checking in until it\'s a yes or a no'], ['Old leads', 'Reach back out to people who never booked']] },
   { k: 'clientcare', g: 'front', n: 'Client Care', ic: 'heart', w: 2, tone: 'sky', blurb: 'Members and past clients, kept happy and coming back',
-    does: [['After the job', 'Thank-you card, review request, quick check-in'], ['Members', 'Easy scheduling, visits on track, extra value'], ['Past clients', 'Reach out when they\'re due, offer a membership'], ['Referral credit', 'Remind clients about it and make sure it gets used'], ['Problems', 'Make it right and tell Processes what happened']],
-    tools: [['users', 'Clients', '#/customers'], ['chat', 'Messages', '#/messages'], ['star', 'Membership plans', 'Memberships'], ['bell', 'Automatic follow-ups', 'Automatic follow-ups'], ['mail', 'Message wording', 'Messages']], repeats: [['Check in with members', 'month']] },
+    does: [['After the job', 'Thank-you card, review request, quick check-in'], ['Members', 'Easy scheduling, visits on track, extra value'], ['Past clients', 'Reach out when they\'re due, offer a membership'], ['Referral credit', 'Remind clients about it and make sure it gets used'], ['Problems', 'Make it right and tell Processes what happened']] },
   { k: 'processes', g: 'detail', n: 'Processes', ic: 'list', w: 2, tall: 1, blurb: 'The steps for every service, done the same way each time',
-    does: [['Every job', 'Arrival, walkaround and checklist, final check, handoff'], ['Interior and exterior', 'Basic, Premium and Protection'], ['Ceramic coatings', 'Paint prep, C2, Exo V5, Crystal Serum Light, Halo, glass, wheels'], ['Add-ons', 'Engine bay, headlights, trim, leather, fabric, adhesive removal']], tools: [['list', 'Process pages', '#/processes'], ['check', 'Final check', '#/process/final']], repeats: [['Improve one process page', 'month']] },
+    does: [['Every job', 'Arrival, walkaround and checklist, final check, handoff'], ['Interior and exterior', 'Basic, Premium and Protection'], ['Ceramic coatings', 'Paint prep, C2, Exo V5, Crystal Serum Light, Halo, glass, wheels'], ['Add-ons', 'Engine bay, headlights, trim, leather, fabric, adhesive removal']] },
   { k: 'products', g: 'detail', n: 'Product Choice', ic: 'spray', blurb: 'What you use for each step',
-    does: [['Chemicals', 'Test, compare, and record the winner and its dilution'], ['Microfibers and pads', 'Which type for which job'], ['Tools', 'Compare before buying']], tools: [['spray', 'Products', '#/products']], repeats: [] },
+    does: [['Chemicals', 'Test, compare, and record the winner and its dilution'], ['Microfibers and pads', 'Which type for which job'], ['Tools', 'Compare before buying']] },
   { k: 'inventory', g: 'detail', n: 'Inventory', ic: 'box', blurb: 'What you have and what\'s low',
-    does: [['Counts', 'Chemicals, towels, pads, supplies'], ['Reorder levels', 'The point where each item gets restocked'], ['Orders', 'What to buy, from where']], tools: [['box', 'Stock & restock', '#/products']], repeats: [['Count stock', 'month']] },
+    does: [['Counts', 'Chemicals, towels, pads, supplies'], ['Reorder levels', 'The point where each item gets restocked'], ['Orders', 'What to buy, from where']] },
   { k: 'truck', g: 'detail', n: 'Truck Setup', ic: 'car', w: 2, blurb: 'The truck today and what comes next',
-    does: [['Current layout', 'Where everything goes, and keeping it that way'], ['Maintenance', 'Truck service, tank, hoses, machines'], ['Next steps', 'Upgrades wanted, cost and order']], tools: [], repeats: [['Clean out and reset the truck', 'week'], ['Check hoses, tank and machines', 'month']] },
+    does: [['Current layout', 'Where everything goes, and keeping it that way'], ['Maintenance', 'Truck service, tank, hoses, machines'], ['Next steps', 'Upgrades wanted, cost and order']] },
   { k: 'strategy', g: 'office', n: 'Strategy', ic: 'chart', w: 2, blurb: 'Prices, deals, goals and VIP clients',
-    does: [['Deals', 'Create each month\'s special and hand it to Digital Ads'], ['Prices', 'Set and review them'], ['Goals', 'Income, jobs and members'], ['VIP clients', 'The plan for reaching owners of exotic and collector cars, boats, aircraft and large homes']],
-    tools: [['chart', 'Monthly scorecard', '#/scorecard'], ['chart', 'Reports', '#/reports'], ['list', 'Services & prices', 'Services']], repeats: [['Create next month\'s deal', 'month'], ['Review the numbers', 'month']] },
+    does: [['Deals', 'Create each month\'s special and hand it to Digital Ads'], ['Prices', 'Set and review them'], ['Goals', 'Income, jobs and members'], ['VIP clients', 'The plan for reaching owners of exotic and collector cars, boats, aircraft and large homes']] },
   { k: 'dayplanning', g: 'office', n: 'Day Planning', ic: 'calendar', blurb: 'The calendar and the work day',
-    does: [['Calendar', 'Working days and booking times'], ['Work day', 'Job order, drive time, what to load'], ['Changes', 'Weather and reschedules']],
-    tools: [['calendar', 'Schedule', '#/schedule'], ['list', 'Past jobs', '#/past'], ['calendar', 'Online booking', 'Online booking'], ['nav', 'Hours & directions', 'Clients']], repeats: [] },
+    does: [['Calendar', 'Working days and booking times'], ['Work day', 'Job order, drive time, what to load'], ['Changes', 'Weather and reschedules']] },
   { k: 'finances', g: 'office', n: 'Finances', ic: 'dollar', blurb: 'Money in, money out, paperwork',
-    does: [['Money in', 'Payments and unpaid jobs'], ['Money out', 'Expenses and mileage'], ['Paperwork', 'Taxes and insurance']],
-    tools: [['dollar', 'Money', '#/money'], ['coffee', 'Expenses & mileage', '#/expenses'], ['dollar', 'Payments & tax', 'Getting paid'], ['dollar', 'Deposits', 'Deposits']], repeats: [['Log expenses and mileage', 'week'], ['Close out the month', 'month']] },
+    does: [['Money in', 'Payments and unpaid jobs'], ['Money out', 'Expenses and mileage'], ['Paperwork', 'Taxes and insurance']] },
 ];
+// Pages that don't have a phone tab of their own, so they're always one tap from Roles.
+const ROLE_PAGES = [['spray', 'Products', '#/products'], ['list', 'Process pages', '#/processes'], ['users', 'Leads', '#/leads'], ['radar', 'Scout', '#/scout'], ['network', 'Networking', '#/network'], ['star', 'New Year offers', '#/offers'], ['list', 'Past jobs', '#/past'], ['dollar', 'Money', '#/money'], ['coffee', 'Expenses & mileage', '#/expenses'], ['chart', 'Reports', '#/reports']];
 const ROLE = Object.fromEntries(ROLES.map(r => [r.k, r]));
 const SRC_ROLE = { lead: 'newclients', scout: 'newclients', client: 'clientcare', text: 'clientcare', job: 'content', money: 'finances' };
 const taskRole = t => t.src && t.src !== 'mine' ? SRC_ROLE[t.src] || '' : ROLE[t.role] ? t.role : 'newclients';
@@ -2473,15 +2475,17 @@ async function renderRoles(v) {
         return `<a class="bt gt ${GROUP_LOOK[k][0]}" href="#/group/${k}"><span class="bt-top"><span class="bt-ic">${I(GROUP_LOOK[k][1])}</span><span class="bt-n" aria-label="${c} to do">${c}</span></span><h3>${n}</h3><p>${s}</p><ul>${rs.map(r => `<li>${r.n}</li>`).join('')}</ul></a>`; }).join('')}
       <div class="bt w2"><span class="bl">Client path</span><div class="cpath"><a href="#/role/newclients"><b>${path.newclients.length}</b><span>New Clients</span></a>${I('chev')}<a href="#/schedule"><b>${path.booked}</b><span>Booked</span></a>${I('chev')}<a href="#/role/clientcare"><b>${path.clientcare.length}</b><span>Client Care</span></a></div></div>
       ${roleAddHtml(roleOptions(renderRoles.last, 'Choose a role'))}
+      <div class="bt w2 d4"><span class="bl">Open a page</span><div class="rtools">${ROLE_PAGES.map(([ic, n, h]) => `<a href="${h}">${I(ic)}<span>${esc(n)}</span></a>`).join('')}</div></div>
       <a class="bt d2" href="#/scorecard"><span class="bt-top"><span class="bt-ic">${I('chart')}</span></span><h3>Scorecard</h3><p>The month on one page</p></a>
       <a class="bt d2" href="#/services"><span class="bt-top"><span class="bt-ic">${I('gear')}</span></span><h3>Settings</h3><p>Prices, messages, Drive, backup, app key and updates</p></a>
     </div>`;
   bindRoleAdd(() => renderRoles(v));
 }
-const roleAddHtml = (opts, wide) => `<form class="bt w2 ${wide ? 'd4' : ''}" id="rq"><label class="bl" for="rq_t">Add a task</label><div class="radd"><input class="t" id="rq_t" placeholder="What needs doing?" enterkeyhint="done" autocomplete="off"><select class="t" id="rq_r" aria-label="Role">${opts}</select><button class="btn" aria-label="Add task">${I('plus')}</button></div></form>`;
+const roleAddHtml = (opts, wide) => `<form class="bt w2 ${wide ? 'd4' : ''}" id="rq"><label class="bl" for="rq_t">Add a task</label><div class="radd"><input class="t" id="rq_t" placeholder="What needs doing?" enterkeyhint="done" autocomplete="off"><select class="t" id="rq_r" aria-label="Role">${opts}</select>${deadlineInput('rq_d')}<button class="btn" aria-label="Add task">${I('plus')}</button></div></form>`;
+const deadlineInput = id => `<label class="dl" for="${id}"><span>Deadline</span><input class="t" id="${id}" type="date"></label>`;
 function bindRoleAdd(after) {
   $('#rq').onsubmit = e => { e.preventDefault(); const r = $('#rq_r').value, i = $('#rq_t'); if (!i.value.trim()) { i.focus(); return; } if (!r) { toast('Choose a role for it'); $('#rq_r').focus(); return; }
-    Todos.add(i.value, '', '', { role: r }); renderRoles.last = r; toast('Added to ' + ROLE[r].n); i.blur(); after(); };
+    Todos.add(i.value, $('#rq_d').value, '', { role: r }); renderRoles.last = r; toast('Added to ' + ROLE[r].n); i.blur(); after(); };
 }
 // One group broken down: each role with what it covers and what's next.
 async function renderGroup(v, k) {
@@ -2496,36 +2500,39 @@ async function renderGroup(v, k) {
   bindRoleAdd(() => renderGroup(v, k));
 }
 renderRoles.last = '';
+// One role's tasks, split by deadline. The week runs Sunday to Saturday, like the Schedule tab.
+function byDeadline(list) {
+  const { today } = tdKeys(), d = new Date(today + 'T12:00:00'); d.setDate(d.getDate() + 6 - d.getDay());
+  const end = dayKey(d), g = { late: [], week: [], later: [], none: [] };
+  for (const t of inOrder(list)) g[!t.date ? 'none' : t.date < today ? 'late' : t.date <= end ? 'week' : 'later'].push(t);
+  return g;
+}
 async function renderRole(v, k) {
   const r = ROLE[k]; if (!r) { nav('#/roles'); return; }
   currentJob = null; setHeader(r.n, '#/group/' + r.g); tabbar(null);
-  const [tasks, path] = await Promise.all([collectTasks(), ['newclients', 'clientcare'].includes(k) ? clientsByRole() : null]); if (!ROUTE_IS('#/role/' + k)) return;
-  const mine = tasks.filter(t => taskRole(t) === k), open = inOrder(mine), done = mine.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)), reps = open.filter(t => t.repeat).map(t => t.title);
-  const sent = inOrder(tasks.filter(t => t.src === 'mine' && t.from === k && t.role !== k)), sug = r.repeats.filter(([t]) => !reps.includes(t)), notes = (Settings.get().roleNotes || {})[k] || '';
+  const [tasks, path, prods] = await Promise.all([collectTasks(), ['newclients', 'clientcare'].includes(k) ? clientsByRole() : null, k === 'inventory' ? liveProducts() : null]); if (!ROUTE_IS('#/role/' + k)) return;
+  const mine = tasks.filter(t => taskRole(t) === k), g = byDeadline(mine), done = mine.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)), left = mine.filter(t => !t.done).length;
+  const sent = inOrder(tasks.filter(t => t.src === 'mine' && t.from === k && t.role !== k));
   const steps = t => (t.steps || []).length && !t.done ? `<div class="rsteps">${t.steps.map((s, i) => `<button class="${s.d ? 'on' : ''}" data-step="${esc(t.id)}:${i}" aria-pressed="${!!s.d}"><i>${I('check')}</i>${esc(s.t)}</button>`).join('')}</div>` : '';
-  const rows = (l, hide) => l.map(t => taskRowHtml(t, true, hide) + steps(t)).join('');
-  const href = h => h.startsWith('#') ? h : '#/services/' + k + '/' + encodeURIComponent(h);
-  const people = path && path[k].slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-  v.innerHTML = `<div class="bento role"><div class="col">
-      <div class="bt navy"><span class="bt-top"><span class="bt-ic">${I(r.ic)}</span><span class="big" style="font-size:40px">${open.length}</span></span><p style="margin-top:12px;font-size:15px">${esc(r.blurb)}</p></div>
-      <div class="bt"><span class="bl">Tasks</span>
-        ${`<form class="radd solo" id="ra"><input class="t" id="ra_t" aria-label="New task" placeholder="Add a task" enterkeyhint="done" autocomplete="off"><button class="btn" aria-label="Add task">${I('plus')}</button></form>`}
-        ${open.length ? `<div class="tdlist" style="margin-top:8px">${rows(open, true)}</div>` : '<div class="rhint">Nothing waiting here.</div>'}
-        ${done.length ? `<button class="tddonebtn" id="r_done">${renderRole.done ? 'Hide' : 'Show'} done (${done.length})</button>${renderRole.done ? `<div class="tdlist">${rows(done, true)}</div>` : ''}` : ''}</div>
-      ${sent.length ? `<div class="bt"><span class="bl">Sent to other roles</span><div class="tdlist" style="margin-top:8px">${rows(sent, false)}</div></div>` : ''}
-    </div><div class="col">
-      ${people ? `<div class="bt sky"><span class="bl">Clients here now<span class="bt-n">${people.length}</span></span><p style="margin-top:4px">${k === 'newclients' ? 'Haven\'t had work done yet, or no visit in 6 months.' : 'Members, and anyone with a visit in the last 6 months.'}</p><div class="rtools">${people.slice(0, 6).map(c => `<a href="#/customer/${esc(c.id)}" style="background:#fff">${esc(c.name || 'Client')}</a>`).join('')}</div>${people.length > 6 ? `<a class="btn ghost" style="margin-top:10px;background:#fff;text-decoration:none" href="#/customers">See all clients</a>` : ''}</div>` : ''}
-      ${r.tools.length ? `<div class="bt"><span class="bl">Tools</span><div class="rtools">${r.tools.map(([ic, n, h]) => `<a href="${href(h)}">${I(ic)}<span>${esc(n)}</span></a>`).join('')}</div></div>` : ''}
-      ${sug.length ? `<div class="bt"><span class="bl">Repeating tasks</span><p style="margin-top:4px">Tap to add. It comes back by itself after you check it off.</p><div class="rsug">${sug.map(([t, e]) => `<button class="chip" data-rsug="${esc(t)}" data-e="${e}">+ ${esc(t)}, ${TD_REPEAT[e][0].toLowerCase()}</button>`).join('')}</div></div>` : ''}
-      ${`<div class="bt"><label class="bl" for="r_notes">Plans and notes</label><textarea class="t" id="r_notes" rows="5" style="margin-top:10px" placeholder="Ideas, plans, links, anything to remember">${esc(notes)}</textarea></div>
-      <div class="bt"><span class="bl">What this role does</span><ul class="does">${r.does.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>`}
-    </div></div>`;
+  const rows = (l, hide) => `<div class="tdlist">${l.map(t => taskRowHtml(t, true, hide) + steps(t)).join('')}</div>`;
+  const sec = (name, l, cls = '') => l.length ? `<h4 class="${cls}">${name}<span>${l.length}</span></h4>${rows(l, true)}` : '';
+  const people = path && path[k].slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)), low = prods && prods.filter(p => p.stock === 'low' || p.stock === 'out');
+  const add = `<form class="rtadd" id="ra"><input class="t" id="ra_t" aria-label="New task" placeholder="Add a task" enterkeyhint="done" autocomplete="off">${deadlineInput('ra_d')}<button class="btn" aria-label="Add task">${I('plus')}</button></form>`;
+  const week = `<div class="bt rtasks" id="rtasks"><span class="bl">This week's ${esc(r.n)} tasks</span>${add}${sec('Overdue', g.late, 'late')}${g.week.length ? (g.late.length ? sec('This week', g.week) : rows(g.week, true)) : g.late.length ? '' : '<div class="rhint">Nothing due this week.</div>'}`;
+  const rest = `${sec('Later', g.later)}${sec('No deadline', g.none)}`;
+  const doneHtml = done.length ? `<button class="tddonebtn" id="r_done">${renderRole.done ? 'Hide' : 'Show'} done (${done.length})</button>${renderRole.done ? rows(done, true) : ''}` : '';
+  const sentHtml = sent.length ? `<div class="bt"><span class="bl">Sent to other roles</span>${rows(sent, false)}</div>` : '';
+  const about = `<section class="bt navy rdoes"><div class="bt-top"><h2>What this role does</h2>${left && ["products", "processes"].includes(k) ? `<button class="rjump" id="r_jump">${left} task${left === 1 ? '' : 's'}</button>` : ''}</div><ul>${r.does.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></section>`;
+  const main = { products: () => '<div id="r_main"></div>', processes: () => `<div id="r_main">${processesHtml()}</div>` }[k];
+  const extra = `${low ? `<div class="bt sky"><span class="bl">Needs restocking<span class="bt-n">${low.length}</span></span>${low.length ? `<div class="rtools">${low.slice(0, 8).map(p => `<a href="#/product/${esc(p.id)}" style="background:#fff">${esc(p.name)}</a>`).join('')}</div>` : '<p style="margin-top:4px">Nothing is marked low or out.</p>'}<a class="btn ghost" style="margin-top:10px;background:#fff;text-decoration:none" href="#/products">See all products</a></div>` : ''}
+      ${people ? `<div class="bt sky"><span class="bl">Clients here now<span class="bt-n">${people.length}</span></span><p style="margin-top:4px">${k === 'newclients' ? 'Haven\'t had work done yet, or no visit in 6 months.' : 'Members, and anyone with a visit in the last 6 months.'}</p><div class="rtools">${people.slice(0, 6).map(c => `<a href="#/customer/${esc(c.id)}" style="background:#fff">${esc(c.name || 'Client')}</a>`).join('')}</div>${people.length > 6 ? `<a class="btn ghost" style="margin-top:10px;background:#fff;text-decoration:none" href="#/customers">See all clients</a>` : ''}</div>` : ''}`;
+  v.innerHTML = about + (main ? `<div class="rpage">${main()}<aside>${week}${rest}${doneHtml}</div>${sentHtml}</aside></div>`
+    : `<div class="bento role"><div class="col">${week}${doneHtml}</div>${sentHtml}</div><div class="col">${rest || !extra.trim() ? `<div class="bt rtasks"><span class="bl">Coming up</span>${rest || '<div class="rhint">Tasks due later, or with no deadline, wait here.</div>'}</div>` : ''}${extra}</div></div>`);
   const again = () => { if (ROUTE_IS('#/role/' + k)) renderRole(v, k); };
-  {
-    $('#ra').onsubmit = e => { e.preventDefault(); const i = $('#ra_t'); if (!Todos.add(i.value, '', '', { role: k })) { i.focus(); return; } renderRole(v, k).then(() => { const n = $('#ra_t'); if (n) n.focus(); }); };
-    $('#r_notes').onchange = e => Settings.set({ roleNotes: { ...(Settings.get().roleNotes || {}), [k]: e.target.value } });
-  }
-  v.querySelectorAll('[data-rsug]').forEach(b => b.onclick = () => { Todos.add(b.dataset.rsug, tdKeys().today, '', { role: k, repeat: b.dataset.e }); toast('Added'); again(); });
+  if (k === 'products') await mountProducts($('#r_main'));
+  if (k === 'processes') bindProcesses();
+  $('#ra').onsubmit = e => { e.preventDefault(); const i = $('#ra_t'), d = $('#ra_d').value; if (!Todos.add(i.value, d, '', { role: k })) { i.focus(); return; } toast(d ? 'Added, due ' + tdDay(d) : 'Added'); renderRole(v, k).then(() => { const n = $('#ra_t'); if (n) n.focus({ preventScroll: true }); }); };
+  if ($('#r_jump')) $('#r_jump').onclick = () => $('#rtasks').scrollIntoView({ behavior: 'smooth', block: 'start' });
   v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const [id, i] = b.dataset.step.split(':'), t = Todos.get().find(x => x.id === id); if (!t) return; Todos.update(id, { steps: t.steps.map((s, n) => n === +i ? { ...s, d: !s.d } : s) }); again(); });
   if ($('#r_done')) $('#r_done').onclick = () => { renderRole.done = !renderRole.done; again(); };
   bindTaskRows(v, tasks, again);
@@ -2641,12 +2648,14 @@ function prefsSheet(c, after) {
   const sheet = scoutSheet((c.name || 'Client') + '\'s preferences', PREFS.map(([k, n, ph]) => `<label class="f" for="pf_${k}">${esc(n)}</label><textarea class="t" id="pf_${k}" rows="2" placeholder="${esc(ph)}">${esc((c.prefs || {})[k])}</textarea>`).join('') + `<div class="sub" style="margin-top:10px">Only you see these. They aren't in the client view.</div><button class="btn block" id="pf_go" style="margin-top:12px">Save</button>`);
   $('#pf_go').onclick = async () => { const cur = await DB.get('customers', c.id) || c; cur.prefs = Object.fromEntries(PREFS.map(([k]) => [k, $('#pf_' + k).value.trim()]).filter(x => x[1])); await DB.put('customers', cur); sheet.classList.remove('on'); toast('Saved'); after(); };
 }
-async function renderProcesses(v) {
-  currentJob = null; setHeader('Process pages', '#/role/processes'); tabbar(null);
+function processesHtml() {
   const list = procList();
-  v.innerHTML = `<div class="bento"><div class="bt navy w2 d4"><p style="font-size:15px">The steps for each service. They show up on a job by themselves when it has that service. These are starter steps, so change them to match how you work.</p></div></div>
+  return `<div class="bento"><div class="bt w2 d4"><p style="font-size:15px">The steps for each service. They show up on a job by themselves when it has that service. These are starter steps, so change them to match how you work.</p></div></div>
     ${PROC_GROUPS.map(([g, n]) => `<div class="bgroup"><h2>${n}</h2></div><div class="bento">${list.filter(p => p.g === g).map(p => `<a class="bt ptile" href="#/process/${esc(p.k)}"><h3>${esc(p.n)}</h3><p>${p.s.length} step${p.s.length === 1 ? '' : 's'}${p.edited ? ' · yours' : ''}</p></a>`).join('')}</div>`).join('')}
     <div class="bento"><form class="bt w2 d4" id="pr_new"><label class="bl" for="pr_n">Add a process</label><p style="margin-top:4px">Name it exactly like a service and it shows up on those jobs.</p><div class="radd solo"><input class="t" id="pr_n" placeholder="e.g. Odor Removal" autocomplete="off"><button class="btn" aria-label="Add process">${I('plus')}</button></div></form></div>`;
+}
+async function renderProcesses(v) { currentJob = null; setHeader('Process pages', '#/role/processes'); tabbar(null); v.innerHTML = processesHtml(); bindProcesses(); }
+function bindProcesses() {
   $('#pr_new').onsubmit = e => { e.preventDefault(); const n = $('#pr_n').value.trim(); if (!n) return; const k = 'x' + uid(); Playbook.proc(k, { own: true, n, s: [], at: Date.now() }); renderProcess.edit = k; nav('#/process/' + k); };
 }
 async function renderProcess(v, k) {
@@ -3002,6 +3011,7 @@ function renderServices(v) {
   <details class="fold setupfold"><summary>Setup and one-time tools</summary>
   ${onlineSettingsHtml()}
   ${moveCardHtml()}
+  <div class="card"><h2>Old products</h2><div class="sub">What was on your product list before you started it over.</div><a class="btn ghost block" style="margin-top:10px;text-decoration:none" href="#/products/old">See old products</a></div>
   <div class="card"><h2>Bring in clients</h2><button class="btn ghost block" id="sv_jobber">Load Jobber clients</button><button class="btn ghost block" id="sv_import" style="margin-top:8px">Import clients from file</button></div>
   </details>`;
   bindDriveSettings();
@@ -3781,7 +3791,7 @@ function expenseSheet(e, onDone) {
         <label class="f" for="ex_vendor">Where</label><input class="t" id="ex_vendor" placeholder="e.g. Detail Garage, Shell, Amazon" value="${esc(e.vendor)}">
         <label class="f" for="ex_note">Note</label><input class="t" id="ex_note" placeholder="What it was for" value="${esc(e.note)}">`}
       ${!isMiles && e.productId ? `<label class="f" for="ex_qty">Quantity bought</label><input class="t" id="ex_qty" inputmode="decimal" value="${esc(e.qtyBought ?? 1)}">` : ''}
-      ${isMiles ? '' : `<label class="f" for="ex_prod">Product (optional)</label><select class="t" id="ex_prod"><option value="">Not a saved product</option>${prods.sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}" ${p.id === e.productId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`}
+      ${isMiles ? '' : `<label class="f" for="ex_prod">Product (optional)</label><select class="t" id="ex_prod"><option value="">Not a saved product</option>${prods.filter(p => !isOldProduct(p) || p.id === e.productId).sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}" ${p.id === e.productId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`}
       <label class="f" for="ex_job">For a job (optional)</label>
       <select class="t" id="ex_job"><option value="">Not tied to a job</option>${recent.map(j => `<option value="${j.id}" ${j.id === e.jobId ? 'selected' : ''}>${esc((j.customer || 'Job') + ' · ' + fmtDate(jobDate(j)))}</option>`).join('')}</select>
       ${isMiles ? '' : `<div class="receipt-row"><button class="btn ghost" id="ex_rc">${I('camera')}${receipt ? 'Retake receipt' : 'Receipt photo'}</button>${receipt ? `<img id="ex_rcimg" src="${URL.createObjectURL(receipt)}" alt="Receipt">` : ''}</div>`}
@@ -4001,40 +4011,26 @@ function pickCustomerSheet(cs, jobs) {
 }
 
 /* ---------- phase 9: products & purchases ---------- */
-const PROD_SECTIONS = ['Chemicals', 'Tools & equipment', 'Towels, pads & brushes', 'Marine', 'Clothing & gear', 'Shop supplies', 'Other'];
-const STOCK = { good: 'Stocked', low: 'Running low', out: 'Out' };
-const SECTION_TO_CAT = { 'Chemicals': 'Products & chemicals', 'Coatings & protection': 'Products & chemicals', 'Marine': 'Products & chemicals', 'Tools & equipment': 'Equipment & tools', 'Towels, pads & brushes': 'Supplies', 'Shop supplies': 'Supplies', 'Clothing & gear': 'Supplies', 'Other': 'Other' };
-const STARTER_PRODUCTS = [
-  ['Gtechniq C2 v3 Liquid Crystal', 'Gtechniq', 'Chemicals', 'Ceramic spray sealant (Premium package)', ['Coatings & protection']],
-  ['Gtechniq C4 Permanent Trim Restorer', 'Gtechniq', 'Chemicals', 'Trim protection', ['Trim & plastics', 'Coatings & protection']],
-  ['Gtechniq Crystal Serum Light', 'Gtechniq', 'Chemicals', 'Ceramic coating', ['Coatings & protection']],
-  ['Gtechniq EXO v5', 'Gtechniq', 'Chemicals', 'Ceramic coating top layer', ['Coatings & protection']],
-  ['Gtechniq Halo v2', 'Gtechniq', 'Chemicals', 'Coating for PPF and wraps', ['Coatings & protection']],
-  ['303 Aerospace Protectant', '303', 'Marine', 'UV protection for vinyl, plastic, rubber'],
-  ['Star brite marine cleaner', 'Star brite', 'Marine', 'Boat and pontoon cleaning'],
-  ['Iosso Mold & Mildew Stain Remover', 'Iosso', 'Marine', 'Mold and mildew on marine vinyl'],
-  ['Wet & Forget', 'Wet & Forget', 'Marine', 'Mold, mildew and algae'],
-  ['BioSweep unit', 'BioSweep', 'Tools & equipment', 'Odor removal'],
-  ['MJJC Foam Cannon Pro V3.0', 'MJJC', 'Tools & equipment', 'Pre-wash foam'],
-].map(([name, brand, section, use, uses]) => ({ name, brand, section, use, uses: uses || [] }));
-const DEFAULT_USES = ['Exterior wash', 'Wheels & tires', 'Interior', 'Glass', 'Leather', 'Decon', 'Coatings & protection', 'Trim & plastics', 'Odor', 'Engine bay'];
-const ChemUses = {
-  get() { const r = Settings.get().chemUses; return Array.isArray(r) ? r : DEFAULT_USES.slice(); },
-  set(r) { Settings.set({ chemUses: r.map(x => String(x).trim()).filter(Boolean) }); },
+// The tabs beside the product list. Jax can rename, remove or add tabs (settings.prodTabs).
+const PROD_TABS = ['Wheels & tires', 'Paint wash', 'Paint decon', 'Paint polish', 'Coatings & sealants', 'Glass', 'Trim & plastics', 'Engine bay', 'Interior', 'Carpet & fabric', 'Leather', 'Odor', 'Boats', 'Towels & mitts', 'Pads & brushes', 'Tools & machines', 'Shop supplies', 'Other'];
+const ProdTabs = {
+  get() { const r = Settings.get().prodTabs; return Array.isArray(r) ? r : PROD_TABS.slice(); },
+  set(r) { Settings.set({ prodTabs: [...new Set(r.map(x => String(x).trim()).filter(Boolean))] }); },
 };
-const usesSheet = onDone => editListSheet({ title: 'Chemical uses', sub: 'Tags for what each chemical is for. Rename, remove or add your own.', add: 'Add use', store: ChemUses, defaults: DEFAULT_USES }, onDone);
-async function migrateCoatings() {
-  if (Settings.get().coatingsMerged) return;
-  for (const p of await DB.all('products')) if (p.section === 'Coatings & protection') { p.section = 'Chemicals'; p.uses = [...new Set([...(p.uses || []), 'Coatings & protection'])]; await DB.put('products', p); }
-  Settings.set({ coatingsMerged: true });
+const tabsFor = list => { const t = ProdTabs.get(); return [...t, ...new Set(list.flatMap(p => [p.section, ...(p.also || [])]).filter(x => x && !t.includes(x)))]; };
+const inTab = (p, t) => p.section === t || (p.also || []).includes(t);
+// Jax started the product list over on 2027-01-01. Older products stay saved (purchases point at them) but only show under Settings, Old products.
+const PRODUCTS_FRESH = Date.UTC(2027, 0, 1, 21, 54);
+const isOldProduct = p => !p.keep && !((p.createdAt || 0) >= PRODUCTS_FRESH);
+const liveProducts = async () => (await DB.all('products')).filter(p => !isOldProduct(p));
+const STOCK = { good: 'Stocked', low: 'Running low', out: 'Out' };
+const expenseCat = t => /^(tools)/i.test(t) ? 'Equipment & tools' : /^(towels|pads|shop)/i.test(t) ? 'Supplies' : t === 'Other' ? 'Other' : 'Products & chemicals';
+function alsoBoxHtml(p) {
+  const mine = p.also || [];
+  return `<label class="f">Also show it under</label><div class="usechips">${tabsFor([p]).filter(t => t !== p.section && t !== 'Other').map(t => `<button type="button" class="chip ${mine.includes(t) ? 'on' : ''}" data-also="${esc(t)}" aria-pressed="${mine.includes(t)}">${esc(t)}</button>`).join('')}</div>`;
 }
-function usesBoxHtml(p) {
-  const list = ChemUses.get(), mine = p.uses || [], all = [...list, ...mine.filter(u => !list.includes(u))];
-  return `<label class="f">Uses</label><div class="usechips">${all.map(u => `<button type="button" class="chip ${mine.includes(u) ? 'on' : ''}" data-use="${esc(u)}">${esc(u)}</button>`).join('')}<button type="button" class="chip" data-useedit>Edit uses…</button></div>`;
-}
-function bindUses(box, p, save) {
-  box.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const u = b.dataset.use, s = new Set(p.uses || []); s.has(u) ? s.delete(u) : s.add(u); p.uses = [...s]; b.classList.toggle('on', s.has(u)); save && save(); });
-  const e = box.querySelector('[data-useedit]'); if (e) e.onclick = () => usesSheet(() => { box.innerHTML = usesBoxHtml(p); bindUses(box, p, save); });
+function bindAlso(box, p, save) {
+  box.querySelectorAll('[data-also]').forEach(b => b.onclick = () => { const u = b.dataset.also, s = new Set(p.also || []); s.has(u) ? s.delete(u) : s.add(u); p.also = [...s]; b.classList.toggle('on', s.has(u)); save && save(); });
 }
 function dragScroll(el) {
   if (!el) return;
@@ -4046,45 +4042,42 @@ function dragScroll(el) {
   el.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   const on = el.querySelector('.chip.on'); if (on && on.offsetLeft + on.offsetWidth > el.clientWidth) el.scrollLeft = on.offsetLeft - 14;
 }
-async function seedProducts() {
-  await migrateCoatings();
-  if (Settings.get().productsSeeded) return;
-  if ((await DB.all('products')).length) { Settings.set({ productsSeeded: true }); return; }
-  for (const p of STARTER_PRODUCTS) await DB.put('products', { id: uid(), createdAt: Date.now(), stock: 'good', size: '', dilution: '', store: '', link: '', price: null, notes: '', ...p });
-  Settings.set({ productsSeeded: true });
-}
 const safeLink = u => /^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(String(u || '').trim()) ? 'https://' + String(u).trim() : '');
 
-renderProducts.q = ''; renderProducts.sec = 'All'; renderProducts.use = '';
 async function renderProducts(v) {
-  currentJob = null; setHeader('Products', null); tabbar('products');
-  await seedProducts();
-  if (!PROD_SECTIONS.includes(renderProducts.sec)) renderProducts.sec = 'All';
-  const all = await DB.all('products'), q = renderProducts.q.toLowerCase(), sec = renderProducts.sec, use = sec === 'Chemicals' ? renderProducts.use : '';
-  const uses = ChemUses.get();
-  const match = p => (!q || [p.name, p.brand, p.use, p.store, p.notes, p.dilution, ...(p.uses || [])].join(' ').toLowerCase().includes(q)) && (sec === 'All' || p.section === sec) && (!use || (p.uses || []).includes(use));
-  const list = all.filter(match).sort((a, b) => a.name.localeCompare(b.name));
-  const low = all.filter(p => p.stock === 'low' || p.stock === 'out');
-  const counts = Object.fromEntries(PROD_SECTIONS.map(s => [s, all.filter(p => p.section === s).length]));
+  currentJob = null; setHeader('Products', '#/role/products'); tabbar('products');
+  v.innerHTML = '<div id="r_main"></div>'; await mountProducts($('#r_main')); if (ROUTE_IS('#/products')) headerAdd('#/product/new', 'Add product');
+}
+// The product list with its tabs: down the side on a computer, along the top on a phone.
+async function mountProducts(el) {
+  const all = await liveProducts(), st = mountProducts, tabs = tabsFor(all); if (!el || !el.isConnected) return;
+  if (!tabs.includes(st.tab)) st.tab = 'All';
+  const tab = st.tab, q = st.q.trim().toLowerCase();
+  const list = all.filter(p => (tab === 'All' || inTab(p, tab)) && (!q || [p.name, p.brand, p.use, p.store, p.notes, p.dilution, p.section, ...(p.also || [])].join(' ').toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
   const row = p => `<a class="prow" href="#/product/${p.id}">
       <span class="pthumb" ${p.photo ? `style="background-image:url(${blobUrl('p' + p.id + (p.photoAt || ''), p.photo)})"` : ''}>${p.photo ? '' : I('spray')}</span>
-      <span class="pmain"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.size].filter(Boolean).join(' · ') || p.use || '')}</span>
-        <span class="pmeta">${p.section === 'Chemicals' ? (p.uses || []).slice(0, 2).map(u => `<span class="pill">${esc(u)}</span>`).join('') : ''}${p.dilution ? `<span class="pill">${esc(p.dilution)}</span>` : ''}${p.qty != null && p.qty !== '' ? `<span class="pill ${p.stock === 'good' ? 'muted' : 'warn'}">${+p.qty} ${esc(p.unit || 'on hand')}</span>` : ''}${(p.qty == null || p.qty === '') && p.stock !== 'good' ? `<span class="pill ${p.stock === 'out' ? 'warn' : 'warn'}">${STOCK[p.stock]}</span>` : ''}${p.store ? `<span class="sub">${esc(p.store)}</span>` : ''}</span></span>
+      <span class="pmain"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.size, p.use].filter(Boolean).join(' · '))}</span>
+        <span class="pmeta">${p.dilution ? `<span class="pill">${esc(p.dilution)}</span>` : ''}${p.qty != null && p.qty !== '' ? `<span class="pill ${p.stock === 'good' ? 'muted' : 'warn'}">${+p.qty} ${esc(p.unit || 'on hand')}</span>` : p.stock !== 'good' && STOCK[p.stock] ? `<span class="pill warn">${STOCK[p.stock]}</span>` : ''}${p.store ? `<span class="sub">${esc(p.store)}</span>` : ''}</span></span>
       <span class="chev">${I('chev')}</span></a>`;
-  const grouped = (sec === 'All' && !q) ? PROD_SECTIONS.filter(s => list.some(p => p.section === s)).map(s => `<div class="section-h">${esc(s)}</div><div class="card plist">${list.filter(p => p.section === s).map(row).join('')}</div>`).join('')
-    : (list.length ? `<div class="card plist">${list.map(row).join('')}</div>` : '<div class="empty" style="padding:40px 10px"><p>No products match.</p></div>');
-  v.innerHTML = `<div class="searchrow"><input class="t search" id="pr_q" type="search" placeholder="Search products, brands, stores" value="${esc(renderProducts.q)}"><a class="btn" id="pr_add" href="#/product/new" aria-label="Add product" style="text-decoration:none">${I('plus')}Add</a></div>
-    <div class="secchips">${['All', ...PROD_SECTIONS].map(s => `<button class="chip ${s === sec ? 'on' : ''}" data-sec="${esc(s)}">${esc(s)}${s !== 'All' && counts[s] ? ' · ' + counts[s] : ''}</button>`).join('')}</div>
-    ${sec === 'Chemicals' ? `<div class="secchips uses">${['', ...uses].map(u => `<button class="chip ${u === use ? 'on' : ''}" data-usef="${esc(u)}">${u ? esc(u) + (all.some(p => (p.uses || []).includes(u)) ? ' · ' + all.filter(p => p.section === 'Chemicals' && (p.uses || []).includes(u)).length : '') : 'All uses'}</button>`).join('')}<button class="chip" data-useedit>Edit uses…</button></div>` : ''}
-    ${low.length && sec === 'All' && !q ? `<div class="card due"><h2>${I('bell')}Need to restock<span class="count">${low.length}</span></h2>${low.map(p => `<div class="duerow"><a href="#/product/${p.id}"><b>${esc(p.name)}</b><span class="sub">${STOCK[p.stock]}${p.store ? ' · ' + esc(p.store) : ''}</span></a>${safeLink(p.link) ? `<a class="btn ghost" href="${esc(safeLink(p.link))}" target="_blank" rel="noopener">Buy</a>` : ''}</div>`).join('')}</div>` : ''}
-    ${grouped}
-    <a class="btn block" href="#/product/new" style="text-decoration:none;margin-top:16px">${I('plus')}Add product</a>`;
-  headerAdd('#/product/new', 'Add product');
-  v.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { renderProducts.sec = b.dataset.sec; renderProducts.use = ''; renderProducts(v); });
-  v.querySelectorAll('[data-usef]').forEach(b => b.onclick = () => { renderProducts.use = b.dataset.usef; renderProducts(v); });
-  const ue = v.querySelector('.secchips [data-useedit]'); if (ue) ue.onclick = () => usesSheet(() => renderProducts(v));
-  v.querySelectorAll('.secchips').forEach(dragScroll);
-  const s = $('#pr_q'); s.oninput = () => { renderProducts.q = s.value; clearTimeout(s._t); s._t = setTimeout(() => renderProducts(v).then(() => { const n = $('#pr_q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }), 250); };
+  const where = tab === 'All' ? 'your list' : tab;
+  const body = list.length ? (tab === 'All' && !q ? tabs.filter(t => list.some(p => p.section === t)).map(t => `<h4>${esc(t)}</h4>${list.filter(p => p.section === t).map(row).join('')}`).join('') : list.map(row).join(''))
+    : `<div class="pempty"><span class="bt-ic">${I('spray')}</span><b>${q ? 'No products match' : tab === 'All' ? 'Your new list starts here' : 'Nothing under ' + esc(tab) + ' yet'}</b>${q ? '' : `<p>Add what you use, or what you want to test.</p><a class="btn" href="#/product/new">${I('plus')}Add to ${esc(where)}</a>`}</div>`;
+  el.innerHTML = `<div class="bt pbox"><nav class="ptabs" aria-label="Product categories">${['All', ...tabs].map(t => { const n = t === 'All' ? all.length : all.filter(p => inTab(p, t)).length; return `<button class="${t === tab ? 'on' : ''}" data-ptab="${esc(t)}" ${t === tab ? 'aria-current="true"' : ''}><span>${t === 'All' ? 'All products' : esc(t)}</span>${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}<button class="edit" data-ptedit>Edit tabs</button></nav>
+    <div class="plistw"><div class="phead"><h2>${tab === 'All' ? 'All products' : esc(tab)}</h2><a class="btn" href="#/product/new">${I('plus')}Add product</a></div>
+      <input class="t search" id="pr_q" type="search" aria-label="Search products" placeholder="Search products, brands, stores" value="${esc(st.q)}">
+      <div class="plist2">${body}</div></div></div>`;
+  const nv = el.querySelector('.ptabs'), on = nv.querySelector('.on'); if (nv.scrollWidth > nv.clientWidth) { nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 20); }
+  el.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { st.tab = b.dataset.ptab; mountProducts(el); });
+  el.querySelector('[data-ptedit]').onclick = () => editListSheet({ title: 'Product tabs', sub: 'The tabs beside your products. Rename, remove or add your own.', add: 'Add tab', store: ProdTabs, defaults: PROD_TABS }, () => mountProducts(el));
+  const s = $('#pr_q'); s.oninput = () => { st.q = s.value; clearTimeout(s._t); s._t = setTimeout(() => mountProducts(el).then(() => { const n = $('#pr_q'); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(n.value.length, n.value.length); } }), 250); };
+}
+mountProducts.q = ''; mountProducts.tab = 'All';
+// Products from before the fresh start, kept so nothing is lost. Reached from Settings.
+async function renderOldProducts(v) {
+  currentJob = null; setHeader('Old products', '#/services'); tabbar(null);
+  const old = (await DB.all('products')).filter(isOldProduct).sort((a, b) => a.name.localeCompare(b.name)); if (!ROUTE_IS('#/products/old')) return;
+  v.innerHTML = old.length ? `<div class="card"><div class="sub" style="margin-bottom:6px">These came off your product list when you started it over on January 1, 2027. Bring one back any time.</div>${old.map(p => `<div class="duerow"><a href="#/product/${esc(p.id)}"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.size].filter(Boolean).join(' · ') || p.use || '')}</span></a><button class="btn ghost" data-pback="${esc(p.id)}">Bring back</button></div>`).join('')}</div>` : '<div class="empty"><p><b>No old products</b></p></div>';
+  v.querySelectorAll('[data-pback]').forEach(b => b.onclick = async () => { const p = await DB.get('products', b.dataset.pback); if (!p) return; p.keep = true; if (!ProdTabs.get().includes(p.section)) p.section = guessSection(p.name + ' ' + (p.use || '')); await DB.put('products', p); toast('Back under ' + p.section); renderOldProducts(v); });
 }
 
 function syncStock(p) { if (p.qty == null || p.qty === '') return; const q = +p.qty, min = p.minQty == null || p.minQty === '' ? 1 : +p.minQty; p.stock = q <= 0 ? 'out' : q <= min ? 'low' : 'good'; }
@@ -4092,13 +4085,10 @@ const STORES = { 'amazon': 'Amazon', 'detailedimage': 'Detailed Image', 'autogee
 const SIZE_RE = /(\d+(?:\.\d+)?)\s*(fl\.?\s*oz|oz|ounce|ounces|gal|gallon|gallons|ml|l|liter|litre|lb|lbs|qt|quart|pack|pk|ct)\b/i;
 function guessSection(t) {
   t = String(t || '').toLowerCase();
-  if (/ceramic|coating|sealant|crystal|graphene|wax|ppf|protect|exo|serum/.test(t)) return 'Chemicals';
-  if (/marine|boat|pontoon|vinyl seat|mildew/.test(t)) return 'Marine';
-  if (/towel|microfiber|pad|brush|applicator|mitt|sponge/.test(t)) return 'Towels, pads & brushes';
-  if (/shirt|hoodie|hat|cap|glove|apron|pants|shoe|boot|jacket|uniform/.test(t)) return 'Clothing & gear';
-  if (/polisher|machine|vacuum|extractor|pressure washer|foam cannon|blower|steamer|hose|reel|light|generator|tank|cart/.test(t)) return 'Tools & equipment';
-  if (/bottle|sprayer|trigger|bucket|label|bag|tape/.test(t)) return 'Shop supplies';
-  return 'Chemicals';
+  const rules = [[/towel|microfiber|mitt|sponge|chamois/, 'Towels & mitts'], [/\bpads?\b|brush|applicator/, 'Pads & brushes'], [/polisher|machine|vacuum|extractor|pressure washer|foam cannon|blower|steamer|hose|reel|light|generator|tank|cart\b/, 'Tools & machines'],
+    [/marine|boat|pontoon|mildew/, 'Boats'], [/wheel|tire|tyre|brake dust/, 'Wheels & tires'], [/glass|window|windshield/, 'Glass'], [/leather/, 'Leather'], [/carpet|fabric|upholstery|stain/, 'Carpet & fabric'], [/odor|odour|ozone|biosweep|smell/, 'Odor'], [/engine|degreas/, 'Engine bay'],
+    [/iron|clay|\btar\b|decon|fallout|bug/, 'Paint decon'], [/compound|polish/, 'Paint polish'], [/trim|plastic|vinyl|rubber/, 'Trim & plastics'], [/ceramic|coating|sealant|crystal|graphene|wax|ppf|protect|exo|serum/, 'Coatings & sealants'], [/interior|all.purpose|\bapc\b/, 'Interior'], [/shampoo|soap|wash|foam/, 'Paint wash'], [/bottle|sprayer|trigger|bucket|label|bag|tape|glove/, 'Shop supplies']];
+  const r = rules.find(([re]) => re.test(t)), tabs = ProdTabs.get(); return r && tabs.includes(r[1]) ? r[1] : 'Other';
 }
 function guessFromUrl(raw) {
   let u; try { u = new URL(String(raw).trim().replace(/^(?!https?:)/i, 'https://')); } catch { return {}; }
@@ -4119,7 +4109,7 @@ async function fillFromLink(p, url) {
     try {
       found = await Platform.ai(`A mobile car detailer pasted this product link: ${g.link}
 Best guess from the link: name "${g.name}", store "${g.store}".
-Return JSON only with string keys: name (clean product name), brand, size, section (exactly one of: ${PROD_SECTIONS.join(', ')}), use (what a detailer uses it for, under 12 words).
+Return JSON only with string keys: name (clean product name), brand, size, section (exactly one of: ${ProdTabs.get().join(', ')}), use (what a detailer uses it for, under 12 words).
 Use only what the link and well-known product knowledge make clear. Leave a key as "" if unsure. Never guess a price or dilution.`) || {};
     } catch { found = {}; }
   }
@@ -4129,14 +4119,14 @@ Use only what the link and well-known product knowledge make clear. Leave a key 
     link: g.link, store: pick(found.store && !/amazon\.com/i.test(found.store) ? found.store : null, g.store),
     name: name ? String(name).replace(/\s*[|:–-]\s*(Amazon\.com|Walmart\.com|Detailed Image).*$/i, '').slice(0, 120) : '',
     brand: pick(found.brand), size: pick(found.size, (String(name || '').match(SIZE_RE) || [])[0], g.size),
-    section: PROD_SECTIONS.includes(found.section) ? found.section : guessSection(name),
+    section: ProdTabs.get().includes(found.section) ? found.section : guessSection(name),
     use: pick(found.use, found.description && String(found.description).split(/(?<=\.)\s/)[0].slice(0, 120)),
     price: +found.price > 0 ? Math.round(+found.price * 100) / 100 : null,
   };
   const filled = [];
   for (const k of ['name', 'brand', 'size', 'use', 'store', 'link']) if (out[k] && !String(p[k] || '').trim()) { p[k] = out[k]; filled.push(k); }
   if (out.price && p.price == null) { p.price = out.price; filled.push('price'); }
-  if (out.section && (!p.section || p.section === 'Chemicals')) p.section = out.section;
+  if (out.section && (!p.section || p.section === 'Other')) p.section = out.section;
   if (found.image && Server.on() && !p.photo) {
     try {
       const r = await fetch('/api/product-lookup?img=' + encodeURIComponent(found.image), { headers: { 'x-app-key': Settings.get().smsKey || '' } });
@@ -4149,9 +4139,9 @@ Use only what the link and well-known product knowledge make clear. Leave a key 
 async function renderProduct(v, id) {
   tabbar(null);
   const isNew = id === 'new';
-  const p = isNew ? { id: uid(), createdAt: Date.now(), section: renderProducts.sec !== 'All' ? renderProducts.sec : 'Chemicals', stock: 'good' } : await DB.get('products', id);
-  if (!p) { nav('#/products'); return; }
-  setHeader(isNew ? 'Add product' : p.name, '#/products');
+  const p = isNew ? { id: uid(), createdAt: Date.now(), section: mountProducts.tab !== 'All' ? mountProducts.tab : '', stock: 'good' } : await DB.get('products', id);
+  if (!p) { nav('#/role/products'); return; }
+  setHeader(isNew ? 'Add product' : p.name, isOldProduct(p) ? '#/products/old' : '#/role/products');
   const buys = isNew ? [] : (await DB.all('expenses')).filter(e => e.productId === p.id).sort((a, b) => b.date.localeCompare(a.date));
   const link = safeLink(p.link);
   const f = (k, label, ph = '', type = 'text') => `<label class="f" for="pd_${k}">${label}</label><input class="t" id="pd_${k}" type="${type}" placeholder="${ph}" value="${esc(p[k])}">`;
@@ -4169,8 +4159,8 @@ async function renderProduct(v, id) {
     <div class="card"><h2>Details</h2>
       ${f('name', 'Name', 'e.g. Koch-Chemie Green Star')}
       <div class="two"><div>${f('brand', 'Brand')}</div><div>${f('size', 'Size', 'e.g. 1 gal')}</div></div>
-      <label class="f" for="pd_section">Section</label><select class="t" id="pd_section">${PROD_SECTIONS.map(s => `<option ${s === p.section ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
-      <div id="pd_usesbox" ${p.section === 'Chemicals' ? '' : 'style="display:none"'}>${usesBoxHtml(p)}</div>
+      <label class="f" for="pd_section">Tab</label><select class="t" id="pd_section">${p.section ? '' : '<option value="">Choose a tab</option>'}${tabsFor([p]).map(s => `<option ${s === p.section ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <div id="pd_usesbox">${alsoBoxHtml(p)}</div>
       ${f('use', 'What it\'s for', 'e.g. All-purpose cleaner for interiors')}
       ${f('dilution', 'Dilution / how to use', 'e.g. 1:10 interiors, 1:4 wheels')}
       <div class="two"><div>${f('store', 'Where to buy', 'e.g. Detail Garage, Amazon')}</div><div>${f('price', 'Usual price', '$')}</div></div>
@@ -4180,8 +4170,9 @@ async function renderProduct(v, id) {
       ${isNew ? '<button class="btn block" id="pd_save" style="margin-top:14px">Save product</button>' : '<button class="btn danger block" id="pd_del" style="margin-top:14px">Delete product</button>'}
     </div>`;
   const read = () => { for (const k of ['name', 'brand', 'size', 'use', 'dilution', 'store', 'link', 'notes']) p[k] = $('#pd_' + k).value.trim(); p.section = $('#pd_section').value; const pr = parseFloat($('#pd_price').value.replace(/[^0-9.]/g, '')); p.price = pr > 0 ? pr : null; };
-  bindUses($('#pd_usesbox'), p, isNew ? null : () => { read(); if (p.name) DB.put('products', p); });
-  $('#pd_section').addEventListener('change', () => { $('#pd_usesbox').style.display = $('#pd_section').value === 'Chemicals' ? '' : 'none'; });
+  const also = () => bindAlso($('#pd_usesbox'), p, isNew ? null : () => { read(); if (p.name) DB.put('products', p); });
+  also();
+  $('#pd_section').addEventListener('change', () => { p.section = $('#pd_section').value; p.also = (p.also || []).filter(x => x !== p.section); $('#pd_usesbox').innerHTML = alsoBoxHtml(p); also(); });
   const doFill = async (url, btn) => {
     read(); const was = btn.textContent; btn.disabled = true; btn.textContent = 'Looking…';
     try {
@@ -4198,7 +4189,7 @@ async function renderProduct(v, id) {
   if ($('#pd_url')) $('#pd_url').addEventListener('paste', () => setTimeout(() => { const u = $('#pd_url').value.trim(); if (/^https?:\/\//i.test(u)) $('#pd_fill').click(); }, 50));
   if ($('#pd_refill')) $('#pd_refill').onclick = e => doFill(p.link, e.target);
   if (isNew) {
-    $('#pd_save').onclick = async () => { read(); if (!p.name) { toast('Give it a name'); return; } const q = parseFloat($('#pd_qty').value); p.qty = isNaN(q) ? null : q; p.unit = $('#pd_unit').value.trim(); syncStock(p); if (pendingPhoto && !p.photo) { p.photo = pendingPhoto; p.photoAt = Date.now(); } await DB.put('products', p); toast('Saved'); nav('#/product/' + p.id); };
+    $('#pd_save').onclick = async () => { read(); if (!p.name) { toast('Give it a name'); return; } if (!p.section) p.section = guessSection(p.name + ' ' + p.use); const q = parseFloat($('#pd_qty').value); p.qty = isNaN(q) ? null : q; p.unit = $('#pd_unit').value.trim(); syncStock(p); if (pendingPhoto && !p.photo) { p.photo = pendingPhoto; p.photoAt = Date.now(); } await DB.put('products', p); toast('Saved under ' + p.section); mountProducts.tab = p.section; mountProducts.q = ''; nav('#/role/products'); };
     return;
   }
   v.querySelectorAll('#pd_name,#pd_brand,#pd_size,#pd_use,#pd_dilution,#pd_store,#pd_price,#pd_link,#pd_notes,#pd_section').forEach(i => i.onchange = async () => { read(); if (!p.name) return; await DB.put('products', p); if (i.id === 'pd_name') setHeader(p.name, '#/products'); });
@@ -4211,8 +4202,8 @@ async function renderProduct(v, id) {
   $('#pd_min').onchange = async e => { const n = parseFloat(e.target.value); p.minQty = isNaN(n) ? null : n; syncStock(p); await DB.put('products', p); renderProduct(v, id); };
 
   $('#pd_photo').onclick = () => { const i = $('#pickProduct'); i.value = ''; i.onchange = async () => { const fl = i.files[0]; if (!fl) return; p.photo = fl; p.photoAt = Date.now(); await DB.put('products', p); renderProduct(v, id); }; i.click(); };
-  $('#pd_log').onclick = () => expenseSheet({ kind: 'expense', productId: p.id, qtyBought: 1, category: SECTION_TO_CAT[p.section] || 'Products & chemicals', vendor: p.store, amount: p.price ?? '', note: p.name }, () => renderProduct(v, id));
-  $('#pd_del').onclick = async () => { if (!(await confirmAsk('Delete ' + p.name + '? Purchases stay in your expenses.'))) return; await DB.del('products', p.id); nav('#/products'); };
+  $('#pd_log').onclick = () => expenseSheet({ kind: 'expense', productId: p.id, qtyBought: 1, category: expenseCat(p.section), vendor: p.store, amount: p.price ?? '', note: p.name }, () => renderProduct(v, id));
+  $('#pd_del').onclick = async () => { if (!(await confirmAsk('Delete ' + p.name + '? Purchases stay in your expenses.'))) return; await DB.del('products', p.id); nav('#/role/products'); };
 }
 /* ---------- Jobber client data (encrypted file in the app, unlocked with a passcode) ---------- */
 function jobberLoaded() { try { return localStorage.getItem('cs_jobber_loaded') === '1'; } catch { return false; } }
@@ -5335,7 +5326,7 @@ async function render() {
   document.querySelectorAll('.fab').forEach(f => f.remove());
   tabbar(null); headerAdd(null);
   v.dataset.page = h.split('/')[1] || 'home';
-  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|roles|processes|scorecard|money|role\/[^/]+|group\/[a-z]+|process\/[^/]+)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
+  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|roles|processes|scorecard|money|products|role\/[^/]+|group\/[a-z]+|process\/[^/]+)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
   if (h.startsWith('#/chat/')) return renderChat(v, h.split('/')[2]);
   if (h.startsWith('#/msgs/')) return renderMsgThread(v, decodeURIComponent(h.split('/')[2]));
   if (h === '#/customers') return renderCustomers(v);
@@ -5356,6 +5347,7 @@ async function render() {
   if (h === '#/scout') return renderScout(v);
   if (h === '#/scout/setup') return renderScoutSetup(v);
   if (h === '#/products') return renderProducts(v);
+  if (h === '#/products/old') return renderOldProducts(v);
   if (h.startsWith('#/product/')) return renderProduct(v, h.split('/')[2]);
   if (h === '#/expenses') return renderExpenses(v);
   if (h.startsWith('#/book/')) return renderEdit(v, null, null, h.split('/')[2], h.split('/')[3]);
@@ -6044,7 +6036,7 @@ function todoEditSheet(id, rerender) {
     <label class="f" for="te_role">Role</label><select class="t" id="te_role">${roleOptions(taskRole(t))}</select>
     <label class="f">Steps</label><div class="tsteps" id="te_steps"></div><button class="btn ghost block" type="button" id="te_step" style="margin-top:8px;min-height:44px">${I('plus')}Add a step</button>
     <label class="f" for="te_note">Notes</label><textarea class="t" id="te_note" rows="2">${esc(t.note || '')}</textarea>
-    <label class="f">When</label>${todoDateChips('te', t.date)}
+    <label class="f">Deadline</label>${todoDateChips('te', t.date)}
     <label class="f" for="te_rep">Repeats</label><select class="t" id="te_rep"><option value="">Doesn't repeat</option>${Object.entries(TD_REPEAT).map(([k, [n]]) => `<option value="${k}" ${t.repeat === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <button class="btn block" id="te_save" style="margin-top:14px">Save</button>
     <button class="btn ghost block" id="te_text_out" style="margin:10px 0">${I('chat')}${matchMedia('(pointer:coarse)').matches ? 'Text this to someone' : 'Copy to send to someone'}</button><button class="btn danger block" id="te_del">Delete</button></div>`;
@@ -6455,7 +6447,7 @@ function taskGroups(list) {
 function taskRowHtml(t, showDay, hideRole) {
   const { today } = tdKeys();
   const late = t.date && t.date < today && !t.done;
-  const when = [showDay && t.date ? (late ? 'Since ' + tdDay(t.date) : tdDay(t.date)) : '', tdTime(t.time), t.snoozed ? 'snoozed' : ''].filter(Boolean).join(' · ');
+  const own = t.src === 'mine', when = [showDay && t.date ? (late ? (own ? 'Was due ' : 'Since ') + tdDay(t.date) : own ? 'Due ' + (t.date === today ? 'today' : tdDay(t.date)) : tdDay(t.date)) : '', tdTime(t.time), t.snoozed ? 'snoozed' : ''].filter(Boolean).join(' · ');
   const subTxt = esc(t.sub || '') + (when ? (t.sub ? ' · ' : '') + `<span class="${late ? 'late' : ''}">${esc(when)}</span>` : '');
   const act = t.act ? (t.act.href && !t.act.run ? `<a class="tdact" href="${esc(t.act.href)}">${esc(t.act.label)}</a>` : t.act.href ? `<a class="tdact" href="${esc(t.act.href)}" data-tkact="${esc(t.key)}">${esc(t.act.label)}</a>` : `<button class="tdact" data-tkact="${esc(t.key)}">${esc(t.act.label)}</button>`) : '';
   return `<div class="tdrow task ${t.done ? 'done' : ''}" data-tk="${esc(t.key)}"><button class="tdcheck" data-tkcheck="${esc(t.key)}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}">${I('check')}</button>
@@ -6911,7 +6903,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2027-01-01.5';
+const APP_VERSION = '2027-01-01.6';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {

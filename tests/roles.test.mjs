@@ -6,16 +6,26 @@ import test from 'node:test';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const grab = (from, to) => { const a = html.indexOf(from), b = html.indexOf(to, a); assert.ok(a >= 0 && b > a, 'snippet ' + from); return html.slice(a, b); };
 const src = grab('const ROLE_GROUPS', 'const roleOptions');
-const { ROLES, ROLE_GROUPS, taskRole, nextRepeat, TD_REPEAT, clientRole } = new Function('clientTag', src + '; return { ROLES, ROLE_GROUPS, taskRole, nextRepeat, TD_REPEAT, clientRole };')((c) => c.tag);
+const { ROLES, ROLE_PAGES, ROLE_GROUPS, taskRole, nextRepeat, TD_REPEAT, clientRole } = new Function('clientTag', src + '; return { ROLES, ROLE_PAGES, ROLE_GROUPS, taskRole, nextRepeat, TD_REPEAT, clientRole };')((c) => c.tag);
 
-test('every role has a known group, icon and working tool links', () => {
+test('every role has a known group and icon, and the pages without a tab stay linked', () => {
   const routes = html.slice(html.indexOf('async function render() {'), html.indexOf('function driveBannerHtml')), icons = grab('const ICONS', 'const I = n');
   assert.equal(ROLES.length, 15); assert.equal(new Set(ROLES.map(r => r.k)).size, 15);
-  for (const r of ROLES) {
-    assert.ok(ROLE_GROUPS.some(([g]) => g === r.g), r.k); assert.match(icons, new RegExp(`\\n  ${r.ic}:`));
-    for (const [ic, , h] of r.tools) { assert.match(icons, new RegExp(`\\n  ${ic}:`)); assert.ok(h.startsWith('#/process/') ? html.includes(`{ k: '${h.slice(10)}', g: `) : h.startsWith('#') ? routes.includes(`h === '${h}'`) : html.includes(`<h2>${h}<`), h); }
-    for (const [, e] of r.repeats) assert.ok(TD_REPEAT[e]);
-  }
+  for (const r of ROLES) { assert.ok(ROLE_GROUPS.some(([g]) => g === r.g), r.k); assert.match(icons, new RegExp(`\\n  ${r.ic}:`)); assert.ok(r.does.length); }
+  for (const [ic, , h] of ROLE_PAGES) { assert.match(icons, new RegExp(`\\n  ${ic}:`)); assert.ok(routes.includes(`h === '${h}'`), h); }
+  for (const h of ['#/products', '#/processes', '#/leads', '#/scout', '#/network', '#/offers', '#/past', '#/money', '#/expenses', '#/reports']) assert.ok(ROLE_PAGES.some(p => p[2] === h), h);
+});
+
+test('a role\'s tasks split by deadline, with the week ending Saturday', () => {
+  const by = new Function('tdKeys', 'dayKey', 'inOrder', grab('function byDeadline', 'async function renderRole(') + '; return byDeadline;')(() => ({ today: '2027-01-06' }), d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, l => l);
+  const g = by([{ date: '2027-01-05' }, { date: '2027-01-06' }, { date: '2027-01-09' }, { date: '2027-01-10' }, { date: '' }]);
+  assert.deepEqual([g.late.length, g.week.length, g.later.length, g.none.length], [1, 2, 1, 1]);
+});
+
+test('the product list starts fresh, and an old one shows again only when brought back', () => {
+  const { isOldProduct, guessSection, PROD_TABS } = new Function('Settings', grab('const PROD_TABS', 'const liveProducts') + grab('function guessSection', 'function guessFromUrl') + '; return { isOldProduct, guessSection, PROD_TABS };')({ get: () => ({}) });
+  assert.ok(isOldProduct({})); assert.ok(isOldProduct({ createdAt: Date.UTC(2026, 11, 30) })); assert.ok(!isOldProduct({ createdAt: Date.UTC(2026, 11, 30), keep: true })); assert.ok(!isOldProduct({ createdAt: Date.UTC(2027, 0, 2) }));
+  for (const [n, t] of [['Brake dust wheel cleaner', 'Wheels & tires'], ['Foam car wash soap', 'Paint wash'], ['Iron remover', 'Paint decon'], ['Finishing polish', 'Paint polish'], ['Microfiber drying towel', 'Towels & mitts'], ['Wheel brush', 'Pads & brushes'], ['Mystery', 'Other']]) { assert.equal(guessSection(n), t); assert.ok(PROD_TABS.includes(t)); }
 });
 
 test('tasks land on the role that handles them', () => {
