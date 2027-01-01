@@ -19,7 +19,7 @@ test('every role has a known group, icon and working tool links', () => {
 });
 
 test('tasks land on the role that handles them', () => {
-  assert.equal(taskRole({ src: 'mine', role: 'design' }), 'design'); assert.equal(taskRole({ src: 'mine' }), ''); assert.equal(taskRole({ src: 'mine', role: 'gone' }), '');
+  assert.equal(taskRole({ src: 'mine', role: 'design' }), 'design'); assert.equal(taskRole({ src: 'mine' }), 'newclients'); assert.equal(taskRole({ src: 'mine', role: 'gone' }), 'newclients');
   assert.equal(taskRole({ src: 'lead' }), 'newclients'); assert.equal(taskRole({ src: 'scout' }), 'newclients'); assert.equal(taskRole({ src: 'text' }), 'clientcare'); assert.equal(taskRole({ src: 'money' }), 'finances'); assert.equal(taskRole({ src: 'job' }), 'content');
 });
 
