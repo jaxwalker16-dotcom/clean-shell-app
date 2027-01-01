@@ -1017,7 +1017,7 @@ body.light .tddonebtn{color:#1F4F7D}
 .flash{animation:flashin 1.8s ease-out}@keyframes flashin{0%,40%{box-shadow:0 0 0 3px var(--sky)}100%{box-shadow:0 0 0 3px transparent}}
 @media (min-width:700px){.radd{grid-template-columns:minmax(0,1fr) 190px 46px}.radd select{grid-column:auto;grid-row:auto}.radd.solo{grid-template-columns:minmax(0,1fr) 46px}}
 @media (max-width:899px){.bt ul.next.sm{display:none}}
-@media (min-width:900px){.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bt{padding:20px}.bt.tall{grid-row:span 2}.bt.d4{grid-column:span 4}.bento.role{align-items:start}.bento.role>.col{grid-column:span 2;display:grid;gap:14px}}
+@media (min-width:900px){.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bt{padding:20px}.bt.tall{grid-row:span 2}.bt.d4{grid-column:span 4}.bt.d2{grid-column:span 2}.bento.role{align-items:start}.bento.role>.col{grid-column:span 2;display:grid;gap:14px}}
 .bento.role>.col{grid-column:span 2;display:grid;gap:12px;min-width:0}
 @media (hover:hover){a.bt:hover{transform:translateY(-2px);border-color:#9CC9F5;box-shadow:0 2px 4px rgba(7,28,47,.05),0 18px 30px -18px rgba(7,28,47,.35)}}
 @media (prefers-reduced-motion:reduce){a.bt,a.bt:hover{transition:none;transform:none}.flash{animation:none}}
@@ -2439,7 +2439,6 @@ const ROLES = [
     tools: [['dollar', 'Money', '#/money'], ['coffee', 'Expenses & mileage', '#/expenses'], ['dollar', 'Payments & tax', 'Getting paid'], ['dollar', 'Deposits', 'Deposits']], repeats: [['Log expenses and mileage', 'week'], ['Close out the month', 'month']] },
 ];
 const ROLE = Object.fromEntries(ROLES.map(r => [r.k, r]));
-const ROLE_RULES = [['Quality', 'Nothing is finished until it\'s checked against its steps. Anything redone gets written down so the steps improve.'], ['The Clean Shell Standard', 'Every client gets an arrival text, a walkaround at the end and one small surprise, every time.'], ['Make it right', 'When something goes wrong, listen, apologize, fix it, then do a little more than expected.'], ['Client preferences', 'Write down likes and dislikes once, so clients never repeat themselves.'], ['Monthly scorecard', 'Jobs, average price, repeat clients, redos and reviews on one page.'], ['Growth checkpoints', 'Before any big step up, redos and reviews must be holding steady.']];
 const SRC_ROLE = { lead: 'newclients', scout: 'newclients', client: 'clientcare', text: 'clientcare', job: 'content', money: 'finances' };
 const taskRole = t => t.src && t.src !== 'mine' ? SRC_ROLE[t.src] || '' : ROLE[t.role] ? t.role : 'newclients';
 const TD_REPEAT = { week: ['Every week', 7, 0], two: ['Every 2 weeks', 14, 0], month: ['Every month', 0, 1], quarter: ['Every 3 months', 0, 3] };
@@ -2474,10 +2473,8 @@ async function renderRoles(v) {
         return `<a class="bt gt ${GROUP_LOOK[k][0]}" href="#/group/${k}"><span class="bt-top"><span class="bt-ic">${I(GROUP_LOOK[k][1])}</span><span class="bt-n" aria-label="${c} to do">${c}</span></span><h3>${n}</h3><p>${s}</p><ul>${rs.map(r => `<li>${r.n}</li>`).join('')}</ul></a>`; }).join('')}
       <div class="bt w2"><span class="bl">Client path</span><div class="cpath"><a href="#/role/newclients"><b>${path.newclients.length}</b><span>New Clients</span></a>${I('chev')}<a href="#/schedule"><b>${path.booked}</b><span>Booked</span></a>${I('chev')}<a href="#/role/clientcare"><b>${path.clientcare.length}</b><span>Client Care</span></a></div></div>
       ${roleAddHtml(roleOptions(renderRoles.last, 'Choose a role'))}
-      <a class="bt" href="#/rules"><span class="bt-top"><span class="bt-ic">${I('check')}</span></span><h3>Our rules</h3><p>Quality and how every role works</p></a>
-      <a class="bt" href="#/scorecard"><span class="bt-top"><span class="bt-ic">${I('chart')}</span></span><h3>Scorecard</h3><p>The month on one page</p></a>
-      <a class="bt" href="#/services"><span class="bt-top"><span class="bt-ic">${I('gear')}</span></span><h3>Settings</h3><p>App key, sync, backup, all options</p></a>
-      <a class="bt" href="#/settings"><span class="bt-top"><span class="bt-ic">${I('cloud')}</span></span><h3>Drive &amp; app</h3><p>Photo backup and updates</p></a>
+      <a class="bt d2" href="#/scorecard"><span class="bt-top"><span class="bt-ic">${I('chart')}</span></span><h3>Scorecard</h3><p>The month on one page</p></a>
+      <a class="bt d2" href="#/services"><span class="bt-top"><span class="bt-ic">${I('gear')}</span></span><h3>Settings</h3><p>Prices, messages, Drive, backup, app key and updates</p></a>
     </div>`;
   bindRoleAdd(() => renderRoles(v));
 }
@@ -2499,10 +2496,6 @@ async function renderGroup(v, k) {
   bindRoleAdd(() => renderGroup(v, k));
 }
 renderRoles.last = '';
-function renderRules(v) {
-  currentJob = null; setHeader('Our rules', '#/roles'); tabbar(null);
-  v.innerHTML = `<div class="bento">${ROLE_RULES.map(([n, t], i) => `<div class="bt w2 ${i === 0 ? 'sky' : ''}"><h3 style="margin-top:0">${esc(n)}</h3><p style="font-size:15px">${esc(t)}</p></div>`).join('')}</div>`;
-}
 async function renderRole(v, k) {
   const r = ROLE[k]; if (!r) { nav('#/roles'); return; }
   currentJob = null; setHeader(r.n, '#/group/' + r.g); tabbar(null);
@@ -2983,7 +2976,7 @@ function showSetting(v, name) {
   setTimeout(() => window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + scrollY - 90)), 0);
 }
 function renderServices(v) {
-  setHeader('Settings', ROLE[ROUTE.split('/')[2]] ? '#/role/' + ROUTE.split('/')[2] : '#/roles'); tabbar(null);
+  setHeader('Settings', ROLE[ROUTE.split('/')[2]] ? '#/role/' + ROUTE.split('/')[2] : ROUTE === '#/settings' ? '#/' : '#/roles'); tabbar(null);
   const cat = Catalog.get(), s = Settings.get();
   v.innerHTML = `<div class="card"><h2>Getting paid</h2>
     <label class="f" for="sv_pay">Payment link (Square, Stripe, Venmo…)</label><input class="t" id="sv_pay" type="url" placeholder="https://square.link/u/…" value="${esc(s.payLink)}">
@@ -3003,12 +2996,15 @@ function renderServices(v) {
   ${msgSettingsHtml()}
   ${smsSettingsHtml()}
   ${syncSettingsHtml()}
+  ${driveSettingsHtml()}
   ${backupCardHtml()}
+  ${appCardHtml()}
   <details class="fold setupfold"><summary>Setup and one-time tools</summary>
   ${onlineSettingsHtml()}
   ${moveCardHtml()}
   <div class="card"><h2>Bring in clients</h2><button class="btn ghost block" id="sv_jobber">Load Jobber clients</button><button class="btn ghost block" id="sv_import" style="margin-top:8px">Import clients from file</button></div>
   </details>`;
+  bindDriveSettings();
   bindBackup();
   bindMove();
   bindSyncSettings();
@@ -5339,7 +5335,7 @@ async function render() {
   document.querySelectorAll('.fab').forEach(f => f.remove());
   tabbar(null); headerAdd(null);
   v.dataset.page = h.split('/')[1] || 'home';
-  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|roles|rules|processes|scorecard|money|role\/[^/]+|group\/[a-z]+|process\/[^/]+)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
+  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|roles|processes|scorecard|money|role\/[^/]+|group\/[a-z]+|process\/[^/]+)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
   if (h.startsWith('#/chat/')) return renderChat(v, h.split('/')[2]);
   if (h.startsWith('#/msgs/')) return renderMsgThread(v, decodeURIComponent(h.split('/')[2]));
   if (h === '#/customers') return renderCustomers(v);
@@ -5347,14 +5343,13 @@ async function render() {
   if (h.startsWith('#/customer/')) return renderCustomer(v, h.split('/')[2]);
   if (h === '#/money') return renderMoney(v);
   if (h === '#/roles' || h === '#/more') return renderRoles(v);
-  if (h === '#/rules') return renderRules(v);
   if (h === '#/processes') return renderProcesses(v);
   if (h.startsWith('#/process/')) return renderProcess(v, h.split('/')[2]);
   if (h === '#/scorecard') return renderScorecard(v);
   if (h.startsWith('#/group/')) return renderGroup(v, h.split('/')[2]);
   if (h.startsWith('#/role/')) return renderRole(v, h.split('/')[2]);
   if (h === '#/past') return renderPast(v);
-  if (h === '#/services' || h.startsWith('#/services/')) { renderServices(v); return showSetting(v, decodeURIComponent(h.split('/')[3] || '')); }
+  if (h === '#/settings' || h === '#/services' || h.startsWith('#/services/')) { renderServices(v); return showSetting(v, decodeURIComponent(h.split('/')[3] || '')); }
   if (h.startsWith('#/new/')) return renderEdit(v, null, h.split('/')[2]);
   if (h === '#/schedule') return renderSchedule(v);
   if (h === '#/messages') return renderMessages(v);
@@ -5370,7 +5365,6 @@ async function render() {
   if (h.startsWith('#/edit/')) return renderEdit(v, h.split('/')[2]);
   if (h === '#/new') return renderEdit(v, null);
   if (h.startsWith('#/close/')) return renderClose(v, h.split('/')[2]);
-  if (h === '#/settings') return renderSettings(v);
   if (h === '#/todo') return renderTodo(v);
   if (h === '#/leads') return renderLeads(v);
   if (h.startsWith('#/lead/')) return renderLead(v, h.split('/')[2]);
@@ -5661,11 +5655,9 @@ async function renderJob(v, id) {
   updateSyncBadge();
 }
 
-function renderSettings(v) {
-  setHeader('Settings', '#/');
-  const s = Settings.get();
-  const connected = Drive.ready();
-  v.innerHTML = `<div class="card">
+function driveSettingsHtml() {
+  const s = Settings.get(), connected = Drive.ready();
+  return `<div class="card">
     <h2>Google Drive</h2>
     <div class="sub">${s.driveServer ? 'Connected and stays signed in. New photos upload automatically when you have signal.' : connected ? 'Connected for about an hour. Reconnect to stay signed in.' : Drive.connectedOnce() ? 'Signed out. Reconnect to upload.' : 'Not connected yet. Photos stay safely in the app until you connect.'}</div>
     <label class="f" for="s_email">Google account to use</label>
@@ -5680,11 +5672,14 @@ function renderSettings(v) {
       <button class="btn" id="s_save">${s.driveServer ? 'Save' : connected ? 'Save & stay connected' : 'Save & connect'}</button>
       ${connected ? '<button class="btn ghost" id="s_out">Disconnect</button>' : ''}
     </div>
-  </div>
-  <details class="fold"><summary>Install on another phone</summary><div class="card">
-    <div class="sub">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>.</div>
-  </div></details>
-  <div class="card"><div class="sub">Clean Shell Jobs · version ${APP_VERSION} · photos are stored inside this app and in Drive, never in your camera roll.</div><button class="btn ghost block" id="s_upd" style="margin-top:10px">Check for updates</button></div>`;
+  </div>`;
+}
+function appCardHtml() {
+  return `<div class="card"><h2>App</h2><div class="sub">Version ${APP_VERSION}. Photos are stored inside this app and in Drive, never in your camera roll.</div><button class="btn ghost block" id="s_upd" style="margin-top:10px">Check for updates</button>
+    <details class="fold" style="margin-bottom:0"><summary>Install on another phone</summary><div class="sub">iPhone: open this page in Safari → Share → <b>Add to Home Screen</b>. Android: Chrome menu → <b>Install app</b>.</div></details></div>`;
+}
+function bindDriveSettings() {
+  const s = Settings.get(), connected = Drive.ready();
   $('#s_upd').onclick = async () => { if (!(await checkUpdate(true))) toast('You have the latest version (' + APP_VERSION + ')', 3000); };
   $('#s_save').onclick = () => {
     const rootName = $('#s_root').value.trim() || 'Clean Shell Jobs';
@@ -6916,7 +6911,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2027-01-01.4';
+const APP_VERSION = '2027-01-01.5';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
