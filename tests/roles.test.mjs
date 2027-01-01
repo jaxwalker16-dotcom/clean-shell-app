@@ -13,7 +13,7 @@ test('every role has a known group, icon and working tool links', () => {
   assert.equal(ROLES.length, 15); assert.equal(new Set(ROLES.map(r => r.k)).size, 15);
   for (const r of ROLES) {
     assert.ok(ROLE_GROUPS.some(([g]) => g === r.g), r.k); assert.match(icons, new RegExp(`\\n  ${r.ic}:`));
-    for (const [ic, , h] of r.tools) { assert.match(icons, new RegExp(`\\n  ${ic}:`)); assert.ok(h.startsWith('#') ? routes.includes(`h === '${h}'`) : html.includes(`<h2>${h}<`), h); }
+    for (const [ic, , h] of r.tools) { assert.match(icons, new RegExp(`\\n  ${ic}:`)); assert.ok(h.startsWith('#/process/') ? html.includes(`{ k: '${h.slice(10)}', g: `) : h.startsWith('#') ? routes.includes(`h === '${h}'`) : html.includes(`<h2>${h}<`), h); }
     for (const [, e] of r.repeats) assert.ok(TD_REPEAT[e]);
   }
 });
