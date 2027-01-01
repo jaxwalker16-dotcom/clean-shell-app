@@ -1025,8 +1025,9 @@ body.light .tddonebtn{color:#1F4F7D}
 .pbox{padding:0;overflow:hidden}.ptabs{position:relative;display:flex;gap:8px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none;border-bottom:1px solid #D3E2F0}.ptabs::-webkit-scrollbar{display:none}
 .ptabs button{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:12px;background:#E3F0FD;color:var(--navy);font:inherit;font-size:14.5px;font-weight:550;text-align:left;cursor:pointer}.ptabs i{font-style:normal;font-size:13px;color:#46596C;font-variant-numeric:tabular-nums}.ptabs .on{background:var(--navy);color:#fff}.ptabs .on i{color:var(--sky)}.ptabs .edit{background:none;color:#1D4F80}
 .plistw{padding:16px;min-width:0}.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.phead h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.03em}.phead .btn,.pempty .btn{text-decoration:none;min-height:42px;padding:0 15px;font-size:15px}.plist2{margin-top:8px}.plist2>.prow:first-child,.plist2>h4+.prow{border-top:0}
+.pinfo{display:grid;gap:5px;margin:7px 0 3px;font-size:14px;line-height:1.4}.pinfo>span{display:block}.pinfo i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:#1D4F80}.pinfo em{font-style:normal;color:#5A6F84}.pinfo .pfor{font-size:15.5px;font-weight:550}.pinfo .pfor em{font-weight:400}.plist2 .prow{align-items:start;padding:14px 0}.plist2 .prow .chev{align-self:center}
 .pempty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 10px 64px;text-align:center}.pempty b{font-size:17px}.pempty .btn{margin-top:8px}
-@media (min-width:900px){.rdoes{margin-bottom:14px}.rdoes ul{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.rjump{display:none}.rpage{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.rpage aside .bt{padding:16px}.rpage .bento{grid-template-columns:repeat(3,minmax(0,1fr))}.rpage .bt.d4{grid-column:1/-1}.rtools{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+@media (min-width:900px){.pinfo{grid-template-columns:1fr 1fr;gap:16px}.rdoes{margin-bottom:14px}.rdoes ul{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.rjump{display:none}.rpage{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.rpage aside .bt{padding:16px}.rpage .bento{grid-template-columns:repeat(3,minmax(0,1fr))}.rpage .bt.d4{grid-column:1/-1}.rtools{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .pbox{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:620px}.ptabs{flex-direction:column;gap:2px;padding:12px;overflow:visible;border-bottom:0;border-right:1px solid #D3E2F0;background:#F4F9FE}.ptabs button{justify-content:space-between;min-height:38px;background:none}.ptabs button:hover{background:#E3F0FD}.ptabs .on,.ptabs .on:hover{background:var(--navy)}.plistw{padding:20px}
 .radd:has(.dl){grid-template-columns:minmax(0,1fr) 190px 230px 46px}.radd:has(.dl)>*{grid-column:auto!important;grid-row:auto!important}.w2:not(.d4) .radd:has(.dl){grid-template-columns:minmax(0,1fr) 46px}.w2:not(.d4) .radd:has(.dl)>:is(input,select){grid-column:1/-1!important}.bento.role .rtadd{grid-template-columns:minmax(0,1fr) 220px 46px}.bento.role .rtadd>input{grid-column:auto}}
 @media (hover:hover){a.bt:hover{transform:translateY(-2px);border-color:#9CC9F5;box-shadow:0 2px 4px rgba(7,28,47,.05),0 18px 30px -18px rgba(7,28,47,.35)}}
@@ -4053,10 +4054,11 @@ async function mountProducts(el) {
   const all = await liveProducts(), st = mountProducts, tabs = tabsFor(all); if (!el || !el.isConnected) return;
   if (!tabs.includes(st.tab)) st.tab = 'All';
   const tab = st.tab, q = st.q.trim().toLowerCase();
-  const list = all.filter(p => (tab === 'All' || inTab(p, tab)) && (!q || [p.name, p.brand, p.use, p.store, p.notes, p.dilution, p.section, ...(p.also || [])].join(' ').toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  const list = all.filter(p => (tab === 'All' || inTab(p, tab)) && (!q || [p.name, p.brand, p.use, p.when, p.store, p.notes, p.dilution, p.section, ...(p.also || [])].join(' ').toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
   const row = p => `<a class="prow" href="#/product/${p.id}">
       <span class="pthumb" ${p.photo ? `style="background-image:url(${blobUrl('p' + p.id + (p.photoAt || ''), p.photo)})"` : ''}>${p.photo ? '' : I('spray')}</span>
-      <span class="pmain"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.size, p.use].filter(Boolean).join(' · '))}</span>
+      <span class="pmain"><b>${esc(p.name)}</b>${p.brand || p.size ? `<span class="sub">${esc([p.brand, p.size].filter(Boolean).join(' · '))}</span>` : ''}
+        <span class="pinfo"><span class="pfor"><i>What it's for</i>${p.use ? esc(p.use) : '<em>Tap to add</em>'}</span><span><i>When to use</i>${p.when ? esc(p.when) : '<em>Tap to add</em>'}</span></span>
         <span class="pmeta">${p.dilution ? `<span class="pill">${esc(p.dilution)}</span>` : ''}${p.qty != null && p.qty !== '' ? `<span class="pill ${p.stock === 'good' ? 'muted' : 'warn'}">${+p.qty} ${esc(p.unit || 'on hand')}</span>` : p.stock !== 'good' && STOCK[p.stock] ? `<span class="pill warn">${STOCK[p.stock]}</span>` : ''}${p.store ? `<span class="sub">${esc(p.store)}</span>` : ''}</span></span>
       <span class="chev">${I('chev')}</span></a>`;
   const where = tab === 'All' ? 'your list' : tab;
@@ -4109,7 +4111,7 @@ async function fillFromLink(p, url) {
     try {
       found = await Platform.ai(`A mobile car detailer pasted this product link: ${g.link}
 Best guess from the link: name "${g.name}", store "${g.store}".
-Return JSON only with string keys: name (clean product name), brand, size, section (exactly one of: ${ProdTabs.get().join(', ')}), use (what a detailer uses it for, under 12 words).
+Return JSON only with string keys: name (clean product name), brand, size, section (exactly one of: ${ProdTabs.get().join(', ')}).
 Use only what the link and well-known product knowledge make clear. Leave a key as "" if unsure. Never guess a price or dilution.`) || {};
     } catch { found = {}; }
   }
@@ -4120,11 +4122,10 @@ Use only what the link and well-known product knowledge make clear. Leave a key 
     name: name ? String(name).replace(/\s*[|:–-]\s*(Amazon\.com|Walmart\.com|Detailed Image).*$/i, '').slice(0, 120) : '',
     brand: pick(found.brand), size: pick(found.size, (String(name || '').match(SIZE_RE) || [])[0], g.size),
     section: ProdTabs.get().includes(found.section) ? found.section : guessSection(name),
-    use: pick(found.use, found.description && String(found.description).split(/(?<=\.)\s/)[0].slice(0, 120)),
     price: +found.price > 0 ? Math.round(+found.price * 100) / 100 : null,
   };
   const filled = [];
-  for (const k of ['name', 'brand', 'size', 'use', 'store', 'link']) if (out[k] && !String(p[k] || '').trim()) { p[k] = out[k]; filled.push(k); }
+  for (const k of ['name', 'brand', 'size', 'store', 'link']) if (out[k] && !String(p[k] || '').trim()) { p[k] = out[k]; filled.push(k); }
   if (out.price && p.price == null) { p.price = out.price; filled.push('price'); }
   if (out.section && (!p.section || p.section === 'Other')) p.section = out.section;
   if (found.image && Server.on() && !p.photo) {
@@ -4158,10 +4159,11 @@ async function renderProduct(v, id) {
     <div class="card"><h2>Purchases<span class="count">${buys.length ? money(buys.reduce((a, e) => a + (+e.amount || 0), 0)) + ' total' : ''}</span></h2>${buys.length ? buys.map(e => `<div class="hist"><span><b>${esc(e.vendor || 'Purchase')}</b><span class="sub">${fmtDate(new Date(e.date + 'T12:00:00'))}${e.qtyBought ? ' · ×' + (+e.qtyBought) : ''}${e.note ? ' · ' + esc(e.note) : ''}</span></span><b>${money(e.amount)}</b></div>`).join('') : '<div class="sub">No purchases yet.</div>'}</div>` : ''}
     <div class="card"><h2>Details</h2>
       ${f('name', 'Name', 'e.g. Koch-Chemie Green Star')}
+      ${f('use', 'What it\'s for', 'e.g. All-purpose cleaner for interiors')}
+      ${f('when', 'When to use', 'e.g. Every wash, before the paint')}
       <div class="two"><div>${f('brand', 'Brand')}</div><div>${f('size', 'Size', 'e.g. 1 gal')}</div></div>
       <label class="f" for="pd_section">Tab</label><select class="t" id="pd_section">${p.section ? '' : '<option value="">Choose a tab</option>'}${tabsFor([p]).map(s => `<option ${s === p.section ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <div id="pd_usesbox">${alsoBoxHtml(p)}</div>
-      ${f('use', 'What it\'s for', 'e.g. All-purpose cleaner for interiors')}
       ${f('dilution', 'Dilution / how to use', 'e.g. 1:10 interiors, 1:4 wheels')}
       <div class="two"><div>${f('store', 'Where to buy', 'e.g. Detail Garage, Amazon')}</div><div>${f('price', 'Usual price', '$')}</div></div>
       ${isNew ? `<div class="two"><div>${f('qty', 'How many on hand', 'e.g. 2', 'text')}</div><div>${f('unit', 'Counted in', 'bottles')}</div></div>` : ''}
@@ -4169,7 +4171,7 @@ async function renderProduct(v, id) {
       <label class="f" for="pd_notes">Notes</label><textarea class="t" id="pd_notes" placeholder="Shelf life, safety notes, what works best on what…">${esc(p.notes)}</textarea>
       ${isNew ? '<button class="btn block" id="pd_save" style="margin-top:14px">Save product</button>' : '<button class="btn danger block" id="pd_del" style="margin-top:14px">Delete product</button>'}
     </div>`;
-  const read = () => { for (const k of ['name', 'brand', 'size', 'use', 'dilution', 'store', 'link', 'notes']) p[k] = $('#pd_' + k).value.trim(); p.section = $('#pd_section').value; const pr = parseFloat($('#pd_price').value.replace(/[^0-9.]/g, '')); p.price = pr > 0 ? pr : null; };
+  const read = () => { for (const k of ['name', 'brand', 'size', 'use', 'when', 'dilution', 'store', 'link', 'notes']) p[k] = $('#pd_' + k).value.trim(); p.section = $('#pd_section').value; const pr = parseFloat($('#pd_price').value.replace(/[^0-9.]/g, '')); p.price = pr > 0 ? pr : null; };
   const also = () => bindAlso($('#pd_usesbox'), p, isNew ? null : () => { read(); if (p.name) DB.put('products', p); });
   also();
   $('#pd_section').addEventListener('change', () => { p.section = $('#pd_section').value; p.also = (p.also || []).filter(x => x !== p.section); $('#pd_usesbox').innerHTML = alsoBoxHtml(p); also(); });
@@ -4178,7 +4180,7 @@ async function renderProduct(v, id) {
     try {
       const got = await fillFromLink(p, url);
       if (!isNew) { await DB.put('products', p); }
-      else { for (const k of ['name', 'brand', 'size', 'use', 'dilution', 'store', 'link', 'notes']) $('#pd_' + k).value = p[k] || ''; $('#pd_section').value = p.section; $('#pd_price').value = p.price ?? ''; if (p.photo) pendingPhoto = p.photo; }
+      else { for (const k of ['name', 'brand', 'size', 'use', 'when', 'dilution', 'store', 'link', 'notes']) $('#pd_' + k).value = p[k] || ''; $('#pd_section').value = p.section; $('#pd_price').value = p.price ?? ''; if (p.photo) pendingPhoto = p.photo; }
       toast(got.length ? 'Filled in ' + got.join(', ') : 'Couldn\'t find more details. Fill in the rest by hand.', 3200);
       if (!isNew) renderProduct(v, id);
     } catch (e) { toast(e.message, 3000); }
@@ -4192,7 +4194,7 @@ async function renderProduct(v, id) {
     $('#pd_save').onclick = async () => { read(); if (!p.name) { toast('Give it a name'); return; } if (!p.section) p.section = guessSection(p.name + ' ' + p.use); const q = parseFloat($('#pd_qty').value); p.qty = isNaN(q) ? null : q; p.unit = $('#pd_unit').value.trim(); syncStock(p); if (pendingPhoto && !p.photo) { p.photo = pendingPhoto; p.photoAt = Date.now(); } await DB.put('products', p); toast('Saved under ' + p.section); mountProducts.tab = p.section; mountProducts.q = ''; nav('#/role/products'); };
     return;
   }
-  v.querySelectorAll('#pd_name,#pd_brand,#pd_size,#pd_use,#pd_dilution,#pd_store,#pd_price,#pd_link,#pd_notes,#pd_section').forEach(i => i.onchange = async () => { read(); if (!p.name) return; await DB.put('products', p); if (i.id === 'pd_name') setHeader(p.name, '#/products'); });
+  v.querySelectorAll('#pd_name,#pd_brand,#pd_size,#pd_use,#pd_when,#pd_dilution,#pd_store,#pd_price,#pd_link,#pd_notes,#pd_section').forEach(i => i.onchange = async () => { read(); if (!p.name) return; await DB.put('products', p); if (i.id === 'pd_name') setHeader(p.name, '#/products'); });
   v.querySelectorAll('[data-stock]').forEach(b => b.onclick = async () => { p.stock = b.dataset.stock; if (p.qty != null && p.qty !== '' && p.stock === 'out') p.qty = 0; await DB.put('products', p); renderProduct(v, id); });
   const setQty = async q => { p.qty = q === '' || q == null || isNaN(q) ? null : Math.max(0, Math.round(q * 100) / 100); syncStock(p); await DB.put('products', p); const i = $('#pd_qty'); if (i) i.value = p.qty ?? ''; v.querySelectorAll('[data-stock]').forEach(x => x.classList.toggle('on', x.dataset.stock === p.stock)); };
   $('#pd_minus').onclick = () => setQty((+p.qty || 0) - 1);
@@ -6903,7 +6905,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2027-01-01.6';
+const APP_VERSION = '2027-01-01.7';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
