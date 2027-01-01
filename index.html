@@ -2463,7 +2463,7 @@ async function clientsByRole() {
   const out = { newclients: [], clientcare: [] }; for (const c of cs) { const r = clientRole(c, by[c.id] || []); if (r) out[r].push(c); }
   out.booked = jobs.filter(j => j.date && j.date >= dayKey(new Date()) && stageIdx(j) < 6).length; return out;
 }
-const GROUP_LOOK = { back: ['navy', 'target'], front: ['sky', 'users'], detail: ['sky', 'spray'], office: ['navy', 'chart'] };
+const GROUP_LOOK = { back: ['navy', 'target'], front: ['sky', 'users'], detail: ['navy', 'spray'], office: ['sky', 'chart'] };
 async function renderRoles(v) {
   currentJob = null; setHeader('Roles', null); tabbar('more');
   const [tasks, path] = await Promise.all([collectTasks(), clientsByRole()]); if (!/^#\/(roles|more)$/.test(ROUTE)) return;
@@ -6916,7 +6916,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2027-01-01.3';
+const APP_VERSION = '2027-01-01.4';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
