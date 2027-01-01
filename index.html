@@ -964,6 +964,56 @@ main{padding-bottom:calc(var(--safe-b) + 150px + var(--nb))!important}
   .hello b{font-size:26px}
   .glance b{font-size:28px}
 }
+/* ---------- Roles: a white bento grid in the two Clean Shell blues ---------- */
+body.roles-light{--mute:#56697C;--line:#DCE8F4;--card:#fff;--sep:#E3EDF7;--tint:#EAF4FF;background:#F3F8FE;color:var(--navy)}
+html:has(body.roles-light){background:#F3F8FE}
+body.roles-light header.top{background:var(--navy);border-bottom-color:var(--navy)}body.roles-light .tabs{background:var(--navy)}
+body.roles-light main{color:var(--navy);color-scheme:light}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.bt{position:relative;display:flex;flex-direction:column;min-width:0;padding:16px;border-radius:22px;background:#fff;border:1px solid #DCE8F4;box-shadow:0 1px 2px rgba(7,28,47,.04),0 10px 24px -16px rgba(7,28,47,.18);color:var(--navy);text-decoration:none;text-align:left}
+a.bt{transition:transform .15s,border-color .15s,box-shadow .15s}a.bt:active{transform:scale(.98)}
+.bt.w2{grid-column:span 2}
+.bt.sky{background:#CFE6FF;border-color:#BBDBFC}
+.bt.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.bt h3{margin:12px 0 2px;font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.bt p{margin:0;font-size:13.5px;line-height:1.4;color:#56697C}.bt.sky p{color:#34516C}.bt.navy p{color:#B9CBDC}
+.bt-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bt-ic{width:40px;height:40px;border-radius:13px;background:#E3F1FF;color:var(--navy);display:flex;align-items:center;justify-content:center;flex:none}.bt-ic svg{width:21px;height:21px}
+.bt.sky .bt-ic{background:#fff}.bt.navy .bt-ic{background:var(--sky)}
+.bt-n{min-width:28px;height:28px;padding:0 9px;border-radius:14px;background:var(--navy);color:#fff;font-size:13.5px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}.bt-n.zero{background:#EDF3F9;color:#56697C}.bt.sky .bt-n.zero{background:#fff}
+.bt ul.next{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #E3EDF7;display:grid;gap:7px;font-size:14px}.bt.sky ul.next{border-color:#B4D6F8}
+.bt ul.next li{display:flex;gap:8px;min-width:0}.bt ul.next li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt ul.next li::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;border:1.5px solid #6FA9DF}
+.bt ul.does{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:9px;font-size:14px;line-height:1.4}.bt ul.does b{display:block;font-weight:650}.bt ul.does span{color:#56697C}
+.bgroup{display:flex;align-items:baseline;gap:10px;margin:26px 4px 12px}.bgroup h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.025em;color:var(--navy)}.bgroup span{font-size:13.5px;color:#56697C}
+.big{font-size:54px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.bt .big+p{margin-top:6px;font-size:15px}
+.cpath{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin-top:14px}.cpath a,.cpath div{display:block;color:inherit;text-decoration:none;text-align:center;min-width:0}.cpath b{display:block;font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:1.1}.cpath span{font-size:12.5px;color:#34516C}.cpath>svg{width:18px;height:18px;color:#5F8FBC}
+.bt label.bl,.bt .bl{font-size:16px;font-weight:650;letter-spacing:-.015em;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.radd{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;margin-top:10px}.radd select{grid-column:1/-1;grid-row:2}.radd .btn{min-height:46px;padding:0}.radd .btn svg{width:20px;height:20px}
+.rtools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.rtools a{display:flex;align-items:center;gap:9px;min-height:52px;padding:8px 11px;border-radius:14px;background:#EFF6FE;color:var(--navy);text-decoration:none;font-size:14px;font-weight:600;line-height:1.2}.rtools svg{width:18px;height:18px;flex:none;color:#3F79B2}
+.rsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rsteps{margin:0 0 8px 42px;display:grid;gap:2px}.rsteps button{display:flex;align-items:center;gap:9px;min-height:36px;border:0;background:none;padding:4px 0;font:inherit;font-size:14.5px;text-align:left;color:inherit;cursor:pointer}.rsteps i{flex:none;width:19px;height:19px;border-radius:6px;border:1.5px solid #8DB9E3;display:flex;align-items:center;justify-content:center;color:#fff}.rsteps i svg{width:13px;height:13px;stroke-width:3;opacity:0}.rsteps .on i{background:var(--navy);border-color:var(--navy)}.rsteps .on i svg{opacity:1}.rsteps .on{color:#56697C;text-decoration:line-through}
+.rule{display:grid;gap:14px;margin-top:4px}.rule b{display:block;font-size:16px}
+.rhint{padding:18px 0 6px;color:#56697C;font-size:14.5px}
+.tsteps{display:grid;gap:8px}.tsteps div{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px}.tsteps .x{width:42px;height:44px}
+/* shared pieces (rows, buttons, fields, sheets) on the white page */
+body.roles-light main .btn{background:var(--navy);color:#fff}body.roles-light main .btn.ghost{background:#E6F2FF;color:var(--navy)}
+body.roles-light .sheet-box{background:#fff;color:var(--navy);border-top:0}body.roles-light .sheet-box::before{background:#CBDCEC}body.roles-light #sheet{color-scheme:light}
+body.roles-light .sheet-box .btn{background:var(--navy);color:#fff}body.roles-light .sheet-box .btn.ghost{background:#E6F2FF;color:var(--navy)}body.roles-light .sheet-box .btn.danger{background:#fff;color:#B03A2E;box-shadow:inset 0 0 0 1.5px #E9C5C1}
+body.roles-light main :is(input.t,select.t,textarea.t),body.roles-light #sheet :is(input.t,select.t,textarea.t){background-color:#F3F8FE!important;color:var(--navy)!important;box-shadow:inset 0 0 0 1px #CFE0F0}body.roles-light :is(input.t,textarea.t)::placeholder{color:#62768A}
+body.roles-light :is(main,#sheet) .chip{background:#E6F2FF;color:var(--navy)}body.roles-light :is(main,#sheet) .chip.on{background:var(--navy);color:#fff}
+body.roles-light .x{background:#EDF4FB;color:var(--navy)}
+body.roles-light .tdrow{padding-left:0;padding-right:0}body.roles-light .tdrow+.tdrow::before,body.roles-light .rsteps+.tdrow::before{background:#E3EDF7;left:42px;right:0}body.roles-light .tdbody{color:var(--navy)}body.roles-light .tdcheck{border-color:#8DB9E3;color:#fff}body.roles-light .tdrow.done .tdcheck{background:var(--navy);border-color:var(--navy)}body.roles-light .tdact{background:#E6F2FF;color:var(--navy)}
+body.roles-light .tdbody .sub .late{color:#B03A2E}body.roles-light .srctag{background:#E3F1FF;color:#1F4F7D}
+body.roles-light .tddonebtn{color:#1F4F7D}
+.srctag.s-role{background:rgba(175,216,255,.14);color:var(--sky)}
+.flash{animation:flashin 1.8s ease-out}@keyframes flashin{0%,40%{box-shadow:0 0 0 3px var(--sky)}100%{box-shadow:0 0 0 3px transparent}}
+@media (min-width:700px){.radd{grid-template-columns:minmax(0,1fr) 190px 46px}.radd select{grid-column:auto;grid-row:auto}.radd.solo{grid-template-columns:minmax(0,1fr) 46px}}
+@media (max-width:899px){.bt ul.next.sm{display:none}}
+@media (min-width:900px){.bento{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bt{padding:20px}.bt.tall{grid-row:span 2}.bt.d4{grid-column:span 4}.bento.role{align-items:start}.bento.role>.col{grid-column:span 2;display:grid;gap:14px}}
+.bento.role>.col{grid-column:span 2;display:grid;gap:12px;min-width:0}
+@media (hover:hover){a.bt:hover{transform:translateY(-2px);border-color:#9CC9F5;box-shadow:0 2px 4px rgba(7,28,47,.05),0 18px 30px -18px rgba(7,28,47,.35)}}
+@media (prefers-reduced-motion:reduce){a.bt,a.bt:hover{transition:none;transform:none}.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -1072,6 +1122,11 @@ const DB = (() => {
 })();
 
 const ICONS = {
+  grid: '<rect x="3" y="3" width="8" height="11" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="17" width="8" height="4" rx="1.6"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  pen: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.500 5.600 12 3z"/>',
+  heart: '<path d="M12 20.500s-8.500-5-8.500-11.200A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 8.500 2.800c0 6.200-8.500 11.200-8.500 11.200z"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',
   chev: '<path d="M9 18l6-6-6-6"/>',
@@ -2291,7 +2346,7 @@ async function openDoc(job, kind) {
 // Phone: 5 tabs, with the rest under More. Desktop sidebar lists everything.
 const MORE_TABS = ['money', 'scout', 'products', 'network', 'leads', 'reports', 'offers'];
 const TAB_LIST = [['jobs', 'list', 'Jobs', '#/'], ['schedule', 'calendar', 'Schedule', '#/schedule'], ['customers', 'users', 'Clients', '#/customers'], ['messages', 'chat', 'Messages', '#/messages'],
-  ['money', 'dollar', 'Money', '#/money', 'desk'], ['scout', 'radar', 'Scout', '#/scout', 'desk'], ['products', 'spray', 'Products', '#/products', 'desk'], ['network', 'network', 'Network', '#/network', 'desk'], ['more', 'more', 'More', '#/more', 'phone']];
+  ['money', 'dollar', 'Money', '#/money', 'desk'], ['scout', 'radar', 'Scout', '#/scout', 'desk'], ['products', 'spray', 'Products', '#/products', 'desk'], ['network', 'network', 'Network', '#/network', 'desk'], ['more', 'grid', 'Roles', '#/roles']];
 async function renderPast(v) {
   currentJob = null; setHeader('Past jobs', '#/'); tabbar(null);
   const jobs = await DB.all('jobs'), { past } = splitJobList(jobs, dayKey(new Date()));
@@ -2301,17 +2356,137 @@ async function renderPast(v) {
     + `<div class="section-h">${open.length ? 'All past jobs' : 'Newest first'}</div><div class="group">${past.map(row).join('')}</div>`
     : `<div class="empty"><span class="ring">${I('car')}</span><p><b>No past jobs yet</b></p></div>`;
 }
-function renderMore(v) {
-  currentJob = null; setHeader('More', null); tabbar('more');
-  const n = Scout.newCount(), nl = Leads.newCount();
-  const item = (h, ic, name, sub, badge) => `<a class="lrow morerow" href="${h}"><span class="mic">${I(ic)}</span><span class="lmain"><b>${name}</b><span class="sub">${sub}</span></span>${badge ? `<span class="pill">${badge}</span>` : ''}<span class="chev">${I('chev')}</span></a>`;
-  v.innerHTML = `<a class="searchbar" href="#/search">${I('search')}<span>Search clients, jobs, leads…</span></a>
-    <div class="moregrid">
-    <div><div class="section-h">Grow</div><div class="group">${item('#/leads', 'users', 'Leads', 'Quote requests, bookings, Scout and hand-added leads', nl ? nl + ' new' : '')}${item('#/offers', 'chat', 'New Year offers', 'Who to text, what to say and who signed up')}${item('#/scout', 'radar', 'Scout', 'People asking for a detailer nearby', n ? n + ' new' : '')}${item('#/network', 'network', 'Networking', '1-on-1s, groups and speaking plan')}</div></div>
-    <div><div class="section-h">Run the day</div><div class="group">${item('#/todo', 'check', 'To-do', 'Everything that needs doing, in one list')}${item('#/past', 'list', 'Past jobs', 'Every job before today')}${item('#/products', 'spray', 'Products', 'What you use and what to restock')}</div></div>
-    <div><div class="section-h">Numbers</div><div class="group">${item('#/money', 'dollar', 'Money', 'Income, projected income, unpaid jobs, expenses')}${item('#/reports', 'chart', 'Reports', 'Revenue by source, service and town, close rate, repeat rate')}${item('#/expenses', 'coffee', 'Expenses & mileage', 'Receipts and miles for taxes')}</div></div>
-    <div><div class="section-h">Setup</div><div class="group">${item('#/services', 'list', 'Services, prices & app key', 'Your menu, tax, messages and Online features (app key)')}${item('#/settings', 'gear', 'Drive & app', 'Google Drive photo backup, backups and updates')}</div></div>
+/* ---------- Roles: the business split into jobs, each with its own tasks and tools ----------
+   Tasks are the same to-dos as the To-do list, with a role on them. Passing a task changes its role.
+   Leads, texts, payments and close-outs land on the role that handles them by themselves. */
+const ROLE_GROUPS = [['back', 'Back end', 'Bringing people in'], ['front', 'Front end', 'What clients see'], ['detail', 'Detailing', 'Getting the work done'], ['office', 'Office', 'Running the business']];
+// tools: [icon, label, link]; repeats: suggestions you can add with one tap [text, how often]
+const ROLES = [
+  { k: 'networking', g: 'back', n: 'Networking', ic: 'network', w: 2, blurb: 'Other people and businesses sending you clients',
+    does: [['Groups', 'PowerCore, info minutes, 1-on-1s, chamber events'], ['Stop-ins', 'Airports, marinas, dealerships, auto body shops, other local businesses'], ['Partners', 'Keep a contact list, note the last visit, go back regularly'], ['Referrals', 'Track who sent whom and thank them'], ['Community', 'School fundraisers, charity events, local teams']],
+    tools: [['calendar', 'Events & groups', '#/network']], repeats: [['Stop in at two local businesses', 'week'], ['Check in with referral partners', 'month']] },
+  { k: 'physicalads', g: 'back', n: 'Physical Ads', ic: 'pin', blurb: 'Door hangers, yard signs, cards',
+    does: [['Pieces', 'Door hangers, yard signs, cards'], ['Plan', 'What goes where, and when'], ['Upkeep', 'Reorder when low, replace worn or dated pieces']], tools: [], repeats: [['Check signs and reorder cards', 'quarter']] },
+  { k: 'digitalads', g: 'back', n: 'Digital Ads', ic: 'target', blurb: 'The month\'s ads and how deals are shown',
+    does: [['Monthly plan', 'Which ads run, where, for how long and for how much'], ['Message', 'The wording and angle for each deal'], ['Website promotions', 'How the current deal is presented on the site'], ['Results', 'Leads and booked jobs from each ad']],
+    tools: [['star', 'New Year offers', '#/offers'], ['chart', 'Results by source', '#/reports']], repeats: [['Plan next month\'s ads', 'month'], ['Check ad results', 'week']] },
+  { k: 'design', g: 'back', n: 'Design', ic: 'pen', blurb: 'Graphics the other roles ask for',
+    does: [['Requests', 'Door hangers, ads, post graphics, cards, signs'], ['Brand', 'Keep the logo, colors and fonts matching'], ['Files', 'Keep finished designs where everyone can find them']], tools: [], repeats: [] },
+  { k: 'content', g: 'back', n: 'Content', ic: 'camera', blurb: 'Posts going out consistently',
+    does: [['Content plan', 'What to post, how often and on which accounts'], ['Capture', 'Photos and videos from jobs'], ['Posting', 'Write, schedule and publish'], ['Replies', 'Answer comments and pass interested people to New Clients']],
+    tools: [['list', 'Finished jobs to post', '#/past']], repeats: [['Plan this week\'s posts', 'week']] },
+  { k: 'website', g: 'back', n: 'Website', ic: 'globe', w: 2, blurb: 'The site up to date and looking good',
+    does: [['Updates', 'Services, prices, photos'], ['Checks', 'Forms, links and how it looks on a phone'], ['Being found', 'Google profile, other listings, local search']],
+    tools: [['camera', 'Website gallery', 'Website gallery']], repeats: [['Test the website forms and links', 'month']] },
+  { k: 'newclients', g: 'front', n: 'New Clients', ic: 'users', w: 2, tone: 'sky', blurb: 'First contact, quotes and follow-up until they book',
+    does: [['New requests', 'Reply quickly, whether they came from an ad, a referral or Scout'], ['Quotes', 'Ask about the vehicle, recommend a service, send the price'], ['Follow-up', 'Keep checking in until it\'s a yes or a no'], ['Old leads', 'Reach back out to people who never booked']],
+    tools: [['users', 'Leads', '#/leads'], ['radar', 'Scout', '#/scout'], ['pin', 'Referral sources', 'Clients']], repeats: [['Reach back out to old leads', 'month']] },
+  { k: 'clientcare', g: 'front', n: 'Client Care', ic: 'heart', w: 2, tone: 'sky', blurb: 'Members and past clients, kept happy and coming back',
+    does: [['After the job', 'Thank-you card, review request, quick check-in'], ['Members', 'Easy scheduling, visits on track, extra value'], ['Past clients', 'Reach out when they\'re due, offer a membership'], ['Referral credit', 'Remind clients about it and make sure it gets used'], ['Problems', 'Make it right and tell Processes what happened']],
+    tools: [['users', 'Clients', '#/customers'], ['chat', 'Messages', '#/messages'], ['star', 'Membership plans', 'Memberships'], ['bell', 'Automatic follow-ups', 'Automatic follow-ups'], ['mail', 'Message wording', 'Messages']], repeats: [['Check in with members', 'month']] },
+  { k: 'processes', g: 'detail', n: 'Processes', ic: 'list', w: 2, tall: 1, blurb: 'The steps for every service, done the same way each time',
+    does: [['Every job', 'Arrival, walkaround and checklist, final check, handoff'], ['Interior and exterior', 'Basic, Premium and Protection'], ['Ceramic coatings', 'Paint prep, C2, Exo V5, Crystal Serum Light, Halo, glass, wheels'], ['Add-ons', 'Engine bay, headlights, trim, leather, fabric, adhesive removal']], tools: [], repeats: [] },
+  { k: 'products', g: 'detail', n: 'Product Choice', ic: 'spray', blurb: 'What you use for each step',
+    does: [['Chemicals', 'Test, compare, and record the winner and its dilution'], ['Microfibers and pads', 'Which type for which job'], ['Tools', 'Compare before buying']], tools: [['spray', 'Products', '#/products']], repeats: [] },
+  { k: 'inventory', g: 'detail', n: 'Inventory', ic: 'box', blurb: 'What you have and what\'s low',
+    does: [['Counts', 'Chemicals, towels, pads, supplies'], ['Reorder levels', 'The point where each item gets restocked'], ['Orders', 'What to buy, from where']], tools: [['box', 'Stock & restock', '#/products']], repeats: [['Count stock', 'month']] },
+  { k: 'truck', g: 'detail', n: 'Truck Setup', ic: 'car', w: 2, blurb: 'The truck today and what comes next',
+    does: [['Current layout', 'Where everything goes, and keeping it that way'], ['Maintenance', 'Truck service, tank, hoses, machines'], ['Next steps', 'Upgrades wanted, cost and order']], tools: [], repeats: [['Clean out and reset the truck', 'week'], ['Check hoses, tank and machines', 'month']] },
+  { k: 'strategy', g: 'office', n: 'Strategy', ic: 'chart', w: 2, blurb: 'Prices, deals, goals and VIP clients',
+    does: [['Deals', 'Create each month\'s special and hand it to Digital Ads'], ['Prices', 'Set and review them'], ['Goals', 'Income, jobs and members'], ['VIP clients', 'The plan for reaching owners of exotic and collector cars, boats, aircraft and large homes']],
+    tools: [['chart', 'Reports', '#/reports'], ['list', 'Services & prices', 'Services']], repeats: [['Create next month\'s deal', 'month'], ['Review the numbers', 'month']] },
+  { k: 'dayplanning', g: 'office', n: 'Day Planning', ic: 'calendar', blurb: 'The calendar and the work day',
+    does: [['Calendar', 'Working days and booking times'], ['Work day', 'Job order, drive time, what to load'], ['Changes', 'Weather and reschedules']],
+    tools: [['calendar', 'Schedule', '#/schedule'], ['list', 'Past jobs', '#/past'], ['calendar', 'Online booking', 'Online booking'], ['nav', 'Hours & directions', 'Clients']], repeats: [] },
+  { k: 'finances', g: 'office', n: 'Finances', ic: 'dollar', blurb: 'Money in, money out, paperwork',
+    does: [['Money in', 'Payments and unpaid jobs'], ['Money out', 'Expenses and mileage'], ['Paperwork', 'Taxes and insurance']],
+    tools: [['dollar', 'Money', '#/money'], ['coffee', 'Expenses & mileage', '#/expenses'], ['dollar', 'Payments & tax', 'Getting paid'], ['dollar', 'Deposits', 'Deposits']], repeats: [['Log expenses and mileage', 'week'], ['Close out the month', 'month']] },
+];
+const ROLE = Object.fromEntries(ROLES.map(r => [r.k, r]));
+const ROLE_RULES = [['Quality', 'Nothing is finished until it\'s checked against its steps. Anything redone gets written down so the steps improve.'], ['The Clean Shell Standard', 'Every client gets an arrival text, a walkaround at the end and one small surprise, every time.'], ['Make it right', 'When something goes wrong, listen, apologize, fix it, then do a little more than expected.'], ['Client preferences', 'Write down likes and dislikes once, so clients never repeat themselves.'], ['Monthly scorecard', 'Jobs, average price, repeat clients, redos and reviews on one page.'], ['Growth checkpoints', 'Before any big step up, redos and reviews must be holding steady.']];
+const SRC_ROLE = { lead: 'newclients', scout: 'newclients', client: 'clientcare', text: 'clientcare', job: 'content', money: 'finances' };
+const taskRole = t => t.src && t.src !== 'mine' ? SRC_ROLE[t.src] || '' : ROLE[t.role] ? t.role : '';
+const TD_REPEAT = { week: ['Every week', 7, 0], two: ['Every 2 weeks', 14, 0], month: ['Every month', 0, 1], quarter: ['Every 3 months', 0, 3] };
+// The next date for a repeating task: always after today, so a late one doesn't come back overdue.
+function nextRepeat(date, rep, today) {
+  const r = TD_REPEAT[rep]; if (!r) return '';
+  const [y, m, d] = (date || today).split('-').map(Number), key = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  for (let i = 1; i < 2000; i++) {
+    const mo = m - 1 + r[2] * i, last = new Date(y, mo + 1, 0).getDate();
+    const k = key(r[2] ? new Date(y, mo, Math.min(d, last), 12) : new Date(y, m - 1, d + r[1] * i, 12));
+    if (k > today) return k;
+  }
+  return '';
+}
+// Which role looks after a client: never booked, or no visit in 6 months, is New Clients. Members always stay with Client Care.
+function clientRole(c, mine) { if (c.membership && c.membership.active) return 'clientcare'; const t = clientTag(c, mine); return t === 'lost' ? '' : t === 'lead' || t === 'past' ? 'newclients' : 'clientcare'; }
+const roleOptions = (sel, none) => `${none ? `<option value="">${none}</option>` : ''}${ROLE_GROUPS.map(([g, n]) => `<optgroup label="${n}">${ROLES.filter(r => r.g === g).map(r => `<option value="${r.k}" ${r.k === sel ? 'selected' : ''}>${r.n}</option>`).join('')}</optgroup>`).join('')}`;
+const inOrder = list => { const g = taskGroups(list.filter(t => !t.done)); return [...g.overdue, ...g.today, ...g.tomorrow, ...g.someday, ...g.later]; };
+async function clientsByRole() {
+  const [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]), by = {}; for (const j of jobs) (by[j.customerId] = by[j.customerId] || []).push(j);
+  const out = { newclients: [], clientcare: [] }; for (const c of cs) { const r = clientRole(c, by[c.id] || []); if (r) out[r].push(c); }
+  out.booked = jobs.filter(j => j.date && j.date >= dayKey(new Date()) && stageIdx(j) < 6).length; return out;
+}
+async function renderRoles(v) {
+  currentJob = null; setHeader('Roles', null); tabbar('more');
+  const [tasks, path] = await Promise.all([collectTasks(), clientsByRole()]); if (!/^#\/(roles|more)$/.test(ROUTE)) return;
+  const open = tasks.filter(t => !t.done), g = taskGroups(tasks), now = [...g.overdue, ...g.today].filter(t => !t.done).length, loose = open.filter(t => !taskRole(t));
+  const tile = r => { const list = inOrder(open.filter(t => taskRole(t) === r.k)), n = list.length, show = list.slice(0, r.tall ? 5 : 2);
+    return `<a class="bt ${r.w ? 'w2' : ''} ${r.tall ? 'tall' : ''} ${r.tone || ''}" href="#/role/${r.k}"><span class="bt-top"><span class="bt-ic">${I(r.ic)}</span><span class="bt-n ${n ? '' : 'zero'}" aria-label="${n} to do">${n}</span></span><h3>${r.n}</h3><p>${esc(r.blurb)}</p>
+      ${show.length ? `<ul class="next ${r.w ? '' : 'sm'}">${show.map(t => `<li><span>${esc(t.title)}</span></li>`).join('')}</ul>` : r.tall ? `<ul class="does">${r.does.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>` : ''}</a>`; };
+  v.innerHTML = `<div class="bento">
+      <a class="bt navy w2" href="#/todo"><span class="big">${now}</span><p>${now === 1 ? 'thing' : 'things'} to do today, ${open.length} in all</p></a>
+      <div class="bt sky w2"><span class="bl">Client path</span><div class="cpath"><a href="#/role/newclients"><b>${path.newclients.length}</b><span>New Clients</span></a>${I('chev')}<a href="#/schedule"><b>${path.booked}</b><span>Booked</span></a>${I('chev')}<a href="#/role/clientcare"><b>${path.clientcare.length}</b><span>Client Care</span></a></div></div>
+      <form class="bt w2 d4" id="rq"><label class="bl" for="rq_t">Add a task</label><div class="radd"><input class="t" id="rq_t" placeholder="What needs doing?" enterkeyhint="done" autocomplete="off"><select class="t" id="rq_r" aria-label="Role">${roleOptions(renderRoles.last, 'Choose a role')}</select><button class="btn" aria-label="Add task">${I('plus')}</button></div></form>
+      ${loose.length ? `<a class="bt w2 d4" href="#/role/none"><span class="bl">Not in a role yet<span class="bt-n">${loose.length}</span></span><p style="margin-top:4px">Tap to sort these into the right roles.</p></a>` : ''}
+    </div>
+    ${ROLE_GROUPS.map(([k, n, s]) => `<div class="bgroup"><h2>${n}</h2><span>${s}</span></div><div class="bento">${ROLES.filter(r => r.g === k).map(tile).join('')}</div>`).join('')}
+    <div class="bgroup"><h2>Everyone</h2></div><div class="bento">
+      <a class="bt w2" href="#/rules"><span class="bt-top"><span class="bt-ic">${I('check')}</span></span><h3>Our rules</h3><p>Quality, the Clean Shell Standard and how every role works</p></a>
+      <a class="bt" href="#/services"><span class="bt-top"><span class="bt-ic">${I('gear')}</span></span><h3>Settings</h3><p>App key, sync, backup, all options</p></a>
+      <a class="bt" href="#/settings"><span class="bt-top"><span class="bt-ic">${I('cloud')}</span></span><h3>Drive &amp; app</h3><p>Photo backup and updates</p></a>
     </div>`;
+  $('#rq').onsubmit = e => { e.preventDefault(); const r = $('#rq_r').value, i = $('#rq_t'); if (!i.value.trim()) { i.focus(); return; } if (!r) { toast('Choose a role for it'); $('#rq_r').focus(); return; }
+    Todos.add(i.value, '', '', { role: r }); renderRoles.last = r; toast('Added to ' + ROLE[r].n); i.blur(); renderRoles(v); };
+}
+renderRoles.last = '';
+function renderRules(v) {
+  currentJob = null; setHeader('Our rules', '#/roles'); tabbar(null);
+  v.innerHTML = `<div class="bento">${ROLE_RULES.map(([n, t], i) => `<div class="bt w2 ${i === 0 ? 'sky' : ''}"><h3 style="margin-top:0">${esc(n)}</h3><p style="font-size:15px">${esc(t)}</p></div>`).join('')}</div>`;
+}
+async function renderRole(v, k) {
+  const r = ROLE[k] || (k === 'none' ? { k: 'none', n: 'Not in a role yet', ic: 'list', blurb: 'Tap a task, then pick who does it', does: [], tools: [], repeats: [] } : null); if (!r) { nav('#/roles'); return; }
+  currentJob = null; setHeader(r.n, '#/roles'); tabbar(null);
+  const none = k === 'none', [tasks, path] = await Promise.all([collectTasks(), ['newclients', 'clientcare'].includes(k) ? clientsByRole() : null]); if (!ROUTE_IS('#/role/' + k)) return;
+  const mine = tasks.filter(t => taskRole(t) === (none ? '' : k)), open = inOrder(mine), done = mine.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)), reps = open.filter(t => t.repeat).map(t => t.title);
+  const sent = none ? [] : inOrder(tasks.filter(t => t.src === 'mine' && t.from === k && t.role !== k)), sug = r.repeats.filter(([t]) => !reps.includes(t)), notes = (Settings.get().roleNotes || {})[k] || '';
+  const steps = t => (t.steps || []).length && !t.done ? `<div class="rsteps">${t.steps.map((s, i) => `<button class="${s.d ? 'on' : ''}" data-step="${esc(t.id)}:${i}" aria-pressed="${!!s.d}"><i>${I('check')}</i>${esc(s.t)}</button>`).join('')}</div>` : '';
+  const rows = (l, hide) => l.map(t => taskRowHtml(t, true, hide) + steps(t)).join('');
+  const href = h => h.startsWith('#') ? h : '#/services/' + k + '/' + encodeURIComponent(h);
+  const people = path && path[k].slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  v.innerHTML = `<div class="bento role"><div class="col">
+      <div class="bt navy"><span class="bt-top"><span class="bt-ic">${I(r.ic)}</span><span class="big" style="font-size:40px">${open.length}</span></span><p style="margin-top:12px;font-size:15px">${esc(r.blurb)}</p></div>
+      <div class="bt"><span class="bl">Tasks</span>
+        ${none ? '' : `<form class="radd solo" id="ra"><input class="t" id="ra_t" aria-label="New task" placeholder="Add a task" enterkeyhint="done" autocomplete="off"><button class="btn" aria-label="Add task">${I('plus')}</button></form>`}
+        ${open.length ? `<div class="tdlist" style="margin-top:8px">${rows(open, true)}</div>` : '<div class="rhint">Nothing waiting here.</div>'}
+        ${done.length ? `<button class="tddonebtn" id="r_done">${renderRole.done ? 'Hide' : 'Show'} done (${done.length})</button>${renderRole.done ? `<div class="tdlist">${rows(done, true)}</div>` : ''}` : ''}</div>
+      ${sent.length ? `<div class="bt"><span class="bl">Sent to other roles</span><div class="tdlist" style="margin-top:8px">${rows(sent, false)}</div></div>` : ''}
+    </div><div class="col">
+      ${people ? `<div class="bt sky"><span class="bl">Clients here now<span class="bt-n">${people.length}</span></span><p style="margin-top:4px">${k === 'newclients' ? 'Haven\'t had work done yet, or no visit in 6 months.' : 'Members, and anyone with a visit in the last 6 months.'}</p><div class="rtools">${people.slice(0, 6).map(c => `<a href="#/customer/${esc(c.id)}" style="background:#fff">${esc(c.name || 'Client')}</a>`).join('')}</div>${people.length > 6 ? `<a class="btn ghost" style="margin-top:10px;background:#fff;text-decoration:none" href="#/customers">See all clients</a>` : ''}</div>` : ''}
+      ${r.tools.length ? `<div class="bt"><span class="bl">Tools</span><div class="rtools">${r.tools.map(([ic, n, h]) => `<a href="${href(h)}">${I(ic)}<span>${esc(n)}</span></a>`).join('')}</div></div>` : ''}
+      ${sug.length ? `<div class="bt"><span class="bl">Repeating tasks</span><p style="margin-top:4px">Tap to add. It comes back by itself after you check it off.</p><div class="rsug">${sug.map(([t, e]) => `<button class="chip" data-rsug="${esc(t)}" data-e="${e}">+ ${esc(t)}, ${TD_REPEAT[e][0].toLowerCase()}</button>`).join('')}</div></div>` : ''}
+      ${none ? '' : `<div class="bt"><label class="bl" for="r_notes">Plans and notes</label><textarea class="t" id="r_notes" rows="5" style="margin-top:10px" placeholder="Ideas, plans, links, anything to remember">${esc(notes)}</textarea></div>
+      <div class="bt"><span class="bl">What this role does</span><ul class="does">${r.does.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>`}
+    </div></div>`;
+  const again = () => { if (ROUTE_IS('#/role/' + k)) renderRole(v, k); };
+  if (!none) {
+    $('#ra').onsubmit = e => { e.preventDefault(); const i = $('#ra_t'); if (!Todos.add(i.value, '', '', { role: k })) { i.focus(); return; } renderRole(v, k).then(() => { const n = $('#ra_t'); if (n) n.focus(); }); };
+    $('#r_notes').onchange = e => Settings.set({ roleNotes: { ...(Settings.get().roleNotes || {}), [k]: e.target.value } });
+  }
+  v.querySelectorAll('[data-rsug]').forEach(b => b.onclick = () => { Todos.add(b.dataset.rsug, tdKeys().today, '', { role: k, repeat: b.dataset.e }); toast('Added'); again(); });
+  v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const [id, i] = b.dataset.step.split(':'), t = Todos.get().find(x => x.id === id); if (!t) return; Todos.update(id, { steps: t.steps.map((s, n) => n === +i ? { ...s, d: !s.d } : s) }); again(); });
+  if ($('#r_done')) $('#r_done').onclick = () => { renderRole.done = !renderRole.done; again(); };
+  bindTaskRows(v, tasks, again);
 }
 function tabbar(active) {
   const t = $('#tabs'); if (!t) return;
@@ -2320,7 +2495,7 @@ function tabbar(active) {
   const wide = matchMedia('(min-width:1100px)').matches;
   t.classList.toggle('hidden', !active && !wide);
   document.body.classList.toggle('has-tabs', wide && !t.classList.contains('hidden'));
-  t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active || (b.dataset.tab === 'more' && MORE_TABS.includes(active))));
+  t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active || (b.dataset.tab === 'more' && MORE_TABS.includes(active) && !(wide && TAB_LIST.some(x => x[0] === active)))));
 }
 matchMedia('(min-width:1100px)').addEventListener?.('change', () => tabbar(tabbar.last));
 
@@ -2566,8 +2741,14 @@ function bindBackup() {
   };
 }
 
+// Role pages link straight to one card of the settings page: find it by its heading, open its fold and point it out.
+function showSetting(v, name) {
+  if (!name) return; const h = [...v.querySelectorAll('.card h2')].find(x => x.firstChild && x.firstChild.textContent.trim() === name); if (!h) return;
+  const f = h.closest('details'); if (f) f.open = true; const c = h.closest('.card'); c.classList.add('flash');
+  setTimeout(() => window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + scrollY - 90)), 0);
+}
 function renderServices(v) {
-  setHeader('Settings', '#/money'); tabbar(null);
+  setHeader('Settings', ROLE[ROUTE.split('/')[2]] ? '#/role/' + ROUTE.split('/')[2] : '#/roles'); tabbar(null);
   const cat = Catalog.get(), s = Settings.get();
   v.innerHTML = `<div class="card"><h2>Getting paid</h2>
     <label class="f" for="sv_pay">Payment link (Square, Stripe, Venmo…)</label><input class="t" id="sv_pay" type="url" placeholder="https://square.link/u/…" value="${esc(s.payLink)}">
@@ -4922,16 +5103,19 @@ async function render() {
   const v = $('#view');
   document.querySelectorAll('.fab').forEach(f => f.remove());
   tabbar(null); headerAdd(null);
-  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|money)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
+  document.body.classList.toggle('roles-light', /^#\/(roles|more|rules|role\/.+)$/.test(h));
+  v.toggleAttribute('data-wide', /^(#\/|#\/(todo|leads|reports|more|roles|rules|money|role\/[^/]+)|#\/(job|customer)\/[^/]+\/info)$/.test(h || '#/'));
   if (h.startsWith('#/chat/')) return renderChat(v, h.split('/')[2]);
   if (h.startsWith('#/msgs/')) return renderMsgThread(v, decodeURIComponent(h.split('/')[2]));
   if (h === '#/customers') return renderCustomers(v);
   if (h.startsWith('#/customer/') && h.split('/')[3] === 'info') return renderCustomerInfo(v, h.split('/')[2]);
   if (h.startsWith('#/customer/')) return renderCustomer(v, h.split('/')[2]);
   if (h === '#/money') return renderMoney(v);
-  if (h === '#/more') return renderMore(v);
+  if (h === '#/roles' || h === '#/more') return renderRoles(v);
+  if (h === '#/rules') return renderRules(v);
+  if (h.startsWith('#/role/')) return renderRole(v, h.split('/')[2]);
   if (h === '#/past') return renderPast(v);
-  if (h === '#/services') return renderServices(v);
+  if (h === '#/services' || h.startsWith('#/services/')) { renderServices(v); return showSetting(v, decodeURIComponent(h.split('/')[3] || '')); }
   if (h.startsWith('#/new/')) return renderEdit(v, null, h.split('/')[2]);
   if (h === '#/schedule') return renderSchedule(v);
   if (h === '#/messages') return renderMessages(v);
@@ -5551,7 +5735,7 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 const Todos = {
   get() { try { const t = JSON.parse(localStorage.getItem('cs_todos') || '[]'); return Array.isArray(t) ? t : []; } catch { return []; } },
   set(t) { try { localStorage.setItem('cs_todos', JSON.stringify(t)); } catch {} },
-  add(text, date, time) { const t = { id: uid(), text: String(text).trim(), date: date || '', time: time || '', done: false, at: Date.now() }; if (!t.text) return null; this.set([...this.get(), t]); return t; },
+  add(text, date, time, more) { const t = { id: uid(), text: String(text).trim(), date: date || '', time: time || '', done: false, at: Date.now(), ...more }; if (!t.text) return null; this.set([...this.get(), t]); return t; },
   update(id, patch) { this.set(this.get().map(t => t.id === id ? { ...t, ...patch } : t)); },
   remove(id) { this.set(this.get().filter(t => t.id !== id)); },
   prune() { const cut = Date.now() - 30 * DAY, all = this.get(), keep = all.filter(t => !t.done || (t.doneAt || 0) > cut); if (keep.length !== all.length) this.set(keep); },
@@ -5582,7 +5766,10 @@ function todoRowHtml(t, showDay) {
 }
 function todoToggle(id, row, after) {
   const t = Todos.get().find(x => x.id === id); if (!t) return;
-  const on = !t.done; Todos.update(id, { done: on, doneAt: on ? Date.now() : null });
+  const on = !t.done; let nextId = null;
+  if (on && TD_REPEAT[t.repeat]) nextId = (Todos.add(t.text, nextRepeat(t.date, t.repeat, tdKeys().today), t.time, { role: t.role, repeat: t.repeat, note: t.note, steps: (t.steps || []).map(s => ({ t: s.t })) }) || {}).id;
+  else if (!on && t.nextId) Todos.set(Todos.get().filter(x => x.id !== t.nextId || x.done)); // undo: take back the next one
+  Todos.update(id, { done: on, doneAt: on ? Date.now() : null, nextId });
   if (row) { row.classList.toggle('done', on); row.classList.remove('pop'); if (on) { void row.offsetWidth; row.classList.add('pop'); } }
   if (on && navigator.vibrate) navigator.vibrate(30);
   if (after) after(on);
@@ -5613,14 +5800,28 @@ function todoEditSheet(id, rerender) {
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="sheet-box"><div class="sheet-head"><b>Edit to-do</b><button class="x" id="te_x" aria-label="Close">${I('x')}</button></div>
     <label class="f" for="te_text">To-do</label><input class="t" id="te_text" value="${esc(t.text)}" enterkeyhint="done">
-    ${todoDateChips('te', t.date)}
+    <label class="f" for="te_role">Role</label><select class="t" id="te_role">${roleOptions(t.role, 'No role')}</select>
+    <label class="f">Steps</label><div class="tsteps" id="te_steps"></div><button class="btn ghost block" type="button" id="te_step" style="margin-top:8px;min-height:44px">${I('plus')}Add a step</button>
+    <label class="f" for="te_note">Notes</label><textarea class="t" id="te_note" rows="2">${esc(t.note || '')}</textarea>
+    <label class="f">When</label>${todoDateChips('te', t.date)}
+    <label class="f" for="te_rep">Repeats</label><select class="t" id="te_rep"><option value="">Doesn't repeat</option>${Object.entries(TD_REPEAT).map(([k, [n]]) => `<option value="${k}" ${t.repeat === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <button class="btn block" id="te_save" style="margin-top:14px">Save</button>
-    <div style="height:10px"></div><button class="btn danger block" id="te_del">Delete</button></div>`;
+    <button class="btn ghost block" id="te_text_out" style="margin:10px 0">${I('chat')}${matchMedia('(pointer:coarse)').matches ? 'Text this to someone' : 'Copy to send to someone'}</button><button class="btn danger block" id="te_del">Delete</button></div>`;
   $('#te_time').value = t.time || '';
   const close = () => sheet.classList.remove('on');
   $('#te_x').onclick = close; sheet.onclick = ev => { if (ev.target === sheet) close(); };
   const when = bindDateChips(sheet, 'te');
-  const save = () => { const text = $('#te_text').value.trim(); if (!text) { toast('Type the to-do'); return; } Todos.update(id, { text, date: when(), time: $('#te_time').value }); close(); rerender(); };
+  let steps = (t.steps || []).map(s => ({ ...s }));
+  const read = () => sheet.querySelectorAll('[data-sti]').forEach(i => { steps[+i.dataset.sti].t = i.value; });
+  const draw = () => { $('#te_steps').innerHTML = steps.map((s, i) => `<div><input class="t" data-sti="${i}" aria-label="Step ${i + 1}" value="${esc(s.t)}"><button class="x" type="button" data-stx="${i}" aria-label="Remove step">${I('x')}</button></div>`).join(''); sheet.querySelectorAll('[data-stx]').forEach(b => b.onclick = () => { read(); steps.splice(+b.dataset.stx, 1); draw(); }); };
+  draw(); $('#te_step').onclick = () => { read(); steps.push({ t: '' }); draw(); sheet.querySelector(`[data-sti="${steps.length - 1}"]`).focus(); };
+  const save = () => {
+    const text = $('#te_text').value.trim(); if (!text) { toast('Type the to-do'); return; } read();
+    const role = $('#te_role').value, moved = role !== (t.role || '');
+    Todos.update(id, { text, date: when(), time: $('#te_time').value, role, from: moved ? t.role || '' : t.from || '', note: $('#te_note').value.trim(), repeat: $('#te_rep').value, steps: steps.map(s => ({ ...s, t: s.t.trim() })).filter(s => s.t) });
+    close(); if (moved && role) toast((t.role ? 'Sent to ' : 'Added to ') + ROLE[role].n); rerender();
+  };
+  $('#te_text_out').onclick = () => { read(); const body = [$('#te_text').value.trim(), ...steps.filter(s => s.t.trim()).map(s => '- ' + s.t.trim()), $('#te_note').value.trim()].filter(Boolean).join('\n'); if (matchMedia('(pointer:coarse)').matches) Platform.sms('', body); else Platform.copy(body); };
   $('#te_save').onclick = save; $('#te_text').onkeydown = e => { if (e.key === 'Enter') save(); };
   $('#te_del').onclick = () => { Todos.remove(id); close(); rerender(); };
   sheet.classList.add('on');
@@ -5872,7 +6073,7 @@ async function setOffer(p, patch, note) {
   p.offer = offer;
 }
 async function renderOffers(v) {
-  currentJob = null; setHeader('New Year offers', '#/more'); tabbar('offers');
+  currentJob = null; setHeader('New Year offers', '#/role/digitalads'); tabbar('offers');
   const leads = await leadsReconcile(), [cs, jobs] = await Promise.all([DB.all('customers'), DB.all('jobs')]);
   if (!ROUTE_IS('#/offers')) return;
   const people = offerPeople(cs, jobs, leads), n = k => people.filter(p => offerStatus(p) === k).length, f = renderOffers.f;
@@ -5951,7 +6152,7 @@ async function collectTasks() {
   const [jobs, cs] = await Promise.all([DB.all('jobs'), DB.all('customers')]);
   const push = t => { const s = st[t.key] || {}; if (s.done && t.src !== 'mine') return; if (s.snooze && s.snooze > todayK) { t.snoozed = s.snooze; t.date = s.snooze; } out.push(t); };
   Todos.prune();
-  for (const t of Todos.get()) out.push({ key: 't:' + t.id, src: 'mine', id: t.id, title: t.text, sub: '', date: t.date || '', time: t.time || '', done: !!t.done, doneAt: t.doneAt, at: t.at });
+  for (const t of Todos.get()) out.push({ key: 't:' + t.id, src: 'mine', id: t.id, title: t.text, sub: [ROLE[t.from] && t.from !== t.role ? 'From ' + ROLE[t.from].n : '', (t.steps || []).length ? t.steps.filter(s => s.d).length + ' of ' + t.steps.length + ' steps' : '', (TD_REPEAT[t.repeat] || [''])[0]].filter(Boolean).join(' · '), role: t.role || '', from: t.from || '', steps: t.steps, repeat: t.repeat, date: t.date || '', time: t.time || '', done: !!t.done, doneAt: t.doneAt, at: t.at });
   // Leads to reach out to, and follow-ups you set on a lead
   for (const l of leads) {
     const bk = bookingToApprove(l);
@@ -6010,20 +6211,20 @@ function taskGroups(list) {
   g.done.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   return g;
 }
-function taskRowHtml(t, showDay) {
+function taskRowHtml(t, showDay, hideRole) {
   const { today } = tdKeys();
   const late = t.date && t.date < today && !t.done;
   const when = [showDay && t.date ? (late ? 'Since ' + tdDay(t.date) : tdDay(t.date)) : '', tdTime(t.time), t.snoozed ? 'snoozed' : ''].filter(Boolean).join(' · ');
   const subTxt = esc(t.sub || '') + (when ? (t.sub ? ' · ' : '') + `<span class="${late ? 'late' : ''}">${esc(when)}</span>` : '');
   const act = t.act ? (t.act.href && !t.act.run ? `<a class="tdact" href="${esc(t.act.href)}">${esc(t.act.label)}</a>` : t.act.href ? `<a class="tdact" href="${esc(t.act.href)}" data-tkact="${esc(t.key)}">${esc(t.act.label)}</a>` : `<button class="tdact" data-tkact="${esc(t.key)}">${esc(t.act.label)}</button>`) : '';
   return `<div class="tdrow task ${t.done ? 'done' : ''}" data-tk="${esc(t.key)}"><button class="tdcheck" data-tkcheck="${esc(t.key)}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}">${I('check')}</button>
-    <button class="tdbody" data-tkopen="${esc(t.key)}"><span class="tdtext">${esc(t.title)}</span><span class="sub"><span class="srctag s-${t.src}">${TASK_SRC[t.src]}</span>${subTxt}</span></button>${act}</div>`;
+    <button class="tdbody" data-tkopen="${esc(t.key)}"><span class="tdtext">${esc(t.title)}</span><span class="sub">${t.src === 'mine' ? (hideRole ? '' : `<span class="srctag ${ROLE[t.role] ? 's-role' : 's-mine'}">${ROLE[t.role] ? ROLE[t.role].n : 'Mine'}</span>`) : `<span class="srctag s-${t.src}">${TASK_SRC[t.src]}</span>`}${subTxt}</span></button>${act}</div>`;
 }
 function bindTaskRows(root, tasks, rerender) {
   const find = k => tasks.find(t => t.key === k);
   root.querySelectorAll('[data-tkcheck]').forEach(b => b.onclick = async e => {
     e.stopPropagation(); const t = find(b.dataset.tkcheck); if (!t) return;
-    if (t.src === 'mine') { todoToggle(t.id, b.closest('.tdrow'), () => { const c = root.querySelector('[data-tdleft]'); if (c) taskLeftText().then(x => c.textContent = x); }); return; }
+    if (t.src === 'mine') { todoToggle(t.id, b.closest('.tdrow'), () => { const c = root.querySelector('[data-tdleft]'); if (c) taskLeftText().then(x => c.textContent = x); }); if (t.repeat || /^#\/role\//.test(ROUTE)) setTimeout(rerender, 650); return; }
     if (t.needsOpen) { toast(t.src === 'job' ? 'Finish the close-out steps and it checks off by itself' : 'Mark it paid on the job and it checks off', 3200); nav(t.href); return; }
     const row = b.closest('.tdrow'); row.classList.add('done', 'pop'); if (navigator.vibrate) navigator.vibrate(30);
     if (t.check) await t.check(); TaskState.mark(t.key, { done: Date.now() });
@@ -6052,7 +6253,8 @@ async function renderTodo(v) {
   const tasks = await collectTasks();
   if (!ROUTE_IS('#/todo')) return;
   const f = renderTodo.f || 'all';
-  const pick = f === 'all' ? tasks : tasks.filter(t => f === 'mine' ? t.src === 'mine' : f === 'leads' ? ['lead', 'scout'].includes(t.src) : f === 'jobs' ? ['job', 'money'].includes(t.src) : ['client', 'text'].includes(t.src));
+  const fr = renderTodo.role || '', inRole = fr ? tasks.filter(t => taskRole(t) === fr) : tasks;
+  const pick = f === 'all' ? inRole : inRole.filter(t => f === 'mine' ? t.src === 'mine' : f === 'leads' ? ['lead', 'scout'].includes(t.src) : f === 'jobs' ? ['job', 'money'].includes(t.src) : ['client', 'text'].includes(t.src));
   const g = taskGroups(pick);
   const cnt = k => tasks.filter(t => !t.done && (k === 'mine' ? t.src === 'mine' : k === 'leads' ? ['lead', 'scout'].includes(t.src) : k === 'jobs' ? ['job', 'money'].includes(t.src) : ['client', 'text'].includes(t.src))).length;
   const sec = (title, list, showDay, cls = '') => list.length ? `<div class="section-h ${cls}">${title}<span>${list.filter(t => !t.done).length || ''}</span></div><div class="card tdlist">${list.map(t => taskRowHtml(t, showDay)).join('')}</div>` : '';
@@ -6062,6 +6264,7 @@ async function renderTodo(v) {
       ${todoDateChips('ta', tdKeys().today)}
       <button class="btn block" style="margin-top:12px">${I('plus')}Add</button></form>
     <div class="secchips">${[['all', 'Everything'], ['mine', 'Mine'], ['leads', 'Leads'], ['jobs', 'Jobs & money'], ['clients', 'Clients & texts']].map(([k, n]) => `<button class="chip ${k === f ? 'on' : ''}" data-tf="${k}">${n}${k !== 'all' && cnt(k) ? ' · ' + cnt(k) : ''}</button>`).join('')}</div>
+    <select class="t" id="ta_role" aria-label="Show one role" style="margin:0 0 14px">${roleOptions(fr, 'All roles')}</select>
     ${sec('Overdue', g.overdue, true, 'late')}${sec('Today', g.today, false)}${sec('Tomorrow', g.tomorrow, false)}${sec('Later', g.later, true)}${sec('Anytime', g.someday, false)}
     ${g.done.length ? `<button class="tddonebtn" id="td_done">${renderTodo.showDone ? 'Hide' : 'Show'} done (${g.done.length})</button>${renderTodo.showDone ? `<div class="card tdlist">${g.done.map(t => taskRowHtml(t, true)).join('')}</div>` : ''}` : ''}
     ${any ? '' : `<div class="empty" style="padding:30px 10px"><span class="ring">${I('check')}</span><p><b>All caught up</b></p><p class="sub">New leads, jobs to close out, payments and repeat visits show up here by themselves.</p></div>`}
@@ -6078,10 +6281,11 @@ async function renderTodo(v) {
   const when = bindDateChips(v, 'ta');
   $('#ta').onsubmit = e => {
     e.preventDefault(); const date = when(), text = $('#ta_text').value;
-    if (!Todos.add(text, date, $('#ta_time').value)) { $('#ta_text').focus(); return; }
+    if (!Todos.add(text, date, $('#ta_time').value, fr ? { role: fr } : null)) { $('#ta_text').focus(); return; }
     const { today, tmrw } = tdKeys(); toast('Added' + (date === today ? ' for today' : date === tmrw ? ' for tomorrow' : date ? ' for ' + tdDay(date) : ''));
     rerender().then(() => { const ni = $('#ta_text'); if (ni) ni.focus(); });
   };
+  $('#ta_role').onchange = e => { renderTodo.role = e.target.value; rerender(); };
   v.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { renderTodo.f = b.dataset.tf; rerender(); });
   bindTaskRows(v, tasks, rerender);
   if ($('#td_done')) $('#td_done').onclick = () => { renderTodo.showDone = !renderTodo.showDone; rerender(); };
@@ -6270,7 +6474,7 @@ async function renderCustomerInfo(v, id) {
   const leads = Leads.get().filter(l => l.customerId === id);
   const row = (l, val) => val || val === 0 ? `<div class="kv"><span>${esc(l)}</span><b>${esc(String(val))}</b></div>` : '';
   const due = nextDue(c, jobs);
-  v.innerHTML = `<div class="pagehead"><div><h2>${esc(c.name || 'Client')}</h2><p class="sub">${esc(CLIENT_TAGS[clientTag(c, mine)].name)}${c.createdAt ? ' · client since ' + fmtDate(c.createdAt) : ''}</p></div></div>
+  v.innerHTML = `<div class="pagehead"><div><h2>${esc(c.name || 'Client')}</h2><p class="sub">${esc(CLIENT_TAGS[clientTag(c, mine)].name)}${clientRole(c, mine) ? ' · with ' + ROLE[clientRole(c, mine)].n : ''}${c.createdAt ? ' · client since ' + fmtDate(c.createdAt) : ''}</p></div></div>
     <div class="kpis kpis4"><div class="kpi"><span>Lifetime</span><b>${money(spend)}</b><small>${paid.length} paid</small></div><div class="kpi"><span>Average ticket</span><b>${paid.length ? money(spend / paid.length) : '–'}</b><small>per paid job</small></div><div class="kpi"><span>Visits</span><b>${mine.length}</b><small>${dates.length ? 'since ' + fmtDate(dates[0]) : 'none yet'}</small></div><div class="kpi"><span>Comes back every</span><b>${avgGap ? Math.round(avgGap / 7) + ' wk' : '–'}</b><small>${avgGap ? avgGap + ' days on average' : 'needs 2+ visits'}</small></div></div>
     <div class="rgrid">
     <div class="card"><h2>Contact</h2>${row('Phone', fmtPhone(c.phone))}${row('Email', c.email)}${row('Address', addrOf(c))}${row('Main vehicle', c.vehicle)}${row('Notes', c.notes)}</div>
@@ -6391,7 +6595,7 @@ const Sync = {
     const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), sheetOpen = $('#sheet') && $('#sheet').classList.contains('on');
     if (typing || sheetOpen) return;
     const h = typeof ROUTE !== 'undefined' ? ROUTE : location.hash;
-    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout|todo|leads|reports)$/.test(h || '#/')) render();
+    if (/^#\/(|schedule|customers|products|money|network|messages|expenses|scout|todo|leads|reports|roles|more|role\/[a-z]+)$/.test(h || '#/')) render();
   },
   statusText() { return this.lastErr ? 'Not synced: ' + this.lastErr : this.lastOk ? 'Synced ' + new Date(this.lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting to sync'; },
 };
@@ -6465,7 +6669,7 @@ function bindMove() {
 }
 
 /* ---------- updates: notice when a newer version is on the server ---------- */
-const APP_VERSION = '2026-12-31.1';
+const APP_VERSION = '2027-01-01.1';
 async function checkUpdate(manual) {
   if (!/^https?:$/.test(location.protocol)) return false;
   try {
