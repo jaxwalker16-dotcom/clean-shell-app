@@ -46,3 +46,9 @@ test('clients move between New Clients and Client Care', () => {
   assert.equal(clientRole({ tag: 'lead' }, []), 'newclients'); assert.equal(clientRole({ tag: 'past' }, []), 'newclients');
   assert.equal(clientRole({ tag: 'active' }, []), 'clientcare'); assert.equal(clientRole({ tag: 'past', membership: { active: true } }, []), 'clientcare'); assert.equal(clientRole({ tag: 'lost' }, []), '');
 });
+
+test('a product shows its own photo, or the synced small copy on other devices', () => {
+  const img = new Function('blobUrl', grab('const productImg', 'const ProductPics') + '; return productImg;')(() => 'blob:x');
+  assert.equal(img({ id: 'a', photo: {}, pic: 'data:image/jpeg;base64,AA==' }), 'blob:x'); assert.equal(img({ id: 'a', pic: 'data:image/jpeg;base64,AA==' }), 'data:image/jpeg;base64,AA==');
+  assert.equal(img({ id: 'a' }), ''); assert.equal(img({ id: 'a', pic: 'https://x/"onload' }), '');
+});
